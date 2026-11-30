@@ -1077,11 +1077,28 @@ function botAutoFillQuestion() {
   document.getElementById('botCustomQInput').value = item.q;
   document.getElementById('botCustomAInput').value = item.a;
 }
-
-function sendQuestionToBot() {
+async function sendQuestionToBot() {
   const q = document.getElementById('botCustomQInput').value.trim();
   const a = document.getElementById('botCustomAInput').value.trim();
   if (!q || !a) { alert('Enter a question and answer!'); return; }
+
+  const inPack = botState && botState.items.some(function(it) {
+    return normBotText(it.q) === normBotText(q) && normBotText(it.a) === normBotText(a);
+  });
+
+  if (!inPack) {
+    const statusEl = document.getElementById('botAiSuggestStatus');
+    if (statusEl) statusEl.textContent = '🔍 Sage Bot is fact-checking your question & answer...';
+    try {
+      const check = await apiPost('/api/verify_qa', { question: q, answer: a });
+      if (statusEl) statusEl.textContent = '';
+      if (check.ok && check.verified === false) {
+        alert('🤖 Sage Bot Fact-Check Rejected!\n\n' + (check.reason || 'Your answer could not be verified.') + '\n\nPlease enter a real factual question & answer (or tap Auto-Pick From Pack).');
+        return;
+      }
+    } catch (e) {}
+  }
+
   botState.currentQ = q;
   botState.currentA = a;
   hideAllBotBoxes();
