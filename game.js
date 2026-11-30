@@ -1095,36 +1095,28 @@ async function verifyCustomQAInBrowser(q, a) {
     } catch (e) {}
   }
 
-  // 2. Extract core keywords (remove filler & nationality words)
+  // 2. Extract core keywords
   const stopWords = ['who','what','where','when','which','how','many','is','was','are','were','the','of','in','a','an','for','to','sang','song','titled','called','name','artist','musician','singer','album','track','by','nigerian','american','british','african','famous','popular','player','footballer','actor','actress','movie','film'];
   const qWords = normBotText(q).split(' ').filter(function(w) { return w.length > 1 && stopWords.indexOf(w) === -1; });
   const cleanQ = qWords.length ? qWords.join(' ') : normBotText(q);
   const ansWords = normA.split(' ').filter(function(w) { return w.length > 1; });
   const chunks = [];
 
-  // 3. Query iTunes Search API directly from browser (Afrobeats, Nigerian & Global music)
-  try {
-    const itRes = await fetch('https://apple.com' + encodeURIComponent((cleanQ + ' ' + a).trim()) + '&limit=10');
-    const itData = await itRes.json();
-    (itData.results || []).forEach(function(item) {
-      chunks.push(normBotText((item.artistName || '') + ' ' + (item.trackName || '') + ' ' + (item.collectionName || '')));
-    });
-  } catch (e) {}
-
-  // 4. Query Wikipedia API directly from browser (origin=*)
-  const queries = [(cleanQ + ' ' + a).trim(), cleanQ];
+  // 3. Full-Text Wikipedia Search (searches entire article bodies, tracklists & discographies)
+  const queries = [(cleanQ + ' ' + a).trim(), cleanQ, a.trim()];
   for (let i = 0; i < queries.length; i++) {
     try {
-      const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(queries.at(i)) + '&format=json&origin=*');
-      const wData = await wRes.json();
-      ((wData.query && wData.query.search) || []).slice(0, 5).forEach(function(h) {
-        const plain = (h.title || '') + ' ' + String(h.snippet || '').replace(/<[^>]+>/g, ' ');
-        chunks.push(normBotText(plain));
+      const url = 'https://wikipedia.org' + encodeURIComponent(queries.at(i)) + '&gsrlimit=5&prop=extracts&exintro=false&explaintext=true&exchars=4000&format=json&origin=*';
+      const res = await fetch(url);
+      const data = await res.json();
+      const pages = (data.query && data.query.pages) ? Object.values(data.query.pages) : [];
+      pages.forEach(function(p) {
+        chunks.push(normBotText((p.title || '') + ' ' + (p.extract || '')));
       });
     } catch (e) {}
   }
 
-  // Check if any result links BOTH the answer AND a core keyword from the question
+  // Check if any full article links BOTH the answer AND a core keyword from the question
   for (let c = 0; c < chunks.length; c++) {
     const chunk = chunks.at(c);
     const hasAnswer = chunk.indexOf(normA) !== -1 || (ansWords.length > 0 && ansWords.every(function(w) { return chunk.indexOf(w) !== -1; }));
@@ -1134,6 +1126,7 @@ async function verifyCustomQAInBrowser(q, a) {
 
   return { verified: false, reason: 'Fact-check failed: "' + a + '" could not be verified for that question.' };
 }
+
 
 async function sendQuestionToBot() {
   const q = document.getElementById('botCustomQInput').value.trim();
