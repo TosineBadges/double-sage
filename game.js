@@ -15,11 +15,16 @@ const slideInterval = setInterval(function() {
     startThemeAudio();
     return;
   }
+  const slide = INTRO_SLIDES.at(slideIdx);
   const imgEl = document.getElementById('introSlideImg');
   const titleEl = document.getElementById('introTitle');
-  if (imgEl) { imgEl.style.display = 'inline-block'; imgEl.src = INTRO_SLIDES.at(slideIdx).img; }
-  if (titleEl) titleEl.textContent = INTRO_SLIDES.at(slideIdx).title;
-}, 3000);
+  if (imgEl && slide) {
+    imgEl.style.display = 'inline-block';
+    imgEl.src = slide.img + '?v=2';
+  }
+  if (titleEl && slide) titleEl.textContent = slide.title;
+}, 2500);
+
 
 // --- AUDIO ENGINE ---
 let musicEnabled = true;
