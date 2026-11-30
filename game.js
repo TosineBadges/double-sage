@@ -20,7 +20,7 @@ const slideInterval = setInterval(function() {
   const titleEl = document.getElementById('introTitle');
   if (imgEl && slide) {
     imgEl.style.display = 'inline-block';
-    imgEl.src = slide.img + '?v=3';
+    imgEl.src = slide.img + '?v=4';
   }
   if (titleEl && slide) titleEl.textContent = slide.title;
 }, 2500);
@@ -286,156 +286,165 @@ function importQBSpreadsheet(inp) {
         const q = String(row.at(0) || '').trim();
         const a = String(row.at(1) || '').trim();
         if (!q || !a) return;
-if (idx === 0 && (q.toLowerCase() === 'question' || q.toLowerCase() === 'q')) return;
-pack.items.push({ q: q, a: a });
-added++;
-});
-savePackStore(store);
-inp.value = '';
-if (statusEl) statusEl.textContent = '✅ Imported ' + added + ' questions!';
-} catch (err) {
-if (statusEl) statusEl.textContent = '❌ Invalid CSV/Excel file.';
+        if (idx === 0 && (q.toLowerCase() === 'question' || q.toLowerCase() === 'q')) return;
+        pack.items.push({ q: q, a: a });
+        added++;
+      });
+      savePackStore(store);
+      inp.value = '';
+      if (statusEl) statusEl.textContent = '✅ Imported ' + added + ' questions!';
+    } catch (err) {
+      if (statusEl) statusEl.textContent = '❌ Invalid CSV/Excel file.';
+    }
+  };
+  reader.readAsArrayBuffer(file);
 }
-};
-reader.readAsArrayBuffer(file);
-}
+
 function redeemPack() {
-const raw = document.getElementById('packCodeInput').value.trim();
-if (!raw) return;
-const upper = raw.toUpperCase();
-const store = getPackStore();
-if (PRO_PACKS[upper]) {
-const p = PRO_PACKS[upper];
-const id = 'pro_' + upper.toLowerCase();
-store.packs[id] = { title: p.title, locked: true, items: p.items.slice() };
-store.activeId = id;
-savePackStore(store);
-alert('Unlocked "' + p.title + '" (' + p.items.length + ' questions)!');
-document.getElementById('packCodeInput').value = '';
-return;
+  const raw = document.getElementById('packCodeInput').value.trim();
+  if (!raw) return;
+  const upper = raw.toUpperCase();
+  const store = getPackStore();
+  if (PRO_PACKS[upper]) {
+    const p = PRO_PACKS[upper];
+    const id = 'pro_' + upper.toLowerCase();
+    store.packs[id] = { title: p.title, locked: true, items: p.items.slice() };
+    store.activeId = id;
+    savePackStore(store);
+    alert('Unlocked "' + p.title + '" (' + p.items.length + ' questions)!');
+    document.getElementById('packCodeInput').value = '';
+    return;
+  }
+  if (raw.indexOf('DSPACK:') === 0) {
+    try {
+      const decoded = JSON.parse(atob(raw.slice(7)));
+      if (decoded && Array.isArray(decoded.items)) {
+        const id = 'pack_' + Date.now();
+        store.packs[id] = {
+          title: String(decoded.title || 'Unlocked Pro Pack').slice(0, 32),
+          locked: Boolean(decoded.locked),
+          items: decoded.items.filter(function(x) { return x && x.q && x.a; })
+        };
+        store.activeId = id;
+        savePackStore(store);
+        alert('Unlocked "' + store.packs[id].title + '"!');
+        document.getElementById('packCodeInput').value = '';
+        return;
+      }
+    } catch (e) {}
+  }
+  alert('Invalid pack code.');
 }
-if (raw.indexOf('DSPACK:') === 0) {
-try {
-const decoded = JSON.parse(atob(raw.slice(7)));
-if (decoded && Array.isArray(decoded.items)) {
-const id = 'pack_' + Date.now();
-store.packs[id] = {
-title: String(decoded.title || 'Unlocked Pro Pack').slice(0, 32),
-locked: Boolean(decoded.locked),
-items: decoded.items.filter(function(x) { return x && x.q && x.a; })
-};
-store.activeId = id;
-savePackStore(store);
-alert('Unlocked "' + store.packs[id].title + '"!');
-document.getElementById('packCodeInput').value = '';
-return;
-}
-} catch (e) {}
-}
-alert('Invalid pack code.');
-}
+
 function exportSellablePack() {
-const store = getPackStore();
-const pack = store.packs[store.activeId];
-if (pack.locked) { alert('Commercial pack is locked.'); return; }
-if (!pack.items.length) { alert('Add questions first!'); return; }
-const lockBox = document.getElementById('lockPackCheckbox');
-const lockIt = lockBox ? lockBox.checked : false;
-const code = 'DSPACK:' + btoa(JSON.stringify({ title: pack.title, locked: lockIt, items: pack.items }));
-const box = document.getElementById('exportedPackBox');
-box.value = code;
-box.classList.remove('hidden');
-box.select();
+  const store = getPackStore();
+  const pack = store.packs[store.activeId];
+  if (pack.locked) { alert('Commercial pack is locked.'); return; }
+  if (!pack.items.length) { alert('Add questions first!'); return; }
+  const lockBox = document.getElementById('lockPackCheckbox');
+  const lockIt = lockBox ? lockBox.checked : false;
+  const code = 'DSPACK:' + btoa(JSON.stringify({ title: pack.title, locked: lockIt, items: pack.items }));
+  const box = document.getElementById('exportedPackBox');
+  box.value = code;
+  box.classList.remove('hidden');
+  box.select();
 }
+
 function renderQB() {
-const store = getPackStore();
-const firstKey = Object.keys(store.packs).at(0);
-const pack = store.packs[store.activeId] || store.packs[firstKey];
-const activeSel = document.getElementById('activePackSelect');
-const livePackSel = document.getElementById('livePackSelect');
-const botPackSel = document.getElementById('botPackSelect');
-const qSel = document.getElementById('qbQuickSelect');
-const container = document.getElementById('qbListContainer');
-const searchInp = document.getElementById('qbSearchInput');
-const searchVal = (searchInp ? searchInp.value : '').toLowerCase().trim();
-if (activeSel) {
-activeSel.innerHTML = '';
-Object.keys(store.packs).forEach(function(pid) {
-const p = store.packs[pid];
-const opt = document.createElement('option');
-opt.value = pid;
-opt.textContent = (p.locked ? '🔒 ' : '📁 ') + p.title + ' (' + p.items.length + ')';
-if (pid === store.activeId) opt.selected = true;
-activeSel.appendChild(opt);
-});
-}
-if (livePackSel) {
-const prev = livePackSel.value || store.activeId;
-livePackSel.innerHTML = '';
-Object.keys(store.packs).forEach(function(pid) {
-const p = store.packs[pid];
-const opt = document.createElement('option');
-opt.value = pid;
-opt.textContent = p.title + ' (' + p.items.length + ')';
-if (pid === prev) opt.selected = true;
-livePackSel.appendChild(opt);
-});
-}
-if (botPackSel) {
-botPackSel.innerHTML = '';
-Object.keys(store.packs).forEach(function(pid) {
-const p = store.packs[pid];
-if (p.items && p.items.length > 0) {
-const opt = document.createElement('option');
-opt.value = pid;
-opt.textContent = p.title + ' (' + p.items.length + ' Qs)';
-botPackSel.appendChild(opt);
-}
-});
-Object.keys(PRO_PACKS).forEach(function(code) {
-if (!store.packs['pro_' + code.toLowerCase()]) {
-const opt = document.createElement('option');
-opt.value = 'builtin_' + code;
-opt.textContent = '⭐ ' + PRO_PACKS[code].title + ' (' + PRO_PACKS[code].items.length + ' Qs)';
-botPackSel.appendChild(opt);
-}
-});
-}
-const exportBox = document.getElementById('exportSectionBox');
-const lockedNotice = document.getElementById('lockedPackNotice');
-if (exportBox && lockedNotice) {
-exportBox.classList.toggle('hidden', Boolean(pack.locked));
-lockedNotice.classList.toggle('hidden', !pack.locked);
-}
-const livePid = (livePackSel && livePackSel.value) || store.activeId;
-const livePack = store.packs[livePid] || pack;
-if (qSel) {
-qSel.innerHTML = '-- Pick Specific Question (' + livePack.items.length + ') --';
-livePack.items.forEach(function(item, i) {
-const opt = document.createElement('option');
-opt.value = i;
-opt.textContent = item.q;
-qSel.appendChild(opt);
-});
-}
-if (!container) return;
-container.innerHTML = '';
+  const store = getPackStore();
+  const firstKey = Object.keys(store.packs).at(0);
+  const pack = store.packs[store.activeId] || store.packs[firstKey];
+  const activeSel = document.getElementById('activePackSelect');
+  const livePackSel = document.getElementById('livePackSelect');
+  const botPackSel = document.getElementById('botPackSelect');
+  const qSel = document.getElementById('qbQuickSelect');
+  const container = document.getElementById('qbListContainer');
+  const searchInp = document.getElementById('qbSearchInput');
+  const searchVal = (searchInp ? searchInp.value : '').toLowerCase().trim();
+
+  if (activeSel) {
+    activeSel.innerHTML = '';
+    Object.keys(store.packs).forEach(function(pid) {
+      const p = store.packs[pid];
+      const opt = document.createElement('option');
+      opt.value = pid;
+      opt.textContent = (p.locked ? '🔒 ' : '📁 ') + p.title + ' (' + p.items.length + ')';
+      if (pid === store.activeId) opt.selected = true;
+      activeSel.appendChild(opt);
+    });
+  }
+
+  if (livePackSel) {
+    const prev = livePackSel.value || store.activeId;
+    livePackSel.innerHTML = '';
+    Object.keys(store.packs).forEach(function(pid) {
+      const p = store.packs[pid];
+      const opt = document.createElement('option');
+      opt.value = pid;
+      opt.textContent = p.title + ' (' + p.items.length + ')';
+      if (pid === prev) opt.selected = true;
+      livePackSel.appendChild(opt);
+    });
+  }
+
+  if (botPackSel) {
+    botPackSel.innerHTML = '';
+    Object.keys(store.packs).forEach(function(pid) {
+      const p = store.packs[pid];
+      if (p.items && p.items.length > 0) {
+        const opt = document.createElement('option');
+        opt.value = pid;
+        opt.textContent = p.title + ' (' + p.items.length + ' Qs)';
+        botPackSel.appendChild(opt);
+      }
+    });
+    Object.keys(PRO_PACKS).forEach(function(code) {
+      if (!store.packs['pro_' + code.toLowerCase()]) {
+        const opt = document.createElement('option');
+        opt.value = 'builtin_' + code;
+        opt.textContent = '⭐ ' + PRO_PACKS[code].title + ' (' + PRO_PACKS[code].items.length + ' Qs)';
+        botPackSel.appendChild(opt);
+      }
+    });
+  }
+
+  const exportBox = document.getElementById('exportSectionBox');
+  const lockedNotice = document.getElementById('lockedPackNotice');
+  if (exportBox && lockedNotice) {
+    exportBox.classList.toggle('hidden', Boolean(pack.locked));
+    lockedNotice.classList.toggle('hidden', !pack.locked);
+  }
+
+  const livePid = (livePackSel && livePackSel.value) || store.activeId;
+  const livePack = store.packs[livePid] || pack;
+  if (qSel) {
+    qSel.innerHTML = '';
+    const defOpt = document.createElement('option');
+    defOpt.value = '';
+    defOpt.textContent = '-- Pick Specific Question (' + livePack.items.length + ') --';
+    qSel.appendChild(defOpt);
+    livePack.items.forEach(function(item, i) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = item.q;
+      qSel.appendChild(opt);
+    });
+  }
+
+  if (!container) return;
+  container.innerHTML = '';
   pack.items.forEach(function(item, i) {
     if (searchVal && item.q.toLowerCase().indexOf(searchVal) === -1 && item.a.toLowerCase().indexOf(searchVal) === -1) return;
     const row = document.createElement('div');
     row.className = 'player-item';
-
     const info = document.createElement('div');
     info.style.fontSize = '13px';
     info.style.paddingRight = '8px';
-
     const qBold = document.createElement('b');
     qBold.textContent = item.q;
-
     const aSpan = document.createElement('span');
     aSpan.style.color = 'var(--green)';
     aSpan.textContent = 'Ans: ' + item.a;
-
     info.appendChild(qBold);
     info.appendChild(document.createElement('br'));
     info.appendChild(aSpan);
@@ -443,63 +452,64 @@ container.innerHTML = '';
     const actions = document.createElement('div');
     actions.style.display = 'flex';
     actions.style.gap = '4px';
-
     const editBtn = document.createElement('button');
     editBtn.className = 'pill';
     editBtn.type = 'button';
     editBtn.textContent = '✏️';
     editBtn.onclick = function() { editQBItem(i); };
-
     const delBtn = document.createElement('button');
     delBtn.className = 'pill';
     delBtn.type = 'button';
     delBtn.textContent = '🗑';
     delBtn.onclick = function() { deleteQBItem(i); };
-
     actions.appendChild(editBtn);
     actions.appendChild(delBtn);
+
     row.appendChild(info);
     row.appendChild(actions);
     container.appendChild(row);
   });
 }
+
 function syncLivePack() { renderQB(); }
+
 function pickFromQB() {
-const store = getPackStore();
-const sel = document.getElementById('livePackSelect');
-const livePid = (sel && sel.value) || store.activeId;
-const pack = store.packs[livePid];
-const idx = document.getElementById('qbQuickSelect').value;
-if (idx === '' || !pack) return;
-const item = pack.items.at(parseInt(idx, 10));
-if (item) {
-document.getElementById('liveQuestionInput').value = item.q;
-document.getElementById('liveAnswerInput').value = item.a;
-usedQuestionKeys[livePid + ':' + idx] = true;
+  const store = getPackStore();
+  const sel = document.getElementById('livePackSelect');
+  const livePid = (sel && sel.value) || store.activeId;
+  const pack = store.packs[livePid];
+  const idx = document.getElementById('qbQuickSelect').value;
+  if (idx === '' || !pack) return;
+  const item = pack.items.at(parseInt(idx, 10));
+  if (item) {
+    document.getElementById('liveQuestionInput').value = item.q;
+    document.getElementById('liveAnswerInput').value = item.a;
+    usedQuestionKeys[livePid + ':' + idx] = true;
+  }
 }
-}
+
 function autoPickNextQuestion(silent) {
-const store = getPackStore();
-const sel = document.getElementById('livePackSelect');
-const livePid = (sel && sel.value) || store.activeId;
-const pack = store.packs[livePid];
-if (!pack || !pack.items.length) {
-if (!silent) alert('This pack is empty!');
-return;
-}
-let unplayed = [];
-pack.items.forEach(function(item, i) { if (!usedQuestionKeys[livePid + ':' + i]) unplayed.push(i); });
-if (!unplayed.length) {
-pack.items.forEach(function(item, i) { delete usedQuestionKeys[livePid + ':' + i]; });
-unplayed = pack.items.map(function(item, i) { return i; });
-}
-const pickIdx = unplayed.at(Math.floor(Math.random() * unplayed.length));
-usedQuestionKeys[livePid + ':' + pickIdx] = true;
-const chosen = pack.items.at(pickIdx);
-document.getElementById('liveQuestionInput').value = chosen.q;
-document.getElementById('liveAnswerInput').value = chosen.a;
-const statusEl = document.getElementById('liveAiStatus');
-if (statusEl) statusEl.textContent = '🎲 Loaded question from "' + pack.title + '"!';
+  const store = getPackStore();
+  const sel = document.getElementById('livePackSelect');
+  const livePid = (sel && sel.value) || store.activeId;
+  const pack = store.packs[livePid];
+  if (!pack || !pack.items.length) {
+    if (!silent) alert('This pack is empty!');
+    return;
+  }
+  let unplayed = [];
+  pack.items.forEach(function(item, i) { if (!usedQuestionKeys[livePid + ':' + i]) unplayed.push(i); });
+  if (!unplayed.length) {
+    pack.items.forEach(function(item, i) { delete usedQuestionKeys[livePid + ':' + i]; });
+    unplayed = pack.items.map(function(item, i) { return i; });
+  }
+  const pickIdx = unplayed.at(Math.floor(Math.random() * unplayed.length));
+  usedQuestionKeys[livePid + ':' + pickIdx] = true;
+  const chosen = pack.items.at(pickIdx);
+  document.getElementById('liveQuestionInput').value = chosen.q;
+  document.getElementById('liveAnswerInput').value = chosen.a;
+  const statusEl = document.getElementById('liveAiStatus');
+  if (statusEl) statusEl.textContent = '🎲 Loaded question from "' + pack.title + '"!';
 }
 // --- CREATOR LINK & MODALS ---
 function saveCreatorUrl() {
@@ -510,47 +520,100 @@ function renderCreatorUrl() {
   const url = localStorage.getItem('ds_creator_url') || '';
   const box = document.getElementById('creatorLinkDisplay');
   if (!box) return;
-  box.innerHTML = url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener" class="btn btn-gold" style="display:block;text-align:center;text-decoration:none;">🎟️ Buy Tournament Ticket / Support Creator</a>' : '';
+  box.innerHTML = '';
+  if (url) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.className = 'btn btn-gold';
+    a.style.display = 'block';
+    a.style.textAlign = 'center';
+    a.style.textDecoration = 'none';
+    a.textContent = '🎟️ Buy Tournament Ticket / Support Creator';
+    box.appendChild(a);
+  }
 }
 function openHowToPlay() {
   const m = document.getElementById('howToPlayModal');
   if (m) m.classList.remove('hidden');
 }
-function escapeHtml(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 // --- VICTORY POSTER & REJOIN ---
 function saveShareLink(val) { localStorage.setItem('ds_custom_share_link', val); }
 
-function buildVictoryPosterHtml(winnerName, pointsText, subtitleText) {
+function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText) {
+  const poster = document.getElementById(containerId);
+  if (!poster) return;
+  poster.innerHTML = '';
   const defaultLink = localStorage.getItem('ds_custom_share_link') || location.origin;
-  return '<div class="victory-trophy">🏆👑🏆</div>' +
-    '<div class="victory-title">DOUBLE SAGE GRAND CHAMPION</div>' +
-    '<div class="victory-winner">' + escapeHtml(winnerName) + '</div>' +
-    '<div class="victory-score-pill">⚡ ' + escapeHtml(pointsText) + '</div>' +
-    '<div style="font-size:12px;color:#cbd5e1;">' + escapeHtml(subtitleText) + '</div>' +
-    '<div class="victory-share-box">' +
-      '<label style="margin:0 0 4px;font-size:11px;color:var(--gold);">🔗 Editable Game Link (Tap to edit & share):</label>' +
-      '<div class="row">' +
-        '<input id="victoryShareUrlInput" value="' + escapeHtml(defaultLink) + '" oninput="saveShareLink(this.value)" style="font-size:12px;padding:7px 9px;">' +
-        '<button class="btn btn-gold btn-sm" type="button" data-winner="' + escapeHtml(winnerName) + '" data-pts="' + escapeHtml(pointsText) + '" onclick="shareVictoryCard(this)">📤 Share</button>' +
-      '</div>' +
-    '</div>';
-}
 
-function shareVictoryCard(btn) {
-  const winnerName = btn.getAttribute('data-winner') || 'Champion';
-  const pointsText = btn.getAttribute('data-pts') || '';
-  const inp = document.getElementById('victoryShareUrlInput');
-  const link = (inp ? inp.value : location.origin).trim();
-  const msg = '🏆 DOUBLE SAGE CHAMPION!\n👑 Winner: ' + winnerName + '\n⚡ Score: ' + pointsText + '\n\nThink you can beat me? Play Double Sage here:\n' + link;
-  if (navigator.share) {
-    navigator.share({ title: 'Double Sage Victory!', text: msg, url: link }).catch(function() {});
-  } else {
-    if (navigator.clipboard) navigator.clipboard.writeText(msg);
-    alert('Victory card copied!\n\n' + msg);
-  }
+  const trophy = document.createElement('div');
+  trophy.className = 'victory-trophy';
+  trophy.textContent = '🏆👑🏆';
+
+  const title = document.createElement('div');
+  title.className = 'victory-title';
+  title.textContent = 'DOUBLE SAGE GRAND CHAMPION';
+
+  const winner = document.createElement('div');
+  winner.className = 'victory-winner';
+  winner.textContent = winnerName;
+
+  const pill = document.createElement('div');
+  pill.className = 'victory-score-pill';
+  pill.textContent = '⚡ ' + pointsText;
+
+  const sub = document.createElement('div');
+  sub.style.fontSize = '12px';
+  sub.style.color = '#cbd5e1';
+  sub.textContent = subtitleText;
+
+  const shareBox = document.createElement('div');
+  shareBox.className = 'victory-share-box';
+
+  const lbl = document.createElement('label');
+  lbl.style.margin = '0 0 4px';
+  lbl.style.fontSize = '11px';
+  lbl.style.color = 'var(--gold)';
+  lbl.textContent = '🔗 Editable Game Link (Tap to edit & share):';
+
+  const row = document.createElement('div');
+  row.className = 'row';
+
+  const inp = document.createElement('input');
+  inp.id = 'victoryShareUrlInput';
+  inp.value = defaultLink;
+  inp.style.fontSize = '12px';
+  inp.style.padding = '7px 9px';
+  inp.oninput = function() { saveShareLink(this.value); };
+
+  const btn = document.createElement('button');
+  btn.className = 'btn btn-gold btn-sm';
+  btn.type = 'button';
+  btn.textContent = '📤 Share';
+  btn.onclick = function() {
+    const link = (inp.value || location.origin).trim();
+    const msg = '🏆 DOUBLE SAGE CHAMPION!\n👑 Winner: ' + winnerName + '\n⚡ Score: ' + pointsText + '\n\nThink you can beat me? Play Double Sage here:\n' + link;
+    if (navigator.share) {
+      navigator.share({ title: 'Double Sage Victory!', text: msg, url: link }).catch(function() {});
+    } else {
+      if (navigator.clipboard) navigator.clipboard.writeText(msg);
+      alert('Victory card copied!\n\n' + msg);
+    }
+  };
+
+  row.appendChild(inp);
+  row.appendChild(btn);
+  shareBox.appendChild(lbl);
+  shareBox.appendChild(row);
+
+  poster.appendChild(trophy);
+  poster.appendChild(title);
+  poster.appendChild(winner);
+  poster.appendChild(pill);
+  poster.appendChild(sub);
+  poster.appendChild(shareBox);
 }
 
 function saveActiveRoomSession(code, pid) {
@@ -697,7 +760,6 @@ async function nextRound() {
   const res = await apiPost('/api/next_round', { code: currentCode });
   if (res.ok) renderRoom(res.room);
 }
-
 function renderRoom(room) {
   const me = room.players.find(function(p) { return p.id === myPlayerId; });
   if (!me) { alert('Removed from room.'); finishAndGoHome(); return; }
@@ -711,256 +773,362 @@ function renderRoom(room) {
   room.players.forEach(function(p) {
     const div = document.createElement('div');
     div.className = 'player-item';
-    const roleTag = p.is_umpire ? '<span class="badge" style="color:var(--gold);">🎙 Umpire</span>' :
-      '<span style="font-weight:900;color:var(--green);">' + p.score + ' pts</span> <span style="font-size:11px;color:var(--muted);">(' + p.total_time + 's)</span>';
-    const kickBtn = (isHost && p.id !== myPlayerId) ? ' <button class="pill" onclick="kickPlayer(\'' + p.id + '\')">Kick</button>' : '';
-div.innerHTML = '' + escapeHtml(p.name) + '' + (p.id === myPlayerId ? ' (You)' : '') + '' + roleTag + kickBtn + '';
-sb.appendChild(div);
-});
-['lobbyPhase', 'askingPhase', 'answeringPhase', 'reviewPhase', 'gameoverPhase'].forEach(function(id) {
-document.getElementById(id).classList.add('hidden');
-});
-if (room.phase === 'lobby') {
-document.getElementById('lobbyPhase').classList.remove('hidden');
-document.getElementById('startMatchBtn').classList.toggle('hidden', !isHost);
-} else if (room.phase === 'asking') {
-document.getElementById('askingPhase').classList.remove('hidden');
-const setter = room.players.at(room.setter_idx % room.players.length);
-const amAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
-document.getElementById('askerControls').classList.toggle('hidden', !amAsker);
-document.getElementById('waitingAskerBox').classList.toggle('hidden', amAsker);
-if (amAsker) {
-document.getElementById('askerTitle').textContent = room.mode === 'umpire' ? '🎙 Ask All Players Simultaneously' : '✍️ Your Turn to Set a Question';
-const roundKey = room.code + ':' + room.current_round;
-if (lastAutoFilledRound !== roundKey) {
-lastAutoFilledRound = roundKey;
-const qBox = document.getElementById('liveQuestionInput');
-if (qBox && !qBox.value.trim()) autoPickNextQuestion(true);
-}
-}
-} else if (room.phase === 'answering') {
-document.getElementById('answeringPhase').classList.remove('hidden');
-document.getElementById('activeQuestionText').textContent = '❓ ' + room.question;
-document.getElementById('activeHintText').textContent = '💡 Hint: ' + room.hint;
-const setter = room.players.at(room.setter_idx % room.players.length);
-const isAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
-const alreadySubmitted = Boolean(room.submissions && room.submissions[myPlayerId]);
-document.getElementById('guesserInputBox').classList.toggle('hidden', isAsker || alreadySubmitted);
-document.getElementById('submittedWaitBox').classList.toggle('hidden', !isAsker && !alreadySubmitted);
-if (isAsker) document.getElementById('submittedWaitBox').innerHTML = '⏳ Players are answering...';
-const rem = Math.max(0, Math.ceil(room.timer - ((Date.now() / 1000) - room.question_sent_at)));
-document.getElementById('countdownDisplay').textContent = '⏱ ' + rem + 's';
-if (rem <= 0 && isHost) apiPost('/api/timeout', { code: currentCode });
-} else if (room.phase === 'review') {
-document.getElementById('reviewPhase').classList.remove('hidden');
-document.getElementById('revealAnswerText').textContent = room.answer;
-const subList = document.getElementById('submissionsList');
-subList.innerHTML = '';
-const subs = Object.values(room.submissions || {});
-if (!subs.length) subList.innerHTML = 'No answers submitted (0 pts).';
-else subs.forEach(function(s) {
-  const badge = s.correct ? '<span style="color:var(--green);font-weight:800;">✅ +5 pts (' + s.time + 's)</span>' : '<span style="color:var(--red);font-weight:800;">❌ 0 pts (' + s.time + 's)</span>';
-  subList.innerHTML += '<div class="player-item"><div><b>' + escapeHtml(s.name) + ':</b> ' + escapeHtml(s.guess) + '</div><div>' + badge + '</div></div>';
-});
+    const left = document.createElement('div');
+    const nameB = document.createElement('b');
+    nameB.textContent = p.name;
+    left.appendChild(nameB);
+    if (p.id === myPlayerId) left.appendChild(document.createTextNode(' (You)'));
 
-  
-const contestArea = document.getElementById('contestArea');
-if (room.mode === 'standard') {
-contestArea.classList.remove('hidden');
-const setter = room.players.at(room.setter_idx % room.players.length);
-const amSetter = setter && setter.id === myPlayerId;
-document.getElementById('contestBtn').classList.toggle('hidden', amSetter || room.contest_pending);
-document.getElementById('setterApprovalBox').classList.toggle('hidden', !amSetter || !room.contest_pending);
-} else contestArea.classList.add('hidden');
-document.getElementById('nextRoundBtn').classList.toggle('hidden', !isHost || room.contest_pending);
-} else if (room.phase === 'gameover') {
-document.getElementById('gameoverPhase').classList.remove('hidden');
-const ranked = room.players.filter(function(p) { return !p.is_umpire; }).sort(function(a, b) { return (b.score - a.score) || (a.total_time - b.total_time); });
-const champ = ranked.at(0);
-const poster = document.getElementById('mpVictoryPoster');
-if (poster && champ) {
-poster.innerHTML = buildVictoryPosterHtml(champ.name, champ.score + ' Points (' + champ.total_time + 's)', 'Room ' + room.code);
+    const right = document.createElement('div');
+    if (p.is_umpire) {
+      const uBadge = document.createElement('span');
+      uBadge.className = 'badge';
+      uBadge.style.color = 'var(--gold)';
+      uBadge.textContent = '🎙 Umpire';
+      right.appendChild(uBadge);
+    } else {
+      const sSpan = document.createElement('span');
+      sSpan.style.fontWeight = '900';
+      sSpan.style.color = 'var(--green)';
+      sSpan.textContent = p.score + ' pts ';
+      const tSpan = document.createElement('span');
+      tSpan.style.fontSize = '11px';
+      tSpan.style.color = 'var(--muted)';
+      tSpan.textContent = '(' + p.total_time + 's)';
+      right.appendChild(sSpan);
+      right.appendChild(tSpan);
+    }
+    if (isHost && p.id !== myPlayerId) {
+      const kBtn = document.createElement('button');
+      kBtn.className = 'pill';
+      kBtn.type = 'button';
+      kBtn.style.marginLeft = '6px';
+      kBtn.textContent = 'Kick';
+      kBtn.onclick = function() { kickPlayer(p.id); };
+      right.appendChild(kBtn);
+    }
+    div.appendChild(left);
+    div.appendChild(right);
+    sb.appendChild(div);
+  });
+
+  ['lobbyPhase', 'askingPhase', 'answeringPhase', 'reviewPhase', 'gameoverPhase'].forEach(function(id) {
+    document.getElementById(id).classList.add('hidden');
+  });
+
+  if (room.phase === 'lobby') {
+    document.getElementById('lobbyPhase').classList.remove('hidden');
+    document.getElementById('startMatchBtn').classList.toggle('hidden', !isHost);
+  } else if (room.phase === 'asking') {
+    document.getElementById('askingPhase').classList.remove('hidden');
+    const setter = room.players.at(room.setter_idx % room.players.length);
+    const amAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
+    document.getElementById('askerControls').classList.toggle('hidden', !amAsker);
+    document.getElementById('waitingAskerBox').classList.toggle('hidden', amAsker);
+    if (amAsker) {
+      document.getElementById('askerTitle').textContent = room.mode === 'umpire' ? '🎙 Ask All Players Simultaneously' : '✍️ Your Turn to Set a Question';
+      const roundKey = room.code + ':' + room.current_round;
+      if (lastAutoFilledRound !== roundKey) {
+        lastAutoFilledRound = roundKey;
+        const qBox = document.getElementById('liveQuestionInput');
+        if (qBox && !qBox.value.trim()) autoPickNextQuestion(true);
+      }
+    }
+  } else if (room.phase === 'answering') {
+    document.getElementById('answeringPhase').classList.remove('hidden');
+    document.getElementById('activeQuestionText').textContent = '❓ ' + room.question;
+    document.getElementById('activeHintText').textContent = '💡 Hint: ' + room.hint;
+    const setter = room.players.at(room.setter_idx % room.players.length);
+    const isAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
+    const alreadySubmitted = Boolean(room.submissions && room.submissions[myPlayerId]);
+    document.getElementById('guesserInputBox').classList.toggle('hidden', isAsker || alreadySubmitted);
+    const waitBox = document.getElementById('submittedWaitBox');
+    waitBox.classList.toggle('hidden', !isAsker && !alreadySubmitted);
+    if (isAsker) {
+      waitBox.textContent = '⏳ Players are answering...';
+      waitBox.style.color = 'var(--accent)';
+      waitBox.style.fontWeight = '700';
+    } else if (alreadySubmitted) {
+      waitBox.textContent = '✔ Answer submitted! Waiting for remaining players...';
+      waitBox.style.color = 'var(--green)';
+      waitBox.style.fontWeight = '700';
+    }
+    const rem = Math.max(0, Math.ceil(room.timer - ((Date.now() / 1000) - room.question_sent_at)));
+    document.getElementById('countdownDisplay').textContent = '⏱ ' + rem + 's';
+    if (rem <= 0 && isHost) apiPost('/api/timeout', { code: currentCode });
+  } else if (room.phase === 'review') {
+    document.getElementById('reviewPhase').classList.remove('hidden');
+    document.getElementById('revealAnswerText').textContent = room.answer;
+    const subList = document.getElementById('submissionsList');
+    subList.innerHTML = '';
+    const subs = Object.values(room.submissions || {});
+    if (!subs.length) {
+      const emptyP = document.createElement('p');
+      emptyP.style.color = 'var(--muted)';
+      emptyP.textContent = 'No answers submitted (0 pts).';
+      subList.appendChild(emptyP);
+    } else {
+      subs.forEach(function(s) {
+        const row = document.createElement('div');
+        row.className = 'player-item';
+        const left = document.createElement('div');
+        const b = document.createElement('b');
+        b.textContent = s.name + ': ';
+        left.appendChild(b);
+        left.appendChild(document.createTextNode(s.guess));
+        const right = document.createElement('div');
+        right.style.fontWeight = '800';
+        right.style.color = s.correct ? 'var(--green)' : 'var(--red)';
+        right.textContent = s.correct ? ('✅ +5 pts (' + s.time + 's)') : ('❌ 0 pts (' + s.time + 's)');
+        row.appendChild(left);
+        row.appendChild(right);
+        subList.appendChild(row);
+      });
+    }
+    const contestArea = document.getElementById('contestArea');
+    if (room.mode === 'standard') {
+      contestArea.classList.remove('hidden');
+      const setter = room.players.at(room.setter_idx % room.players.length);
+      const amSetter = setter && setter.id === myPlayerId;
+      document.getElementById('contestBtn').classList.toggle('hidden', amSetter || room.contest_pending);
+      document.getElementById('setterApprovalBox').classList.toggle('hidden', !amSetter || !room.contest_pending);
+    } else {
+      contestArea.classList.add('hidden');
+    }
+    document.getElementById('nextRoundBtn').classList.toggle('hidden', !isHost || room.contest_pending);
+  } else if (room.phase === 'gameover') {
+    document.getElementById('gameoverPhase').classList.remove('hidden');
+    const ranked = room.players.filter(function(p) { return !p.is_umpire; }).sort(function(a, b) { return (b.score - a.score) || (a.total_time - b.total_time); });
+    const champ = ranked.at(0);
+    if (champ) {
+      renderVictoryPoster('mpVictoryPoster', champ.name, champ.score + ' Points (' + champ.total_time + 's)', 'Room ' + room.code);
+    }
+    const pod = document.getElementById('finalPodium');
+    pod.innerHTML = '';
+    ranked.forEach(function(p, idx) {
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '#' + (idx + 1);
+      const row = document.createElement('div');
+      row.className = 'player-item';
+      const left = document.createElement('div');
+      const b = document.createElement('b');
+      b.textContent = medal + ' ' + p.name;
+      left.appendChild(b);
+      const right = document.createElement('div');
+      const g = document.createElement('b');
+      g.style.color = 'var(--gold)';
+      g.textContent = p.score + ' pts';
+      right.appendChild(g);
+      right.appendChild(document.createTextNode(' (' + p.total_time + 's)'));
+      row.appendChild(left);
+      row.appendChild(right);
+      pod.appendChild(row);
+    });
+  }
 }
-const pod = document.getElementById('finalPodium');
-pod.innerHTML = '';
-ranked.forEach(function(p, idx) {
-const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '#' + (idx + 1);
-pod.innerHTML += '' + medal + ' ' + escapeHtml(p.name) + '' + p.score + ' pts (' + p.total_time + 's)';
-});
-}
-}
+
 // --- SAGE BOT SOLO DUEL ---
 let botState = null;
 let botTimerInterval = null;
+
 function computeSmartHint(ans) {
-const raw = String(ans || '').trim();
-const words = raw.split(/\s+/).filter(Boolean).length;
-let letters = 0, digits = 0;
-for (let i = 0; i < raw.length; i++) {
-const ch = raw.charAt(i);
-if (/[a-zA-Z]/.test(ch)) letters++;
-else if (/[0-9]/.test(ch)) digits++;
-}
-const parts = [];
-if (letters > 0) {
-parts.push(words + (words === 1 ? ' word' : ' words'));
-parts.push(letters + (letters === 1 ? ' letter' : ' letters'));
-}
-if (digits > 0) parts.push(digits + (digits === 1 ? ' digit' : ' digits'));
-return parts.join(', ');
+  const raw = String(ans || '').trim();
+  const words = raw.split(/\s+/).filter(Boolean).length;
+  let letters = 0, digits = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw.charAt(i);
+    if (/[a-zA-Z]/.test(ch)) letters++;
+    else if (/[0-9]/.test(ch)) digits++;
+  }
+  const parts = [];
+  if (letters > 0) {
+    parts.push(words + (words === 1 ? ' word' : ' words'));
+    parts.push(letters + (letters === 1 ? ' letter' : ' letters'));
+  }
+  if (digits > 0) parts.push(digits + (digits === 1 ? ' digit' : ' digits'));
+  return parts.join(', ');
 }
 function normBotText(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); }
 function getBotPackItems(packVal) {
-if (packVal.indexOf('builtin_') === 0) {
-const code = packVal.replace('builtin_', '');
-return (PRO_PACKS[code] && PRO_PACKS[code].items) ? PRO_PACKS[code].items.slice() : [];
-}
-const store = getPackStore();
-return (store.packs[packVal] && store.packs[packVal].items) ? store.packs[packVal].items.slice() : [];
+  if (packVal.indexOf('builtin_') === 0) {
+    const code = packVal.replace('builtin_', '');
+    return (PRO_PACKS[code] && PRO_PACKS[code].items) ? PRO_PACKS[code].items.slice() : [];
+  }
+  const store = getPackStore();
+  return (store.packs[packVal] && store.packs[packVal].items) ? store.packs[packVal].items.slice() : [];
 }
 function startBotMatch() {
-const packVal = document.getElementById('botPackSelect').value;
-const diff = document.getElementById('botDiffSelect').value;
-const items = getBotPackItems(packVal);
-if (!items.length) { alert('Select a pack with questions!'); return; }
-botState = { items: items, used: {}, diff: diff, round: 1, totalRounds: Math.min(6, Math.max(4, items.length)), userScore: 0, botScore: 0, currentQ: '', currentA: '', lastUserMissed: false };
-document.getElementById('homeView').classList.add('hidden');
-document.getElementById('botView').classList.remove('hidden');
-document.getElementById('botDiffBadge').textContent = '🤖 ' + diff.toUpperCase() + ' BOT';
-updateBotScores();
-runBotTurn();
+  const packVal = document.getElementById('botPackSelect').value;
+  const diff = document.getElementById('botDiffSelect').value;
+  const items = getBotPackItems(packVal);
+  if (!items.length) { alert('Select a pack with questions!'); return; }
+  botState = { items: items, used: {}, diff: diff, round: 1, totalRounds: Math.min(6, Math.max(4, items.length)), userScore: 0, botScore: 0, currentQ: '', currentA: '', lastUserMissed: false };
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('botView').classList.remove('hidden');
+  document.getElementById('botDiffBadge').textContent = '🤖 ' + diff.toUpperCase() + ' BOT';
+  updateBotScores();
+  runBotTurn();
 }
+
 function exitBotMatch(skipConfirm) {
-if (!skipConfirm && botState && !confirm('Do you really want to give up?\n\nPress OK (YES) to quit to Home, or Cancel (NO) to keep playing.')) return;
-if (botTimerInterval) clearInterval(botTimerInterval);
-botState = null;
-document.getElementById('botView').classList.add('hidden');
-document.getElementById('homeView').classList.remove('hidden');
+  if (!skipConfirm && botState && !confirm('Do you really want to give up?\n\nPress OK (YES) to quit to Home, or Cancel (NO) to keep playing.')) return;
+  if (botTimerInterval) clearInterval(botTimerInterval);
+  botState = null;
+  document.getElementById('botView').classList.add('hidden');
+  document.getElementById('homeView').classList.remove('hidden');
 }
+
 function updateBotScores() {
-if (!botState) return;
-document.getElementById('botRoundBadge').textContent = 'Round ' + botState.round + '/' + botState.totalRounds;
-document.getElementById('botPlayerScore').textContent = botState.userScore + ' pts';
-document.getElementById('botAiScore').textContent = botState.botScore + ' pts';
+  if (!botState) return;
+  document.getElementById('botRoundBadge').textContent = 'Round ' + botState.round + '/' + botState.totalRounds;
+  document.getElementById('botPlayerScore').textContent = botState.userScore + ' pts';
+  document.getElementById('botAiScore').textContent = botState.botScore + ' pts';
 }
+
 function hideAllBotBoxes() {
-['botAnsweringBox', 'botAskingBox', 'botThinkingBox', 'botReviewBox', 'botGameoverBox'].forEach(function(id) { document.getElementById(id).classList.add('hidden'); });
+  ['botAnsweringBox', 'botAskingBox', 'botThinkingBox', 'botReviewBox', 'botGameoverBox'].forEach(function(id) {
+    document.getElementById(id).classList.add('hidden');
+  });
 }
+
 function pickUnusedBotItem() {
-const avail = [];
-botState.items.forEach(function(item, i) { if (!botState.used[i]) avail.push(i); });
-if (!avail.length) { botState.used = {}; botState.items.forEach(function(item, i) { avail.push(i); }); }
-const idx = avail.at(Math.floor(Math.random() * avail.length));
-botState.used[idx] = true;
-return botState.items.at(idx);
+  const avail = [];
+  botState.items.forEach(function(item, i) {
+    if (!botState.used[i]) avail.push(i);
+  });
+  if (!avail.length) {
+    botState.used = {};
+    botState.items.forEach(function(item, i) { avail.push(i); });
+  }
+  const idx = avail.at(Math.floor(Math.random() * avail.length));
+  botState.used[idx] = true;
+  return botState.items.at(idx);
 }
+
 function runBotTurn() {
-hideAllBotBoxes();
-updateBotScores();
-if (botState.round % 2 === 1) {
-const item = pickUnusedBotItem();
-botState.currentQ = item.q;
-botState.currentA = item.a;
-document.getElementById('botQuestionText').textContent = '🤖 Sage Bot asks: ' + item.q;
-document.getElementById('botHintText').textContent = '💡 Hint: ' + computeSmartHint(item.a);
-document.getElementById('botUserGuessInput').value = '';
-document.getElementById('botAnsweringBox').classList.remove('hidden');
-let sec = 30;
-document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
-if (botTimerInterval) clearInterval(botTimerInterval);
-botTimerInterval = setInterval(function() {
-sec--;
-document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
-if (sec <= 0) { clearInterval(botTimerInterval); finishBotUserAnswer(''); }
-}, 1000);
-} else {
-document.getElementById('botCustomQInput').value = '';
-document.getElementById('botCustomAInput').value = '';
-document.getElementById('botAskingBox').classList.remove('hidden');
-botAutoFillQuestion();
+  hideAllBotBoxes();
+  updateBotScores();
+  if (botState.round % 2 === 1) {
+    const item = pickUnusedBotItem();
+    botState.currentQ = item.q;
+    botState.currentA = item.a;
+    document.getElementById('botQuestionText').textContent = '🤖 Sage Bot asks: ' + item.q;
+    document.getElementById('botHintText').textContent = '💡 Hint: ' + computeSmartHint(item.a);
+    document.getElementById('botUserGuessInput').value = '';
+    document.getElementById('botAnsweringBox').classList.remove('hidden');
+    let sec = 30;
+    document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
+    if (botTimerInterval) clearInterval(botTimerInterval);
+    botTimerInterval = setInterval(function() {
+      sec--;
+      document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
+      if (sec <= 0) {
+        clearInterval(botTimerInterval);
+        finishBotUserAnswer('');
+      }
+    }, 1000);
+  } else {
+    document.getElementById('botCustomQInput').value = '';
+    document.getElementById('botCustomAInput').value = '';
+    document.getElementById('botAskingBox').classList.remove('hidden');
+    botAutoFillQuestion();
+  }
 }
-}
+
 function submitBotUserGuess() {
-if (botTimerInterval) clearInterval(botTimerInterval);
-finishBotUserAnswer(document.getElementById('botUserGuessInput').value.trim());
+  if (botTimerInterval) clearInterval(botTimerInterval);
+  finishBotUserAnswer(document.getElementById('botUserGuessInput').value.trim());
 }
+
 function finishBotUserAnswer(guess) {
-hideAllBotBoxes();
-const isRight = Boolean(guess) && normBotText(guess) === normBotText(botState.currentA);
-botState.lastUserMissed = !isRight;
-if (isRight) {
-botState.userScore += 5;
-document.getElementById('botResultBanner').innerHTML = '✅ Spot on! You earned +5 pts!';
-} else {
-botState.botScore += 5;
-document.getElementById('botResultBanner').innerHTML = '❌ Missed. Sage Bot gets +5 pts!';
+  hideAllBotBoxes();
+  const isRight = Boolean(guess) && normBotText(guess) === normBotText(botState.currentA);
+  botState.lastUserMissed = !isRight;
+  const banner = document.getElementById('botResultBanner');
+  if (isRight) {
+    botState.userScore += 5;
+    banner.style.color = 'var(--green)';
+    banner.textContent = '✅ Spot on! You earned +5 pts!';
+  } else {
+    botState.botScore += 5;
+    banner.style.color = 'var(--red)';
+    banner.textContent = '❌ Missed. Sage Bot gets +5 pts!';
+  }
+  document.getElementById('botRevealAnswer').textContent = botState.currentA;
+  document.getElementById('botContestBtn').classList.toggle('hidden', isRight);
+  updateBotScores();
+  document.getElementById('botReviewBox').classList.remove('hidden');
 }
-document.getElementById('botRevealAnswer').textContent = botState.currentA;
-document.getElementById('botContestBtn').classList.toggle('hidden', isRight);
-updateBotScores();
-document.getElementById('botReviewBox').classList.remove('hidden');
-}
+
 function contestBotRuling() {
-if (!botState || !botState.lastUserMissed) return;
-botState.lastUserMissed = false;
-botState.botScore = Math.max(0, botState.botScore - 5);
-botState.userScore += 5;
-document.getElementById('botContestBtn').classList.add('hidden');
-document.getElementById('botResultBanner').innerHTML = '⚖️ Contest Accepted! +5 pts to You!';
-updateBotScores();
+  if (!botState || !botState.lastUserMissed) return;
+  botState.lastUserMissed = false;
+  botState.botScore = Math.max(0, botState.botScore - 5);
+  botState.userScore += 5;
+  document.getElementById('botContestBtn').classList.add('hidden');
+  const banner = document.getElementById('botResultBanner');
+  banner.style.color = 'var(--gold)';
+  banner.textContent = '⚖️ Contest Accepted! +5 pts to You!';
+  updateBotScores();
 }
+
 function botAutoFillQuestion() {
-if (!botState) return;
-const item = pickUnusedBotItem();
-document.getElementById('botCustomQInput').value = item.q;
-document.getElementById('botCustomAInput').value = item.a;
+  if (!botState) return;
+  const item = pickUnusedBotItem();
+  document.getElementById('botCustomQInput').value = item.q;
+  document.getElementById('botCustomAInput').value = item.a;
 }
+
 function sendQuestionToBot() {
-const q = document.getElementById('botCustomQInput').value.trim();
-const a = document.getElementById('botCustomAInput').value.trim();
-if (!q || !a) { alert('Enter a question and answer!'); return; }
-botState.currentQ = q;
-botState.currentA = a;
-hideAllBotBoxes();
-document.getElementById('botThinkingHint').textContent = 'Analyzing hint: ' + computeSmartHint(a);
-document.getElementById('botThinkingBox').classList.remove('hidden');
-const delay = botState.diff === 'grandmaster' ? 1800 : (botState.diff === 'pro' ? 3000 : 4200);
-const winChance = botState.diff === 'grandmaster' ? 0.85 : (botState.diff === 'pro' ? 0.60 : 0.35);
-setTimeout(function() {
-if (!botState) return;
-hideAllBotBoxes();
-const botGotIt = Math.random() < winChance;
-document.getElementById('botContestBtn').classList.add('hidden');
-if (botGotIt) {
-botState.botScore += 5;
-document.getElementById('botResultBanner').innerHTML = '🤖 Sage Bot guessed "' + escapeHtml(a) + '" (+5 pts)!';
-} else {
-botState.userScore += 5;
-document.getElementById('botResultBanner').innerHTML = '🎉 You stumped Sage Bot (+5 pts)!';
+  const q = document.getElementById('botCustomQInput').value.trim();
+  const a = document.getElementById('botCustomAInput').value.trim();
+  if (!q || !a) { alert('Enter a question and answer!'); return; }
+  botState.currentQ = q;
+  botState.currentA = a;
+  hideAllBotBoxes();
+  document.getElementById('botThinkingHint').textContent = 'Analyzing hint: ' + computeSmartHint(a);
+  document.getElementById('botThinkingBox').classList.remove('hidden');
+  const delay = botState.diff === 'grandmaster' ? 1800 : (botState.diff === 'pro' ? 3000 : 4200);
+  const winChance = botState.diff === 'grandmaster' ? 0.85 : (botState.diff === 'pro' ? 0.60 : 0.35);
+  setTimeout(function() {
+    if (!botState) return;
+    hideAllBotBoxes();
+    const botGotIt = Math.random() < winChance;
+    document.getElementById('botContestBtn').classList.add('hidden');
+    const banner = document.getElementById('botResultBanner');
+    if (botGotIt) {
+      botState.botScore += 5;
+      banner.style.color = 'var(--gold)';
+      banner.textContent = '🤖 Sage Bot guessed "' + a + '" (+5 pts)!';
+    } else {
+      botState.userScore += 5;
+      banner.style.color = 'var(--green)';
+      banner.textContent = '🎉 You stumped Sage Bot (+5 pts)!';
+    }
+    document.getElementById('botRevealAnswer').textContent = a;
+    updateBotScores();
+    document.getElementById('botReviewBox').classList.remove('hidden');
+  }, delay);
 }
-document.getElementById('botRevealAnswer').textContent = a;
-updateBotScores();
-document.getElementById('botReviewBox').classList.remove('hidden');
-}, delay);
-}
+
 function nextBotRound() {
-if (!botState) return;
-if (botState.round >= botState.totalRounds) {
-hideAllBotBoxes();
-const winnerLabel = botState.userScore > botState.botScore ? 'YOU (Challenger)' : (botState.userScore < botState.botScore ? 'SAGE BOT' : 'TIE MATCH');
-const winPts = Math.max(botState.userScore, botState.botScore) + ' Points (' + botState.userScore + ' - ' + botState.botScore + ')';
-document.getElementById('botVictoryPoster').innerHTML = buildVictoryPosterHtml(winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase());
-document.getElementById('botGameoverBox').classList.remove('hidden');
-return;
+  if (!botState) return;
+  if (botState.round >= botState.totalRounds) {
+    hideAllBotBoxes();
+    const winnerLabel = botState.userScore > botState.botScore ? 'YOU (Challenger)' : (botState.userScore < botState.botScore ? 'SAGE BOT' : 'TIE MATCH');
+    const winPts = Math.max(botState.userScore, botState.botScore) + ' Points (' + botState.userScore + ' - ' + botState.botScore + ')';
+    renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase());
+    document.getElementById('botGameoverBox').classList.remove('hidden');
+    return;
+  }
+  botState.round++;
+  runBotTurn();
 }
-botState.round++;
-runBotTurn();
-}
+
 window.addEventListener('DOMContentLoaded', function() {
-renderCreatorUrl();
-renderQB();
-checkSavedRoomBanner();
-const params = new URLSearchParams(location.search);
-const code = params.get('room');
-if (code) document.getElementById('joinCodeInput').value = code.toUpperCase().slice(0, 4);
+  renderCreatorUrl();
+  renderQB();
+  checkSavedRoomBanner();
+  const params = new URLSearchParams(location.search);
+  const code = params.get('room');
+  if (code) document.getElementById('joinCodeInput').value = code.toUpperCase().slice(0, 4);
 });
