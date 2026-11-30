@@ -667,6 +667,8 @@ async function nextRound() {
   if (res.ok) renderRoom(res.room);
 }
 
+let lastAutoFilledRound = '';
+
 function renderRoom(room) {
   const me = room.players.find(function(p) { return p.id === myPlayerId; });
   if (!me) { alert('Removed from room.'); finishAndGoHome(); return; }
@@ -700,8 +702,23 @@ function renderRoom(room) {
     const amAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
     document.getElementById('askerControls').classList.toggle('hidden', !amAsker);
     document.getElementById('waitingAskerBox').classList.toggle('hidden', amAsker);
-    if (amAsker) document.getElementById('askerTitle').textContent = room.mode === 'umpire' ? '🎙 Ask All Players Simultaneously' : '✍️ Your Turn to Set a Question';
-  } else if (room.phase === 'answering') {
+    if (amAsker) {
+      document.getElementById('askerTitle').textContent = room.mode === 'umpire' ? '🎙 Ask All Players Simultaneously' : '✍️ Your Turn to Set a Question';
+      const roundKey = room.code + ':' + room.current_round;
+      if (lastAutoFilledRound !== roundKey) {
+        lastAutoFilledRound = roundKey;
+        const qBox = document.getElementById('liveQuestionInput');
+        if (qBox && !qBox.value.trim()) {
+          autoPickNextQuestion();
+        }
+      }
+    }
+
+
+
+
+    
+  else if (room.phase === 'answering') {
     document.getElementById('answeringPhase').classList.remove('hidden');
     document.getElementById('activeQuestionText').textContent = '❓ ' + room.question;
     document.getElementById('activeHintText').textContent = '💡 Hint: ' + room.hint;
@@ -840,6 +857,7 @@ function runBotTurn() {
     document.getElementById('botCustomQInput').value = '';
     document.getElementById('botCustomAInput').value = '';
     document.getElementById('botAskingBox').classList.remove('hidden');
+    botAutoFillQuestion();
   }
 }
 
