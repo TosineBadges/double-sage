@@ -420,15 +420,48 @@ qSel.appendChild(opt);
 }
 if (!container) return;
 container.innerHTML = '';
-pack.items.forEach(function(item, i) {
-if (searchVal && item.q.toLowerCase().indexOf(searchVal) === -1 && item.a.toLowerCase().indexOf(searchVal) === -1) return;
-const row = document.createElement('div');
-row.className = 'player-item';
-row.innerHTML = '' + escapeHtml(item.q) + '
-Ans: ' + escapeHtml(item.a) + '' +
-'✏️🗑';
-container.appendChild(row);
-});
+  pack.items.forEach(function(item, i) {
+    if (searchVal && item.q.toLowerCase().indexOf(searchVal) === -1 && item.a.toLowerCase().indexOf(searchVal) === -1) return;
+    const row = document.createElement('div');
+    row.className = 'player-item';
+
+    const info = document.createElement('div');
+    info.style.fontSize = '13px';
+    info.style.paddingRight = '8px';
+
+    const qBold = document.createElement('b');
+    qBold.textContent = item.q;
+
+    const aSpan = document.createElement('span');
+    aSpan.style.color = 'var(--green)';
+    aSpan.textContent = 'Ans: ' + item.a;
+
+    info.appendChild(qBold);
+    info.appendChild(document.createElement('br'));
+    info.appendChild(aSpan);
+
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '4px';
+
+    const editBtn = document.createElement('button');
+    editBtn.className = 'pill';
+    editBtn.type = 'button';
+    editBtn.textContent = '✏️';
+    editBtn.onclick = function() { editQBItem(i); };
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'pill';
+    delBtn.type = 'button';
+    delBtn.textContent = '🗑';
+    delBtn.onclick = function() { deleteQBItem(i); };
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+    row.appendChild(info);
+    row.appendChild(actions);
+    container.appendChild(row);
+  });
 }
 function syncLivePack() { renderQB(); }
 function pickFromQB() {
