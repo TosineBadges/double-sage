@@ -1077,6 +1077,64 @@ function botAutoFillQuestion() {
   document.getElementById('botCustomQInput').value = item.q;
   document.getElementById('botCustomAInput').value = item.a;
 }
+
+async function verifyCustomQAInBrowser(q, a) {
+  const normA = normBotText(a);
+  if (!normA) return { verified: false, reason: 'Invalid answer.' };
+
+  // 1. Strict Math Check
+  const cleanedMath = q.toLowerCase().replace(/what is|calculate|solve|\?|=/g, '').replace(/x/g, '*').trim();
+  if (/^[0-9+\-*/().\s]+$/.test(cleanedMath) && /[0-9]/.test(cleanedMath) && /[+\-*/]/.test(cleanedMath)) {
+    try {
+      const val = Function('return (' + cleanedMath + ')')();
+      if (typeof val === 'number' && isFinite(val)) {
+        const expected = String(Number.isInteger(val) ? val : Math.round(val * 100) / 100);
+        if (normBotText(expected) === normA) return { verified: true };
+        return { verified: false, reason: 'Math check failed! "' + a + '" is incorrect.' };
+      }
+    } catch (e) {}
+  }
+
+  // 2. Extract core keywords (remove filler & nationality words)
+  const stopWords = ['who','what','where','when','which','how','many','is','was','are','were','the','of','in','a','an','for','to','sang','song','titled','called','name','artist','musician','singer','album','track','by','nigerian','american','british','african','famous','popular','player','footballer','actor','actress','movie','film'];
+  const qWords = normBotText(q).split(' ').filter(function(w) { return w.length > 1 && stopWords.indexOf(w) === -1; });
+  const cleanQ = qWords.length ? qWords.join(' ') : normBotText(q);
+  const ansWords = normA.split(' ').filter(function(w) { return w.length > 1; });
+  const chunks = [];
+
+  // 3. Query iTunes Search API directly from browser (Afrobeats, Nigerian & Global music)
+  try {
+    const itRes = await fetch('https://apple.com' + encodeURIComponent((cleanQ + ' ' + a).trim()) + '&limit=10');
+    const itData = await itRes.json();
+    (itData.results || []).forEach(function(item) {
+      chunks.push(normBotText((item.artistName || '') + ' ' + (item.trackName || '') + ' ' + (item.collectionName || '')));
+    });
+  } catch (e) {}
+
+  // 4. Query Wikipedia API directly from browser (origin=*)
+  const queries = [(cleanQ + ' ' + a).trim(), cleanQ];
+  for (let i = 0; i < queries.length; i++) {
+    try {
+      const wRes = await fetch('https://wikipedia.org' + encodeURIComponent(queries.at(i)) + '&format=json&origin=*');
+      const wData = await wRes.json();
+      ((wData.query && wData.query.search) || []).slice(0, 5).forEach(function(h) {
+        const plain = (h.title || '') + ' ' + String(h.snippet || '').replace(/<[^>]+>/g, ' ');
+        chunks.push(normBotText(plain));
+      });
+    } catch (e) {}
+  }
+
+  // Check if any result links BOTH the answer AND a core keyword from the question
+  for (let c = 0; c < chunks.length; c++) {
+    const chunk = chunks.at(c);
+    const hasAnswer = chunk.indexOf(normA) !== -1 || (ansWords.length > 0 && ansWords.every(function(w) { return chunk.indexOf(w) !== -1; }));
+    const hasContext = qWords.length === 0 || qWords.some(function(kw) { return chunk.indexOf(kw) !== -1; });
+    if (hasAnswer && hasContext) return { verified: true };
+  }
+
+  return { verified: false, reason: 'Fact-check failed: "' + a + '" could not be verified for that question.' };
+}
+
 async function sendQuestionToBot() {
   const q = document.getElementById('botCustomQInput').value.trim();
   const a = document.getElementById('botCustomAInput').value.trim();
@@ -1089,14 +1147,12 @@ async function sendQuestionToBot() {
   if (!inPack) {
     const statusEl = document.getElementById('botAiSuggestStatus');
     if (statusEl) statusEl.textContent = '🔍 Sage Bot is fact-checking your question & answer...';
-    try {
-      const check = await apiPost('/api/verify_qa', { question: q, answer: a });
-      if (statusEl) statusEl.textContent = '';
-      if (check.ok && check.verified === false) {
-        alert('🤖 Sage Bot Fact-Check Rejected!\n\n' + (check.reason || 'Your answer could not be verified.') + '\n\nPlease enter a real factual question & answer (or tap Auto-Pick From Pack).');
-        return;
-      }
-    } catch (e) {}
+    const check = await verifyCustomQAInBrowser(q, a);
+    if (statusEl) statusEl.textContent = '';
+    if (!check.verified) {
+      alert('🤖 Sage Bot Fact-Check Rejected!\n\n' + check.reason + '\n\nPlease enter a real factual question & answer (or tap Auto-Pick From Pack).');
+      return;
+    }
   }
 
   botState.currentQ = q;
@@ -1126,6 +1182,7 @@ async function sendQuestionToBot() {
     document.getElementById('botReviewBox').classList.remove('hidden');
   }, delay);
 }
+
 
 function nextBotRound() {
   if (!botState) return;
