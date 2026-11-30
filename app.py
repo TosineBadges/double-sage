@@ -380,8 +380,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 <div id="introOverlay">
   <button id="skipIntroBtn" type="button" onclick="this.parentElement.style.display='none';if(window.startThemeAudio)startThemeAudio();">Skip Intro ⏭</button>
-  <img id="introSlideImg" src="/double_sage_icon.jpg" alt="Double Sage" onerror="this.style.display='none'">
-  <div id="introTitle">DOUBLE SAGE — BATTLE OF MINDS</div>
+  <img id="introSlideImg" src="/double_sage_battle.jpg" alt="Double Sage" onerror="this.style.display='none'">
+  <div id="introTitle">OUTSMART RIVALS & BEAT THE CLOCK</div>
   <div style="color:#94a3b8;font-size:13px;margin-top:6px;pointer-events:none;">Press Skip Intro to enter immediately</div>
 </div>
 
@@ -643,7 +643,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=3" defer></script>
+<script src="/game.js?v=4" defer></script>
 </body>
 </html>
 """
