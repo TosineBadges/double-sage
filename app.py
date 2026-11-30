@@ -3,6 +3,9 @@ import re
 import time
 import random
 import string
+import json
+import urllib.request
+import urllib.parse
 from flask import Flask, request, jsonify, send_from_directory, render_template_string
 
 app = Flask(__name__, static_folder='.', static_url_path='')
@@ -324,6 +327,52 @@ def next_round():
     room['updated_at'] = time.time()
     return jsonify({'ok': True, 'room': room})
 
+@app.route('/api/verify_qa', methods=['POST'])
+def verify_qa():
+    data = request.get_json(silent=True) or {}
+    q = str(data.get('question') or '').strip()
+    a = str(data.get('answer') or '').strip()
+    if not q or not a:
+        return jsonify({'ok': False, 'verified': False, 'reason': 'Missing question or answer'})
+
+    norm_a = normalize(a)
+    if len(norm_a) < 1:
+        return jsonify({'ok': True, 'verified': False, 'reason': 'Invalid answer'})
+
+    # 1. Math verification
+    expr = re.sub(r'[^0-9+\-*/().]', '', q.lower().replace('x', '*'))
+    if expr and any(op in expr for op in '+-*/') and any(c.isdigit() for c in expr):
+        try:
+            val = eval(expr, {"__builtins__": None}, {})
+            expected = str(int(val)) if float(val).is_integer() else str(round(float(val), 2))
+            if normalize(expected) == norm_a:
+                return jsonify({'ok': True, 'verified': True, 'source': 'Math Engine'})
+            return jsonify({'ok': True, 'verified': False, 'reason': f'Math check failed (expected {expected})'})
+        except Exception:
+            pass
+
+    # 2. Wikipedia factual verification
+    clean_q = re.sub(r'\b(who|what|where|when|which|is|was|are|were|the|of|in|a|an)\b', ' ', q.lower())
+    clean_q = re.sub(r'[^\w\s]', '', clean_q).strip()
+    if len(clean_q) >= 3:
+        try:
+            url = 'https://wikipedia.org' + urllib.parse.quote(clean_q) + '&format=json'
+            req = urllib.request.Request(url, headers={'User-Agent': 'DoubleSageGame/1.0'})
+            with urllib.request.urlopen(req, timeout=4) as resp:
+                res_data = json.loads(resp.read().decode('utf-8'))
+            hits = res_data.get('query', {}).get('search', [])
+            combined_text = ' '.join(
+                normalize(h.get('title', '') + ' ' + re.sub(r'<[^>]+>', '', h.get('snippet', '')))
+                for h in hits[:3]
+            )
+            if norm_a in combined_text:
+                return jsonify({'ok': True, 'verified': True, 'source': 'Wikipedia'})
+            if hits:
+                return jsonify({'ok': True, 'verified': False, 'reason': 'Answer does not match public facts for this question'})
+        except Exception:
+            pass
+
+    return jsonify({'ok': True, 'verified': True, 'source': 'Unchecked'})
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
@@ -644,7 +693,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=9" defer></script>
+<script src="/game.js?v=10" defer></script>
 </body>
 </html>
 """
