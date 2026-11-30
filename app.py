@@ -351,17 +351,21 @@ def verify_qa():
         except Exception:
             pass
 
-    stop_words = {'who', 'what', 'where', 'when', 'which', 'how', 'many', 'is', 'was', 'are', 'were',
-                  'the', 'of', 'in', 'a', 'an', 'for', 'to', 'sang', 'song', 'titled', 'called', 'name',
-                  'artist', 'musician', 'singer', 'album', 'track', 'by'}
+    # Filter out filler words AND nationality/category adjectives that break music/title searches
+    stop_words = {
+        'who', 'what', 'where', 'when', 'which', 'how', 'many', 'is', 'was', 'are', 'were',
+        'the', 'of', 'in', 'a', 'an', 'for', 'to', 'sang', 'song', 'titled', 'called', 'name',
+        'artist', 'musician', 'singer', 'album', 'track', 'by', 'nigerian', 'american', 'british',
+        'african', 'famous', 'popular', 'player', 'footballer', 'actor', 'actress', 'movie', 'film'
+    }
     q_keywords = [w for w in normalize(q).split() if w not in stop_words and len(w) > 1]
     clean_q = ' '.join(q_keywords) if q_keywords else normalize(q)
 
     evidence_chunks = []
 
-    # 2. iTunes / Apple Music Search API (Covers Afrobeats, Nigerian & Global songs/artists)
+    # 2. iTunes / Apple Music API (Searches clean title + answer, e.g. "Gratitude Asake")
     try:
-        itunes_url = 'https://apple.com' + urllib.parse.quote(f"{clean_q} {a}".strip()) + '&limit=5'
+        itunes_url = 'https://apple.com' + urllib.parse.quote(f"{clean_q} {a}".strip()) + '&limit=10'
         req_it = urllib.request.Request(itunes_url, headers={'User-Agent': 'DoubleSageGame/1.0'})
         with urllib.request.urlopen(req_it, timeout=4) as resp_it:
             it_data = json.loads(resp_it.read().decode('utf-8'))
@@ -371,8 +375,8 @@ def verify_qa():
     except Exception:
         pass
 
-    # 3. Wikipedia Search API (Question + Answer combined)
-    for query_str in (clean_q, f"{clean_q} {a}".strip()):
+    # 3. Wikipedia API (Searches clean keywords + answer, and full question)
+    for query_str in (f"{clean_q} {a}".strip(), clean_q):
         try:
             wiki_url = 'https://wikipedia.org' + urllib.parse.quote(query_str) + '&format=json'
             req = urllib.request.Request(wiki_url, headers={'User-Agent': 'DoubleSageGame/1.0'})
@@ -383,16 +387,15 @@ def verify_qa():
         except Exception:
             pass
 
-    # 4. Bing Web Search RSS (Covers current events, Nigerian news, sports & general web facts)
+    # 4. DuckDuckGo Instant Answer API
     try:
-        bing_url = 'https://bing.com' + urllib.parse.quote(f"{clean_q} {a}".strip()) + '&format=rss'
-        req_b = urllib.request.Request(bing_url, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req_b, timeout=4) as resp_b:
-            rss_text = resp_b.read().decode('utf-8', errors='ignore')
-        items_xml = re.findall(r'<item>(.*?)</item>', rss_text, re.DOTALL)
-        for it_xml in items_xml[:5]:
-            cleaned_item = normalize(re.sub(r'<[^>]+>', ' ', it_xml))
-            evidence_chunks.append(cleaned_item)
+        ddg_url = 'https://duckduckgo.com' + urllib.parse.quote(f"{clean_q} {a}".strip()) + '&format=json&no_html=1'
+        req2 = urllib.request.Request(ddg_url, headers={'User-Agent': 'DoubleSageGame/1.0'})
+        with urllib.request.urlopen(req2, timeout=4) as resp2:
+            ddg_data = json.loads(resp2.read().decode('utf-8'))
+        for field in ('AbstractText', 'Answer', 'Heading'):
+            if ddg_data.get(field):
+                evidence_chunks.append(normalize(ddg_data[field]))
     except Exception:
         pass
 
