@@ -468,11 +468,43 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <body>
 
 <div id="introOverlay">
-  <button id="skipIntroBtn" type="button" onclick="this.parentElement.style.display='none';if(window.startThemeAudio)startThemeAudio();">Skip Intro ⏭</button>
+  <button id="skipIntroBtn" type="button" onclick="closeIntroNow()">Skip Intro ⏭</button>
   <img id="introSlideImg" src="/double_sage_battle.jpg" alt="Double Sage" onerror="this.style.display='none'">
   <div id="introTitle">OUTSMART RIVALS & BEAT THE CLOCK</div>
   <div style="color:#94a3b8;font-size:13px;margin-top:6px;pointer-events:none;">Press Skip Intro to enter immediately</div>
 </div>
+<script>
+  (function() {
+    var slides = [
+      { img: '/double_sage_battle.jpg', title: 'OUTSMART RIVALS & BEAT THE CLOCK' },
+      { img: '/double_sage_banner.jpg', title: 'SIMULTANEOUS UMPIRE & DUEL MODES' },
+      { img: '/double_sage_tournament.jpg', title: 'CLIMB THE LEADERBOARD TO VICTORY' }
+    ];
+    slides.forEach(function(s) { var im = new Image(); im.src = s.img; });
+    var idx = 0;
+    window.closeIntroNow = function() {
+      var ov = document.getElementById('introOverlay');
+      if (ov) ov.style.display = 'none';
+      if (window.startThemeAudio) window.startThemeAudio();
+    };
+    var timer = setInterval(function() {
+      var ov = document.getElementById('introOverlay');
+      if (!ov || ov.style.display === 'none') { clearInterval(timer); return; }
+      idx++;
+      if (idx >= slides.length) {
+        clearInterval(timer);
+        window.closeIntroNow();
+        return;
+      }
+      var imgEl = document.getElementById('introSlideImg');
+      var titleEl = document.getElementById('introTitle');
+      if (imgEl) { imgEl.style.display = 'inline-block'; imgEl.src = slides.at(idx).img; }
+      if (titleEl) titleEl.textContent = slides.at(idx).title;
+    }, 4000);
+  })();
+</script>
+
+
 
 <audio id="bgMusic" src="/theme.mp3" loop preload="metadata"></audio>
 
