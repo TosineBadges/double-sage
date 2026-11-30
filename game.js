@@ -726,9 +726,11 @@ subList.innerHTML = '';
 const subs = Object.values(room.submissions || {});
 if (!subs.length) subList.innerHTML = 'No answers submitted (0 pts).';
 else subs.forEach(function(s) {
-const badge = s.correct ? '✅ +5 pts (' + s.time + 's)' : '❌ 0 pts (' + s.time + 's)';
-subList.innerHTML += '' + escapeHtml(s.name) + ': ' + escapeHtml(s.guess) + '' + badge + '';
+  const badge = s.correct ? '<span style="color:var(--green);font-weight:800;">✅ +5 pts (' + s.time + 's)</span>' : '<span style="color:var(--red);font-weight:800;">❌ 0 pts (' + s.time + 's)</span>';
+  subList.innerHTML += '<div class="player-item"><div><b>' + escapeHtml(s.name) + ':</b> ' + escapeHtml(s.guess) + '</div><div>' + badge + '</div></div>';
 });
+
+  
 const contestArea = document.getElementById('contestArea');
 if (room.mode === 'standard') {
 contestArea.classList.remove('hidden');
