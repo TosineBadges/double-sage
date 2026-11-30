@@ -335,6 +335,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="description" content="Play Double Sage online! Create live multiplayer trivia rooms with friends, battle Sage Bot slo, or iport cstom question packs">
 <script src="https://jsdelivr.net" defer></script>
 <script src="/packs.js?v=3" defer></script>
+<script>window.onerror=function(m,u,l){alert('JS Error on line '+l+': '+m);};</script>
 <style>
   :root { --bg:#090d16; --card:#121826; --card2:#1a2234; --accent:#38bdf8; --gold:#facc15; --green:#22c55e; --red:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
   * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
