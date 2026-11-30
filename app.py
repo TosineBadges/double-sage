@@ -351,16 +351,27 @@ def verify_qa():
         except Exception:
             pass
 
-    # 2. Extract core keywords from the question (removing generic phrasing)
     stop_words = {'who', 'what', 'where', 'when', 'which', 'how', 'many', 'is', 'was', 'are', 'were',
-                  'the', 'of', 'in', 'a', 'an', 'for', 'to', 'sang', 'song', 'titled', 'called', 'name'}
+                  'the', 'of', 'in', 'a', 'an', 'for', 'to', 'sang', 'song', 'titled', 'called', 'name',
+                  'artist', 'musician', 'singer', 'album', 'track', 'by'}
     q_keywords = [w for w in normalize(q).split() if w not in stop_words and len(w) > 1]
     clean_q = ' '.join(q_keywords) if q_keywords else normalize(q)
 
     evidence_chunks = []
 
-    # Query A: Search question keywords alone
-    # Query B: Search question keywords + user's answer together (catches music, Afrobeats, sports, local trivia)
+    # 2. iTunes / Apple Music Search API (Covers Afrobeats, Nigerian & Global songs/artists)
+    try:
+        itunes_url = 'https://apple.com' + urllib.parse.quote(f"{clean_q} {a}".strip()) + '&limit=5'
+        req_it = urllib.request.Request(itunes_url, headers={'User-Agent': 'DoubleSageGame/1.0'})
+        with urllib.request.urlopen(req_it, timeout=4) as resp_it:
+            it_data = json.loads(resp_it.read().decode('utf-8'))
+        for item in it_data.get('results', []):
+            track_info = normalize(f"{item.get('artistName', '')} {item.get('trackName', '')} {item.get('collectionName', '')}")
+            evidence_chunks.append(track_info)
+    except Exception:
+        pass
+
+    # 3. Wikipedia Search API (Question + Answer combined)
     for query_str in (clean_q, f"{clean_q} {a}".strip()):
         try:
             wiki_url = 'https://wikipedia.org' + urllib.parse.quote(query_str) + '&format=json'
@@ -368,27 +379,23 @@ def verify_qa():
             with urllib.request.urlopen(req, timeout=4) as resp:
                 res_data = json.loads(resp.read().decode('utf-8'))
             for h in res_data.get('query', {}).get('search', [])[:5]:
-                snippet_clean = normalize(h.get('title', '') + ' ' + re.sub(r'<[^>]+>', '', h.get('snippet', '')))
-                evidence_chunks.append(snippet_clean)
+                evidence_chunks.append(normalize(h.get('title', '') + ' ' + re.sub(r'<[^>]+>', '', h.get('snippet', ''))))
         except Exception:
             pass
 
-    # Query C: DuckDuckGo Instant Answer API
+    # 4. Bing Web Search RSS (Covers current events, Nigerian news, sports & general web facts)
     try:
-        ddg_url = 'https://duckduckgo.com' + urllib.parse.quote(f"{clean_q} {a}") + '&format=json&no_html=1'
-        req2 = urllib.request.Request(ddg_url, headers={'User-Agent': 'DoubleSageGame/1.0'})
-        with urllib.request.urlopen(req2, timeout=4) as resp2:
-            ddg_data = json.loads(resp2.read().decode('utf-8'))
-        for field in ('AbstractText', 'Answer', 'Heading'):
-            if ddg_data.get(field):
-                evidence_chunks.append(normalize(ddg_data[field]))
-        for topic in ddg_data.get('RelatedTopics', [])[:4]:
-            if isinstance(topic, dict) and topic.get('Text'):
-                evidence_chunks.append(normalize(topic['Text']))
+        bing_url = 'https://bing.com' + urllib.parse.quote(f"{clean_q} {a}".strip()) + '&format=rss'
+        req_b = urllib.request.Request(bing_url, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req_b, timeout=4) as resp_b:
+            rss_text = resp_b.read().decode('utf-8', errors='ignore')
+        items_xml = re.findall(r'<item>(.*?)</item>', rss_text, re.DOTALL)
+        for it_xml in items_xml[:5]:
+            cleaned_item = normalize(re.sub(r'<[^>]+>', ' ', it_xml))
+            evidence_chunks.append(cleaned_item)
     except Exception:
         pass
 
-    # Check if at least ONE returned snippet links BOTH the answer AND a core keyword from the question
     ans_words = [w for w in norm_a.split() if len(w) > 1] or norm_a.split()
     for chunk in evidence_chunks:
         has_answer = (norm_a in chunk) or (ans_words and all(w in chunk for w in ans_words))
@@ -401,6 +408,7 @@ def verify_qa():
         'verified': False,
         'reason': f'Fact-check failed: "{a}" could not be verified for that question.'
     })
+
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
