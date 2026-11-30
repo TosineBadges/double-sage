@@ -1,30 +1,3 @@
-// --- INTRO SLIDESHOW ---
-const INTRO_SLIDES = [
-  { img: '/double_sage_battle.jpg', title: 'OUTSMART RIVALS & BEAT THE CLOCK' },
-  { img: '/double_sage_banner.jpg', title: 'SIMULTANEOUS UMPIRE & DUEL MODES' },
-  { img: '/double_sage_tournament.jpg', title: 'CLIMB THE LEADERBOARD TO VICTORY' }
-];
-let slideIdx = 0;
-const slideInterval = setInterval(function() {
-  const ov = document.getElementById('introOverlay');
-  if (!ov || ov.style.display === 'none') { clearInterval(slideInterval); return; }
-  slideIdx++;
-  if (slideIdx >= INTRO_SLIDES.length) {
-    ov.style.display = 'none';
-    clearInterval(slideInterval);
-    startThemeAudio();
-    return;
-  }
-  const slide = INTRO_SLIDES.at(slideIdx);
-  const imgEl = document.getElementById('introSlideImg');
-  const titleEl = document.getElementById('introTitle');
-  if (imgEl && slide) {
-    imgEl.style.display = 'inline-block';
-    imgEl.src = slide.img + '?v=4';
-  }
-  if (titleEl && slide) titleEl.textContent = slide.title;
-}, 2500);
-
 // --- AUDIO ENGINE ---
 let musicEnabled = true;
 
