@@ -351,27 +351,31 @@ def verify_qa():
         except Exception:
             pass
 
-    # 2. DuckDuckGo Instant Answer + Wikipedia Factual Cross-Check
-    clean_q = re.sub(r'\b(who|what|where|when|which|how|many|is|was|are|were|the|of|in|a|an|for|to)\b', ' ', q.lower())
-    clean_q = re.sub(r'[^\w\s]', '', clean_q).strip()
-    search_term = clean_q if len(clean_q) >= 2 else re.sub(r'[^\w\s]', '', q.lower()).strip()
+    # 2. Extract core keywords from the question (removing generic phrasing)
+    stop_words = {'who', 'what', 'where', 'when', 'which', 'how', 'many', 'is', 'was', 'are', 'were',
+                  'the', 'of', 'in', 'a', 'an', 'for', 'to', 'sang', 'song', 'titled', 'called', 'name'}
+    q_keywords = [w for w in normalize(q).split() if w not in stop_words and len(w) > 1]
+    clean_q = ' '.join(q_keywords) if q_keywords else normalize(q)
 
     evidence_chunks = []
 
-    # Query Wikipedia
-    try:
-        wiki_url = 'https://wikipedia.org' + urllib.parse.quote(search_term) + '&format=json'
-        req = urllib.request.Request(wiki_url, headers={'User-Agent': 'DoubleSageGame/1.0'})
-        with urllib.request.urlopen(req, timeout=4) as resp:
-            res_data = json.loads(resp.read().decode('utf-8'))
-        for h in res_data.get('query', {}).get('search', [])[:5]:
-            evidence_chunks.append(normalize(h.get('title', '') + ' ' + re.sub(r'<[^>]+>', '', h.get('snippet', ''))))
-    except Exception:
-        pass
+    # Query A: Search question keywords alone
+    # Query B: Search question keywords + user's answer together (catches music, Afrobeats, sports, local trivia)
+    for query_str in (clean_q, f"{clean_q} {a}".strip()):
+        try:
+            wiki_url = 'https://wikipedia.org' + urllib.parse.quote(query_str) + '&format=json'
+            req = urllib.request.Request(wiki_url, headers={'User-Agent': 'DoubleSageGame/1.0'})
+            with urllib.request.urlopen(req, timeout=4) as resp:
+                res_data = json.loads(resp.read().decode('utf-8'))
+            for h in res_data.get('query', {}).get('search', [])[:5]:
+                snippet_clean = normalize(h.get('title', '') + ' ' + re.sub(r'<[^>]+>', '', h.get('snippet', '')))
+                evidence_chunks.append(snippet_clean)
+        except Exception:
+            pass
 
-    # Query DuckDuckGo Instant Answer API
+    # Query C: DuckDuckGo Instant Answer API
     try:
-        ddg_url = 'https://duckduckgo.com' + urllib.parse.quote(q) + '&format=json&no_html=1'
+        ddg_url = 'https://duckduckgo.com' + urllib.parse.quote(f"{clean_q} {a}") + '&format=json&no_html=1'
         req2 = urllib.request.Request(ddg_url, headers={'User-Agent': 'DoubleSageGame/1.0'})
         with urllib.request.urlopen(req2, timeout=4) as resp2:
             ddg_data = json.loads(resp2.read().decode('utf-8'))
@@ -384,23 +388,18 @@ def verify_qa():
     except Exception:
         pass
 
-    combined = ' '.join(evidence_chunks)
-    if combined:
-        # Check if user's answer (or every significant word of their answer) appears in verified facts
-        ans_words = [w for w in norm_a.split() if len(w) > 1] or norm_a.split()
-        if norm_a in combined or (ans_words and all(w in combined for w in ans_words)):
+    # Check if at least ONE returned snippet links BOTH the answer AND a core keyword from the question
+    ans_words = [w for w in norm_a.split() if len(w) > 1] or norm_a.split()
+    for chunk in evidence_chunks:
+        has_answer = (norm_a in chunk) or (ans_words and all(w in chunk for w in ans_words))
+        has_question_context = (not q_keywords) or any(kw in chunk for kw in q_keywords)
+        if has_answer and has_question_context:
             return jsonify({'ok': True, 'verified': True, 'source': 'Verified Facts'})
-        return jsonify({
-            'ok': True,
-            'verified': False,
-            'reason': f'Fact-check failed: "{a}" does not match verified public records for that question.'
-        })
 
-    # 3. If no factual record exists at all (e.g. gibberish or unsearchable personal trivia), reject in Bot mode
     return jsonify({
         'ok': True,
         'verified': False,
-        'reason': 'Sage Bot could not verify that question/answer in public records. Use a factual question or tap Auto-Pick From Pack!'
+        'reason': f'Fact-check failed: "{a}" could not be verified for that question.'
     })
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
