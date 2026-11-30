@@ -457,7 +457,7 @@ function autoPickNextQuestion() {
   const sel = document.getElementById('livePackSelect');
   const livePid = (sel && sel.value) || store.activeId;
   const pack = store.packs[livePid];
-  if (!pack || !pack.items.length) { alert('This pack is empty!'); return; }
+  if (!pack || !pack.items.length) { return; }
   let unplayed = [];
   pack.items.forEach(function(item, i) { if (!usedQuestionKeys[livePid + ':' + i]) unplayed.push(i); });
   if (!unplayed.length) {
