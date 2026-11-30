@@ -112,7 +112,8 @@ def create_room():
     data = request.get_json(silent=True) or {}
     name = str(data.get('name') or 'Host').strip()[:24]
     mode = data.get('mode', 'standard')
-    rounds = max(1, min(30, int(data.get('rounds', 5))))
+    raw_rounds = max(2, min(30, int(data.get('rounds', 6))))
+    rounds = raw_rounds if raw_rounds % 2 == 0 else raw_rounds + 1
     timer = max(10, min(120, int(data.get('timer', 30))))
 
     code = make_code()
@@ -546,7 +547,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
       <div class="row">
         <div><label>Game Mode</label><select id="gameModeSelect"><option value="standard">Standard (Setter vs Guesser)</option><option value="umpire">Umpire Mode (Ask All Players — Up to 10)</option></select></div>
-        <div><label>Rounds / Questions</label><input id="roundsInput" type="number" value="5" min="1" max="30"></div>
+        <div><label>Rounds / Questions</label>
+          <select id="roundsInput">
+            <option value="2">2 Rounds</option>
+            <option value="4">4 Rounds</option>
+            <option value="6" selected>6 Rounds</option>
+            <option value="8">8 Rounds</option>
+            <option value="10">10 Rounds</option>
+            <option value="12">12 Rounds</option>
+            <option value="14">14 Rounds</option>
+            <option value="16">16 Rounds</option>
+            <option value="18">18 Rounds</option>
+            <option value="20">20 Rounds</option>
+            <option value="22">22 Rounds</option>
+            <option value="24">24 Rounds</option>
+            <option value="26">26 Rounds</option>
+            <option value="28">28 Rounds</option>
+            <option value="30">30 Rounds</option>
+          </select>
+        </div>
         <div><label>Timer (sec)</label><input id="timerInput" type="number" value="30" min="10" max="120"></div>
       </div>
       <button class="btn btn-primary" type="button" onclick="createRoom()">🚀 Create Room</button>
