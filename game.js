@@ -1173,18 +1173,6 @@ window.addEventListener('DOMContentLoaded', function() {
   if (code) document.getElementById('joinCodeInput').value = code.toUpperCase().slice(0, 4);
 });
 
-
-
-function switchHomeTab(tab) {
-  ['solo', 'create', 'join'].forEach(function(t) {
-    const cap = t.charAt(0).toUpperCase() + t.slice(1);
-    const btn = document.getElementById('tabBtn' + cap);
-    const panel = document.getElementById('tabPanel' + cap);
-    if (btn) btn.classList.toggle('active', t === tab);
-    if (panel) panel.classList.toggle('hidden', t !== tab);
-  });
-}
-
 function switchHomeTab(tab) {
   ['solo', 'create', 'join'].forEach(function(t) {
     const cap = t.charAt(0).toUpperCase() + t.slice(1);
