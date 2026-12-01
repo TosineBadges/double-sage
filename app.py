@@ -129,6 +129,7 @@ def create_room():
         'players': [{
             'id': pid,
             'name': name,
+            'avatar': str(data.get('avatar') or 'white_man'),
             'score': 0,
             'total_time': 0.0,
             'is_umpire': (mode == 'umpire')
@@ -160,7 +161,7 @@ def join_room():
         return jsonify({'ok': False, 'error': 'Room full (max 10 players)'}), 400
     pid = 'p_' + ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
     room['players'].append({
-        'id': pid, 'name': name, 'score': 0, 'total_time': 0.0, 'is_umpire': False
+        'id': pid, 'name': name, 'avatar': str(data.get('avatar') or 'white_woman'), 'score': 0, 'total_time': 0.0, 'is_umpire': False
     })
     room['updated_at'] = time.time()
     return jsonify({'ok': True, 'room': room, 'player_id': pid})
@@ -492,7 +493,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .clash-bolt { font-size: 28px; animation: sparkPop 1s ease-out forwards; }
   .splash-progress { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 14px 0 16px; }
   .splash-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); animation: sageBar 2.8s linear forwards; }
-
+  .avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 10px; }
+  .avatar-opt { background: #0b1120; border: 2px solid #334155; border-radius: 14px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .avatar-opt.selected { border-color: var(--gold); background: #1e293b; color: var(--gold); box-shadow: 0 0 14px rgba(250,204,21,0.3); }
+  .avatar-opt img { width: 48px; height: 48px; border-radius: 50%; display: block; margin: 0 auto 4px; border: 2px solid var(--accent); background: #0f172a; }
+  .mini-avatar { width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; margin-right: 8px; border: 1.5px solid var(--accent); background: #0f172a; }
+  .victory-avatar { width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 24px rgba(250,204,21,0.45); margin: 0 auto 8px; display: block; background: #0f172a; }
 </style>
 </head>
 <body>
@@ -582,6 +588,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div id="tabPanelSolo" class="card" style="border:1px solid var(--accent);">
       <h2 style="color:var(--accent);">🤖 Solo Duel Settings</h2>
+       <label>Choose Your Sage Avatar</label>
+ <div class="avatar-picker" data-avatar-picker="solo"></div>
       <div class="row">
         <div>
           <label>Question Pack</label>
@@ -629,6 +637,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <h2>🎮 Create Online Room</h2>
         <label>Your Name</label>
         <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
+         <label>Choose Your Sage Avatar</label>
+ <div class="avatar-picker" data-avatar-picker="create"></div>
         <div class="row">
           <div>
             <label>Mode</label>
@@ -667,6 +677,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       <div id="tabPanelJoin" class="card hidden">
         <h2>🔗 Join Existing Room</h2>
+         <label>Choose Your Sage Avatar</label>
+ <div class="avatar-picker" data-avatar-picker="join"></div>
         <div class="row">
           <div>
             <label>Your Name</label>
@@ -888,7 +900,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=14" defer></script>
+<script src="/game.js?v=15" defer></script>
 </body>
 </html>
 """
