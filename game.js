@@ -1164,17 +1164,32 @@ function nextBotRound() {
   runBotTurn();
 }
 
-window.addEventListener('DOMContentLoaded', function() {
-  renderCreatorUrl();
-  renderQB();
-  checkSavedRoomBanner();
-  const params = new URLSearchParams(location.search);
-  const code = params.get('room');
-  if (code) document.getElementById('joinCodeInput').value = code.toUpperCase().slice(0, 4);
-});
+function toggleAudioBar() {
+  const d = document.getElementById('audioDrawer');
+  if (d) d.classList.toggle('hidden');
+}
+
+function toggleCreatorBar() {
+  const c = document.getElementById('creatorHubCard');
+  if (c) c.classList.toggle('hidden');
+}
+
+function openHeroMode(mode) {
+  const soloPanel = document.getElementById('tabPanelSolo');
+  const multiWrap = document.getElementById('multiArenaWrapper');
+  if (mode === 'solo') {
+    if (soloPanel) soloPanel.classList.remove('hidden');
+    if (multiWrap) multiWrap.classList.add('hidden');
+  } else {
+    if (soloPanel) soloPanel.classList.add('hidden');
+    if (multiWrap) multiWrap.classList.remove('hidden');
+  }
+}
 
 function switchHomeTab(tab) {
-  ['solo', 'create', 'join'].forEach(function(t) {
+  if (tab === 'solo') { openHeroMode('solo'); return; }
+  openHeroMode('multi');
+  ['create', 'join'].forEach(function(t) {
     const cap = t.charAt(0).toUpperCase() + t.slice(1);
     const btn = document.getElementById('tabBtn' + cap);
     const panel = document.getElementById('tabPanel' + cap);
