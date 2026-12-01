@@ -943,9 +943,11 @@ function getBotPackItems(packVal) {
 function startBotMatch() {
   const packVal = document.getElementById('botPackSelect').value;
   const diff = document.getElementById('botDiffSelect').value;
+  const roundsEl = document.getElementById('botRoundsSelect');
+  const chosenRounds = roundsEl ? parseInt(roundsEl.value, 10) : 6;
   const items = getBotPackItems(packVal);
   if (!items.length) { alert('Select a pack with questions!'); return; }
-  botState = { items: items, used: {}, diff: diff, round: 1, totalRounds: Math.min(6, Math.max(4, items.length)), userScore: 0, botScore: 0, currentQ: '', currentA: '', lastUserMissed: false };
+  botState = { items: items, used: {}, diff: diff, round: 1, totalRounds: chosenRounds, userScore: 0, botScore: 0, currentQ: '', currentA: '', lastUserMissed: false };
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('botView').classList.remove('hidden');
   document.getElementById('botDiffBadge').textContent = '🤖 ' + diff.toUpperCase() + ' BOT';
