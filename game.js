@@ -1,71 +1,43 @@
+
 // --- BUILT-IN CYBER-SAGE AVATARS ---
 function makeSageAvatarSvg(skin, hair, accent, isWoman) {
-  const hairBack = isWoman
-    ? '<path d="M24 44 C22 72, 30 86, 36 90 L64 90 C70 86, 78 72, 76 44 Z" fill="' + hair + '"/>'
-    : '';
-  const hairTop = isWoman
-    ? '<path d="M28 42 C28 20, 72 20, 72 42 C66 30, 34 30, 28 42 Z" fill="' + hair + '"/>'
-    : '<path d="M30 38 C30 20, 70 20, 70 38 C64 28, 36 28, 30 38 Z" fill="' + hair + '"/>';
-  const svg = '<svg xmlns="http://w3.org" viewBox="0 0 100 100">' +
-    '<defs><radialGradient id="bg" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs>' +
-    '<rect width="100" height="100" fill="url(#bg)"/>' +
-    hairBack +
-    '<path d="M22 96 C24 74, 76 74, 78 96 Z" fill="' + accent + '" opacity="0.9"/>' +
-    '<rect x="43" y="58" width="14" height="16" rx="6" fill="' + skin + '"/>' +
-    '<ellipse cx="50" cy="43" rx="19" ry="22" fill="' + skin + '"/>' +
-    hairTop +
-    '<circle cx="43" cy="43" r="2.6" fill="#0f172a"/>' +
-    '<circle cx="57" cy="43" r="2.6" fill="#0f172a"/>' +
-    '<path d="M44 53 Q50 57 56 53" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
-    '<rect x="33" y="38" width="34" height="9" rx="4" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.85"/>' +
-    '</svg>';
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  const ns = 'http://w3.org';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('xmlns', ns);
+  svg.setAttribute('viewBox', '0 0 100 100');
+
+  function addEl(tag, attrs) {
+    const el = document.createElementNS(ns, tag);
+    Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
+    svg.appendChild(el);
+    return el;
+  }
+
+  addEl('rect', { width: '100', height: '100', fill: '#111827' });
+  addEl('circle', { cx: '50', cy: '50', r: '46', fill: '#1e293b', stroke: accent, 'stroke-width': '3' });
+
+  if (isWoman) {
+    addEl('path', { d: 'M24 44 C22 74, 30 88, 36 92 L64 92 C70 88, 78 74, 76 44 Z', fill: hair });
+  }
+
+  addEl('path', { d: 'M20 96 C23 73, 77 73, 80 96 Z', fill: accent });
+  addEl('rect', { x: '43', y: '57', width: '14', height: '16', rx: '6', fill: skin });
+  addEl('ellipse', { cx: '50', cy: '43', rx: '19', ry: '22', fill: skin });
+
+  if (isWoman) {
+    addEl('path', { d: 'M28 42 C28 19, 72 19, 72 42 C66 29, 34 29, 28 42 Z', fill: hair });
+  } else {
+    addEl('path', { d: 'M30 37 C30 19, 70 19, 70 37 C64 27, 36 27, 30 37 Z', fill: hair });
+  }
+
+  addEl('circle', { cx: '43', cy: '43', r: '2.8', fill: '#0f172a' });
+  addEl('circle', { cx: '57', cy: '43', r: '2.8', fill: '#0f172a' });
+  addEl('path', { d: 'M43 52 Q50 57 57 52', stroke: '#0f172a', 'stroke-width': '2.4', fill: 'none', 'stroke-linecap': 'round' });
+  addEl('rect', { x: '32', y: '37', width: '36', height: '10', rx: '4', fill: 'none', stroke: accent, 'stroke-width': '2' });
+
+  const xml = new XMLSerializer().serializeToString(svg);
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(xml);
 }
-
-const SAGE_AVATARS = {
-  white_man: { label: 'White Man', src: makeSageAvatarSvg('#f5cbb0', '#3b2f2f', '#38bdf8', false) },
-  white_woman: { label: 'White Lady', src: makeSageAvatarSvg('#f8d5be', '#5c3a21', '#facc15', true) },
-  black_man: { label: 'Black Man', src: makeSageAvatarSvg('#6f442a', '#141414', '#38bdf8', false) },
-  black_woman: { label: 'Black Lady', src: makeSageAvatarSvg('#7c4d30', '#141414', '#facc15', true) }
-};
-
-function getSelectedAvatar() {
-  const saved = localStorage.getItem('ds_player_avatar');
-  return SAGE_AVATARS[saved] ? saved : 'white_man';
-}
-
-function getAvatarSrc(key) {
-  return (SAGE_AVATARS[key] || SAGE_AVATARS.white_man).src;
-}
-
-function selectPlayerAvatar(key) {
-  if (!SAGE_AVATARS[key]) return;
-  localStorage.setItem('ds_player_avatar', key);
-  renderAvatarPickers();
-}
-
-function renderAvatarPickers() {
-  const current = getSelectedAvatar();
-  document.querySelectorAll('[data-avatar-picker]').forEach(function(box) {
-    box.innerHTML = '';
-    Object.keys(SAGE_AVATARS).forEach(function(k) {
-      const item = SAGE_AVATARS[k];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'avatar-opt' + (k === current ? ' selected' : '');
-      const img = document.createElement('img');
-      img.src = item.src;
-      img.alt = item.label;
-      const lbl = document.createElement('span');
-      lbl.textContent = item.label;
-      btn.appendChild(img);
-      btn.appendChild(lbl);
-      btn.onclick = function() { selectPlayerAvatar(k); };
-      box.appendChild(btn);
-    });
-  });
-}
-
 // --- AUDIO ENGINE ---
 let musicEnabled = true;
 
