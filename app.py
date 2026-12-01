@@ -476,11 +476,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .hero-btn-multi { background: linear-gradient(135deg, #eab308, #facc15); color: #1a1200; box-shadow: 0 8px 20px rgba(250,204,21,0.25); }
   .hero-btn small { font-size: 11px; font-weight: 700; opacity: 0.85; }
   .audio-popover { background: #0f172a; border-bottom: 1px solid #1e293b; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-  @keyframes sagePulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(250,204,21,0.4); } 50% { transform: scale(1.04); box-shadow: 0 0 42px rgba(56,189,248,0.65); } }
+  @keyframes clashLeft { 0% { opacity: 0; transform: translateX(-48px) rotate(-12deg) scale(0.8); } 70% { opacity: 1; transform: translateX(4px) rotate(2deg) scale(1.04); } 100% { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); } }
+  @keyframes clashRight { 0% { opacity: 0; transform: translateX(48px) rotate(12deg) scale(0.8); } 70% { opacity: 1; transform: translateX(-4px) rotate(-2deg) scale(1.04); } 100% { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); } }
+  @keyframes sparkPop { 0%, 40% { opacity: 0; transform: scale(0.3); } 75% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
   @keyframes sageBar { 0% { width: 0%; } 100% { width: 100%; } }
-  .splash-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.22; filter: blur(2px); pointer-events: none; }
-  .splash-card { position: relative; z-index: 2; max-width: 360px; width: 100%; padding: 26px 20px; border-radius: 24px; background: rgba(15, 23, 42, 0.88); border: 2px solid var(--gold); backdrop-filter: blur(8px); }
-  .splash-emblem { width: 96px; height: 96px; border-radius: 22px; object-fit: cover; border: 2px solid var(--accent); animation: sagePulse 2.2s infinite ease-in-out; margin-bottom: 12px; }
+  .splash-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.2; filter: blur(2px); pointer-events: none; }
+  .splash-card { position: relative; z-index: 2; max-width: 370px; width: 100%; padding: 26px 20px; border-radius: 24px; background: rgba(15, 23, 42, 0.9); border: 2px solid var(--gold); backdrop-filter: blur(8px); }
+  .double-emblem-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; }
+  .sage-orb { width: 74px; height: 74px; border-radius: 20px; object-fit: cover; }
+  .sage-orb-left { border: 2.5px solid var(--accent); box-shadow: 0 0 22px rgba(56,189,248,0.5); animation: clashLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .sage-orb-right { border: 2.5px solid var(--gold); box-shadow: 0 0 22px rgba(250,204,21,0.5); animation: clashRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .clash-bolt { font-size: 26px; animation: sparkPop 1s ease-out forwards; }
   .splash-progress { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 14px 0 16px; }
   .splash-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); animation: sageBar 2.8s linear forwards; }
 
@@ -491,10 +497,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <div id="introOverlay" onclick="closeIntroNow()">
   <img class="splash-bg" src="/double_sage_battle.jpg" alt="" onerror="this.style.display='none'">
   <div class="splash-card">
-    <img class="splash-emblem" src="/double_sage_battle.jpg" alt="Double Sage" onerror="this.style.display='none'">
-    <div style="font-size:11px;font-weight:800;letter-spacing:2.5px;color:var(--accent);text-transform:uppercase;">BATTLE OF MINDS</div>
+    <div class="double-emblem-row">
+      <img class="sage-orb sage-orb-left" src="/double_sage_battle.jpg" alt="Sage 1" onerror="this.style.display='none'">
+      <div class="clash-bolt">⚔️</div>
+      <img class="sage-orb sage-orb-right" src="/double_sage_tournament.jpg" alt="Sage 2" onerror="this.src='/double_sage_battle.jpg'">
+    </div>
+    <div style="font-size:11px;font-weight:800;letter-spacing:2.5px;color:var(--accent);text-transform:uppercase;">TWO MINDS • ONE CROWN</div>
     <div style="font-size:28px;font-weight:900;color:var(--gold);margin:4px 0;">DOUBLE SAGE</div>
-    <div style="font-size:13px;color:#cbd5e1;">Outsmart Rivals • Beat The Clock • Claim The Crown</div>
+    <div style="font-size:13px;color:#cbd5e1;">Outsmart Rivals • Beat The Clock • Claim Victory</div>
     <div class="splash-progress"><div class="splash-fill"></div></div>
     <button type="button" class="btn btn-gold" style="margin-top:0;font-size:16px;letter-spacing:0.5px;" onclick="closeIntroNow()">⚔️ TAP TO ENTER ARENA</button>
   </div>
@@ -516,9 +526,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     setTimeout(window.closeIntroNow, 2800);
   })();
 </script>
-
-
-
 
 <audio id="bgMusic" src="/theme.mp3" loop preload="metadata"></audio>
 <header>
