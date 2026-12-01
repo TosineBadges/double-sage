@@ -588,7 +588,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div id="tabPanelSolo" class="card" style="border:1px solid var(--accent);">
       <h2 style="color:var(--accent);">🤖 Solo Duel Settings</h2>
-       <label>Choose Your Sage Avatar</label>
+      <label>Choose Your Sage Avatar</label>
+      <div class="avatar-picker">
+        <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')"><img data-av-img="white_man" alt="White Man"><span>White Man</span></button>
+        <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')"><img data-av-img="white_woman" alt="White Lady"><span>White Lady</span></button>
+        <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
+        <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
+      </div>
+       
  <div class="avatar-picker" data-avatar-picker="solo"></div>
       <div class="row">
         <div>
@@ -638,6 +645,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <label>Your Name</label>
         <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
          <label>Choose Your Sage Avatar</label>
+      <div class="avatar-picker">
+        <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')"><img data-av-img="white_man" alt="White Man"><span>White Man</span></button>
+        <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')"><img data-av-img="white_woman" alt="White Lady"><span>White Lady</span></button>
+        <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
+        <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
+      </div>
+
  <div class="avatar-picker" data-avatar-picker="create"></div>
         <div class="row">
           <div>
@@ -678,6 +692,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div id="tabPanelJoin" class="card hidden">
         <h2>🔗 Join Existing Room</h2>
          <label>Choose Your Sage Avatar</label>
+      <div class="avatar-picker">
+        <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')"><img data-av-img="white_man" alt="White Man"><span>White Man</span></button>
+        <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')"><img data-av-img="white_woman" alt="White Lady"><span>White Lady</span></button>
+        <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
+        <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
+      </div>
+
  <div class="avatar-picker" data-avatar-picker="join"></div>
         <div class="row">
           <div>
@@ -927,44 +948,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
     }
 
-    window.SAGE_AVATARS = {
-      white_man: { label: 'White Man', src: buildSageFace('#f5cbb0', '#3b2f2f', '#38bdf8', false) },
-      white_woman: { label: 'White Lady', src: buildSageFace('#f8d5be', '#5c3a21', '#facc15', true) },
-      black_man: { label: 'Black Man', src: buildSageFace('#6f442a', '#141414', '#38bdf8', false) },
-      black_woman: { label: 'Black Lady', src: buildSageFace('#7c4d30', '#141414', '#facc15', true) }
+    var FACES = {
+      white_man: buildSageFace('#f5cbb0', '#3b2f2f', '#38bdf8', false),
+      white_woman: buildSageFace('#f8d5be', '#5c3a21', '#facc15', true),
+      black_man: buildSageFace('#6f442a', '#141414', '#38bdf8', false),
+      black_woman: buildSageFace('#7c4d30', '#141414', '#facc15', true)
     };
+
     window.getSelectedAvatar = function() {
       var s = localStorage.getItem('ds_player_avatar');
-      return window.SAGE_AVATARS[s] ? s : 'white_man';
+      return FACES[s] ? s : 'white_man';
     };
     window.getAvatarSrc = function(k) {
-      return (window.SAGE_AVATARS[k] || window.SAGE_AVATARS.white_man).src;
+      return FACES[k] || FACES.white_man;
     };
-    window.renderAvatarPickers = function() {
-      var cur = window.getSelectedAvatar();
-      document.querySelectorAll('[data-avatar-picker]').forEach(function(box) {
-        box.innerHTML = '';
-        Object.keys(window.SAGE_AVATARS).forEach(function(k) {
-          var item = window.SAGE_AVATARS[k];
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'avatar-opt' + (k === cur ? ' selected' : '');
-          var img = document.createElement('img');
-          img.src = item.src;
-          img.alt = item.label;
-          var lbl = document.createElement('span');
-          lbl.textContent = item.label;
-          btn.appendChild(img);
-          btn.appendChild(lbl);
-          btn.onclick = function() {
-            localStorage.setItem('ds_player_avatar', k);
-            window.renderAvatarPickers();
-          };
-          box.appendChild(btn);
-        });
+    window.pickSageAvatar = function(k) {
+      if (!FACES[k]) return;
+      localStorage.setItem('ds_player_avatar', k);
+      document.querySelectorAll('[data-av]').forEach(function(btn) {
+        btn.classList.toggle('selected', btn.getAttribute('data-av') === k);
       });
     };
-    window.renderAvatarPickers();
+    document.querySelectorAll('[data-av-img]').forEach(function(img) {
+      var k = img.getAttribute('data-av-img');
+      if (FACES[k]) img.src = FACES[k];
+    });
+    window.pickSageAvatar(window.getSelectedAvatar());
   })();
 </script>
 </body>
