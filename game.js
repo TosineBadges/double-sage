@@ -1,3 +1,71 @@
+// --- BUILT-IN CYBER-SAGE AVATARS ---
+function makeSageAvatarSvg(skin, hair, accent, isWoman) {
+  const hairBack = isWoman
+    ? '<path d="M24 44 C22 72, 30 86, 36 90 L64 90 C70 86, 78 72, 76 44 Z" fill="' + hair + '"/>'
+    : '';
+  const hairTop = isWoman
+    ? '<path d="M28 42 C28 20, 72 20, 72 42 C66 30, 34 30, 28 42 Z" fill="' + hair + '"/>'
+    : '<path d="M30 38 C30 20, 70 20, 70 38 C64 28, 36 28, 30 38 Z" fill="' + hair + '"/>';
+  const svg = '<svg xmlns="http://w3.org" viewBox="0 0 100 100">' +
+    '<defs><radialGradient id="bg" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs>' +
+    '<rect width="100" height="100" fill="url(#bg)"/>' +
+    hairBack +
+    '<path d="M22 96 C24 74, 76 74, 78 96 Z" fill="' + accent + '" opacity="0.9"/>' +
+    '<rect x="43" y="58" width="14" height="16" rx="6" fill="' + skin + '"/>' +
+    '<ellipse cx="50" cy="43" rx="19" ry="22" fill="' + skin + '"/>' +
+    hairTop +
+    '<circle cx="43" cy="43" r="2.6" fill="#0f172a"/>' +
+    '<circle cx="57" cy="43" r="2.6" fill="#0f172a"/>' +
+    '<path d="M44 53 Q50 57 56 53" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+    '<rect x="33" y="38" width="34" height="9" rx="4" fill="none" stroke="' + accent + '" stroke-width="1.8" opacity="0.85"/>' +
+    '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+const SAGE_AVATARS = {
+  white_man: { label: 'White Man', src: makeSageAvatarSvg('#f5cbb0', '#3b2f2f', '#38bdf8', false) },
+  white_woman: { label: 'White Lady', src: makeSageAvatarSvg('#f8d5be', '#5c3a21', '#facc15', true) },
+  black_man: { label: 'Black Man', src: makeSageAvatarSvg('#6f442a', '#141414', '#38bdf8', false) },
+  black_woman: { label: 'Black Lady', src: makeSageAvatarSvg('#7c4d30', '#141414', '#facc15', true) }
+};
+
+function getSelectedAvatar() {
+  const saved = localStorage.getItem('ds_player_avatar');
+  return SAGE_AVATARS[saved] ? saved : 'white_man';
+}
+
+function getAvatarSrc(key) {
+  return (SAGE_AVATARS[key] || SAGE_AVATARS.white_man).src;
+}
+
+function selectPlayerAvatar(key) {
+  if (!SAGE_AVATARS[key]) return;
+  localStorage.setItem('ds_player_avatar', key);
+  renderAvatarPickers();
+}
+
+function renderAvatarPickers() {
+  const current = getSelectedAvatar();
+  document.querySelectorAll('[data-avatar-picker]').forEach(function(box) {
+    box.innerHTML = '';
+    Object.keys(SAGE_AVATARS).forEach(function(k) {
+      const item = SAGE_AVATARS[k];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'avatar-opt' + (k === current ? ' selected' : '');
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = item.label;
+      const lbl = document.createElement('span');
+      lbl.textContent = item.label;
+      btn.appendChild(img);
+      btn.appendChild(lbl);
+      btn.onclick = function() { selectPlayerAvatar(k); };
+      box.appendChild(btn);
+    });
+  });
+}
+
 // --- AUDIO ENGINE ---
 let musicEnabled = true;
 
@@ -515,15 +583,21 @@ function openHowToPlay() {
 // --- VICTORY POSTER & REJOIN ---
 function saveShareLink(val) { localStorage.setItem('ds_custom_share_link', val); }
 
-function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText) {
+function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, avatarKey) {
   const poster = document.getElementById(containerId);
   if (!poster) return;
   poster.innerHTML = '';
   const defaultLink = localStorage.getItem('ds_custom_share_link') || location.origin;
 
+  const avImg = document.createElement('img');
+  avImg.className = 'victory-avatar';
+  avImg.src = getAvatarSrc(avatarKey);
+  avImg.alt = winnerName;
+
   const trophy = document.createElement('div');
   trophy.className = 'victory-trophy';
   trophy.textContent = '🏆👑🏆';
+
 
   const title = document.createElement('div');
   title.className = 'victory-title';
@@ -581,6 +655,7 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText) 
   shareBox.appendChild(lbl);
   shareBox.appendChild(row);
 
+  poster.appendChild(avImg);
   poster.appendChild(trophy);
   poster.appendChild(title);
   poster.appendChild(winner);
@@ -660,9 +735,9 @@ async function apiPost(url, body) {
 async function createRoom() {
   const name = document.getElementById('hostNameInput').value.trim() || 'Host';
   const mode = document.getElementById('gameModeSelect').value;
-  const rounds = parseInt(document.getElementById('roundsInput').value || 5, 10);
+  const rounds = parseInt(document.getElementById('roundsInput').value || 6, 10);
   const timer = parseInt(document.getElementById('timerInput').value || 30, 10);
-  const res = await apiPost('/api/create', { name: name, mode: mode, rounds: rounds, timer: timer });
+  const res = await apiPost('/api/create', { name: name, avatar: getSelectedAvatar(), mode: mode, rounds: rounds, timer: timer });
   if (res.ok) enterRoom(res.room, res.player_id);
   else alert(res.error || 'Failed to create room');
 }
@@ -670,7 +745,7 @@ async function joinRoom() {
   const name = document.getElementById('joinNameInput').value.trim() || 'Player';
   const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
   if (!code) { alert('Enter a 4-letter room code'); return; }
-  const res = await apiPost('/api/join', { name: name, code: code });
+  const res = await apiPost('/api/join', { name: name, avatar: getSelectedAvatar(), code: code });
   if (res.ok) enterRoom(res.room, res.player_id);
   else alert(res.error || 'Could not join room');
 }
@@ -748,6 +823,10 @@ function renderRoom(room) {
     div.className = 'player-item';
     const left = document.createElement('div');
     const nameB = document.createElement('b');
+    const miniAv = document.createElement('img');
+    miniAv.className = 'mini-avatar';
+    miniAv.src = getAvatarSrc(p.avatar);
+    left.appendChild(miniAv);    
     nameB.textContent = p.name;
     left.appendChild(nameB);
     if (p.id === myPlayerId) left.appendChild(document.createTextNode(' (You)'));
@@ -874,7 +953,7 @@ function renderRoom(room) {
     const ranked = room.players.filter(function(p) { return !p.is_umpire; }).sort(function(a, b) { return (b.score - a.score) || (a.total_time - b.total_time); });
     const champ = ranked.at(0);
     if (champ) {
-      renderVictoryPoster('mpVictoryPoster', champ.name, champ.score + ' Points (' + champ.total_time + 's)', 'Room ' + room.code);
+      renderVictoryPoster('mpVictoryPoster', champ.name, champ.score + ' Points (' + champ.total_time + 's)', 'Room ' + room.code,  champ.avatar);
     }
     const pod = document.getElementById('finalPodium');
     pod.innerHTML = '';
@@ -1149,20 +1228,23 @@ async function sendQuestionToBot() {
   }, delay);
 }
 
-
 function nextBotRound() {
   if (!botState) return;
   if (botState.round >= botState.totalRounds) {
     hideAllBotBoxes();
     const winnerLabel = botState.userScore > botState.botScore ? 'YOU (Challenger)' : (botState.userScore < botState.botScore ? 'SAGE BOT' : 'TIE MATCH');
     const winPts = Math.max(botState.userScore, botState.botScore) + ' Points (' + botState.userScore + ' - ' + botState.botScore + ')';
-    renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase());
+    const winAv = botState.userScore >= botState.botScore ? getSelectedAvatar() : 'black_man';
+    renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase(), winAv);
     document.getElementById('botGameoverBox').classList.remove('hidden');
     return;
   }
   botState.round++;
   runBotTurn();
 }
+
+
+
 
 function toggleAudioBar() {
   const d = document.getElementById('audioDrawer');
@@ -1201,6 +1283,7 @@ function switchHomeTab(tab) {
 window.addEventListener('DOMContentLoaded', function() {
   renderCreatorUrl();
   renderQB();
+  renderAvatarPickers();
   checkSavedRoomBanner();
   const params = new URLSearchParams(location.search);
   const code = params.get('room');
@@ -1209,3 +1292,4 @@ window.addEventListener('DOMContentLoaded', function() {
     switchHomeTab('join');
   }
 });
+
