@@ -900,7 +900,73 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=15" defer></script>
+<script src="/game.js?v=16" defer></script>
+<script>
+  (function() {
+    function buildSageFace(skin, hair, accent, isWoman) {
+      var ns = 'http://w3.org';
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('xmlns', ns);
+      svg.setAttribute('viewBox', '0 0 100 100');
+      function add(tag, attrs) {
+        var el = document.createElementNS(ns, tag);
+        Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
+        svg.appendChild(el);
+      }
+      add('rect', { width: '100', height: '100', fill: '#111827' });
+      add('circle', { cx: '50', cy: '50', r: '46', fill: '#1e293b', stroke: accent, 'stroke-width': '3' });
+      if (isWoman) add('path', { d: 'M24 44 C22 74, 30 88, 36 92 L64 92 C70 88, 78 74, 76 44 Z', fill: hair });
+      add('path', { d: 'M20 96 C23 73, 77 73, 80 96 Z', fill: accent });
+      add('rect', { x: '43', y: '57', width: '14', height: '16', rx: '6', fill: skin });
+      add('ellipse', { cx: '50', cy: '43', rx: '19', ry: '22', fill: skin });
+      add('path', { d: isWoman ? 'M28 42 C28 19, 72 19, 72 42 C66 29, 34 29, 28 42 Z' : 'M30 37 C30 19, 70 19, 70 37 C64 27, 36 27, 30 37 Z', fill: hair });
+      add('circle', { cx: '43', cy: '43', r: '2.8', fill: '#0f172a' });
+      add('circle', { cx: '57', cy: '43', r: '2.8', fill: '#0f172a' });
+      add('path', { d: 'M43 52 Q50 57 57 52', stroke: '#0f172a', 'stroke-width': '2.4', fill: 'none', 'stroke-linecap': 'round' });
+      add('rect', { x: '32', y: '37', width: '36', height: '10', rx: '4', fill: 'none', stroke: accent, 'stroke-width': '2' });
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    }
+
+    window.SAGE_AVATARS = {
+      white_man: { label: 'White Man', src: buildSageFace('#f5cbb0', '#3b2f2f', '#38bdf8', false) },
+      white_woman: { label: 'White Lady', src: buildSageFace('#f8d5be', '#5c3a21', '#facc15', true) },
+      black_man: { label: 'Black Man', src: buildSageFace('#6f442a', '#141414', '#38bdf8', false) },
+      black_woman: { label: 'Black Lady', src: buildSageFace('#7c4d30', '#141414', '#facc15', true) }
+    };
+    window.getSelectedAvatar = function() {
+      var s = localStorage.getItem('ds_player_avatar');
+      return window.SAGE_AVATARS[s] ? s : 'white_man';
+    };
+    window.getAvatarSrc = function(k) {
+      return (window.SAGE_AVATARS[k] || window.SAGE_AVATARS.white_man).src;
+    };
+    window.renderAvatarPickers = function() {
+      var cur = window.getSelectedAvatar();
+      document.querySelectorAll('[data-avatar-picker]').forEach(function(box) {
+        box.innerHTML = '';
+        Object.keys(window.SAGE_AVATARS).forEach(function(k) {
+          var item = window.SAGE_AVATARS[k];
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'avatar-opt' + (k === cur ? ' selected' : '');
+          var img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.label;
+          var lbl = document.createElement('span');
+          lbl.textContent = item.label;
+          btn.appendChild(img);
+          btn.appendChild(lbl);
+          btn.onclick = function() {
+            localStorage.setItem('ds_player_avatar', k);
+            window.renderAvatarPickers();
+          };
+          box.appendChild(btn);
+        });
+      });
+    };
+    window.renderAvatarPickers();
+  })();
+</script>
 </body>
 </html>
 """
