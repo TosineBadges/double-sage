@@ -466,6 +466,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .tab-bar { display: flex; gap: 6px; background: #0b1120; padding: 6px; border-radius: 14px; border: 1px solid #1e293b; margin-bottom: 12px; }
   .tab-btn { flex: 1; background: transparent; color: var(--muted); border: none; padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.15s; }
   .tab-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d; box-shadow: 0 4px 12px rgba(56,189,248,0.25); }
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .hero-btn {
+    padding: 16px 12px; border-radius: 16px; border: 2px solid transparent;
+    font-size: 15px; font-weight: 900; cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.15s;
+  }
+  .hero-btn-solo { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d; box-shadow: 0 8px 20px rgba(56,189,248,0.28); }
+  .hero-btn-multi { background: linear-gradient(135deg, #eab308, #facc15); color: #1a1200; box-shadow: 0 8px 20px rgba(250,204,21,0.25); }
+  .hero-btn small { font-size: 11px; font-weight: 700; opacity: 0.85; }
+  .audio-popover { background: #0f172a; border-bottom: 1px solid #1e293b; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+
 </style>
 </head>
 <body>
@@ -510,19 +521,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 
 <audio id="bgMusic" src="/theme.mp3" loop preload="metadata"></audio>
-
-
 <header>
   <div class="brand">⚔️ DOUBLE SAGE</div>
   <div class="controls">
-    <button class="pill" type="button" onclick="openHowToPlay()">📖 How to Play</button>
-    <button class="pill" type="button" onclick="openQBModal()">📚 My QBs</button>
-    <button class="pill" id="musicToggleBtn" type="button" onclick="toggleMusic()">🎵 Music: ON</button>
-    <label class="pill" style="margin:0;display:inline-block;">📂 Load Song<input type="file" id="songUploadInput" accept="audio/*" style="display:none" onchange="handleSongUpload(this)"></label>
-    <button class="pill hidden" id="resetThemeBtn" type="button" style="border-color:#38bdf8;color:#38bdf8;" onclick="resetDefaultTheme()">🔄 Default Theme</button>
-    <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.8" style="width:70px;padding:0;" oninput="setMasterVol(this.value)">
+    <button class="pill" type="button" title="My Question Banks" onclick="openQBModal()">📚 QBs</button>
+    <button class="pill" id="musicQuickIcon" type="button" title="Audio & Music Settings" onclick="toggleAudioBar()">🎵 Audio</button>
+    <button class="pill" type="button" title="Creator Hub & Tournaments" onclick="toggleCreatorBar()">🏆 Hub</button>
+    <button class="pill" type="button" title="How to Play" onclick="openHowToPlay()">❓ Rules</button>
   </div>
 </header>
+
+<div id="audioDrawer" class="audio-popover hidden">
+  <button class="pill" id="musicToggleBtn" type="button" onclick="toggleMusic()">🎵 Music: ON</button>
+  <label class="pill" style="margin:0;display:inline-block;">
+    📂 Load Song
+    <input type="file" id="songUploadInput" accept="audio/*" style="display:none" onchange="handleSongUpload(this)">
+  </label>
+  <button class="pill hidden" id="resetThemeBtn" type="button" style="border-color:#38bdf8;color:#38bdf8;" onclick="resetDefaultTheme()">🔄 Default</button>
+  <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.8" style="width:85px;padding:0;" oninput="setMasterVol(this.value)">
+</div>
 <div class="container">
   <div id="homeView">
     <div id="rejoinBanner" class="card hidden" style="border:1px solid var(--green);background:#0d1f17;">
@@ -537,115 +554,132 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
       </div>
     </div>
-    <div class="tab-bar">
-      <button id="tabBtnSolo" class="tab-btn active" type="button" onclick="switchHomeTab('solo')">🤖 Play Solo</button>
-      <button id="tabBtnCreate" class="tab-btn" type="button" onclick="switchHomeTab('create')">🎮 Create Room</button>
-      <button id="tabBtnJoin" class="tab-btn" type="button" onclick="switchHomeTab('join')">🔗 Join Room</button>
+
+    <div class="hero-actions">
+      <button class="hero-btn hero-btn-solo" type="button" onclick="openHeroMode('solo')">
+        <span>🤖 Quick Play vs. Sage Bot</span>
+        <small>Instant Solo Duel</small>
+      </button>
+      <button class="hero-btn hero-btn-multi" type="button" onclick="openHeroMode('multi')">
+        <span>⚔️ Create / Join Room</span>
+        <small>Play With Friends (2–10)</small>
+      </button>
     </div>
 
     <div id="tabPanelSolo" class="card" style="border:1px solid var(--accent);">
-      <h2 style="color:var(--accent);">🤖 Play vs. Sage Bot</h2>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">Instant solo duel using any question pack—no waiting!</p>
+      <h2 style="color:var(--accent);">🤖 Solo Duel Settings</h2>
       <div class="row">
         <div>
-          <label>Select Pack</label>
+          <label>Question Pack</label>
           <select id="botPackSelect"></select>
         </div>
         <div>
-          <label>Bot Difficulty</label>
+          <label>Bot Level</label>
           <select id="botDiffSelect">
-            <option value="rookie">Rookie (Casual)</option>
-            <option value="pro" selected>Pro (Balanced)</option>
-            <option value="grandmaster">Grandmaster (Fast)</option>
+            <option value="rookie">Rookie</option>
+            <option value="pro" selected>Pro</option>
+            <option value="grandmaster">Grandmaster</option>
           </select>
         </div>
         <div>
           <label>Rounds</label>
           <select id="botRoundsSelect">
-            <option value="2">2 Rounds</option>
-            <option value="4">4 Rounds</option>
-            <option value="6" selected>6 Rounds</option>
-            <option value="8">8 Rounds</option>
-            <option value="10">10 Rounds</option>
-            <option value="12">12 Rounds</option>
-            <option value="14">14 Rounds</option>
-            <option value="16">16 Rounds</option>
-            <option value="18">18 Rounds</option>
-            <option value="20">20 Rounds</option>
-            <option value="22">22 Rounds</option>
-            <option value="24">24 Rounds</option>
-            <option value="26">26 Rounds</option>
-            <option value="28">28 Rounds</option>
-            <option value="30">30 Rounds</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="6" selected>6</option>
+            <option value="8">8</option>
+            <option value="10">10</option>
+            <option value="12">12</option>
+            <option value="14">14</option>
+            <option value="16">16</option>
+            <option value="18">18</option>
+            <option value="20">20</option>
+            <option value="22">22</option>
+            <option value="24">24</option>
+            <option value="26">26</option>
+            <option value="28">28</option>
+            <option value="30">30</option>
           </select>
         </div>
       </div>
-      <button class="btn btn-primary" type="button" onclick="startBotMatch()">🤖 Start Solo Duel vs. Sage Bot</button>
+      <button class="btn btn-primary" type="button" onclick="startBotMatch()">🚀 Start Solo Duel Now</button>
     </div>
 
-    <div id="tabPanelCreate" class="card hidden">
-      <h2>🎮 Create Online Room</h2>
-      <label>Your Name</label>
-      <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
-      <div class="row">
-        <div>
-          <label>Game Mode</label>
-          <select id="gameModeSelect">
-            <option value="standard">Standard (Setter vs Guesser)</option>
-            <option value="umpire">Umpire Mode (Ask All Players — Up to 10)</option>
-          </select>
-        </div>
-        <div>
-          <label>Rounds</label>
-          <select id="roundsInput">
-            <option value="2">2 Rounds</option>
-            <option value="4">4 Rounds</option>
-            <option value="6" selected>6 Rounds</option>
-            <option value="8">8 Rounds</option>
-            <option value="10">10 Rounds</option>
-            <option value="12">12 Rounds</option>
-            <option value="14">14 Rounds</option>
-            <option value="16">16 Rounds</option>
-            <option value="18">18 Rounds</option>
-            <option value="20">20 Rounds</option>
-            <option value="22">22 Rounds</option>
-            <option value="24">24 Rounds</option>
-            <option value="26">26 Rounds</option>
-            <option value="28">28 Rounds</option>
-            <option value="30">30 Rounds</option>
-          </select>
-        </div>
-        <div>
-          <label>Timer (sec)</label>
-          <input id="timerInput" type="number" value="30" min="10" max="120">
-        </div>
+    <div id="multiArenaWrapper" class="hidden">
+      <div class="tab-bar">
+        <button id="tabBtnCreate" class="tab-btn active" type="button" onclick="switchHomeTab('create')">🎮 Create Room</button>
+        <button id="tabBtnJoin" class="tab-btn" type="button" onclick="switchHomeTab('join')">🔗 Join Room</button>
       </div>
-      <button class="btn btn-primary" type="button" onclick="createRoom()">🚀 Create Room</button>
+
+      <div id="tabPanelCreate" class="card">
+        <h2>🎮 Create Online Room</h2>
+        <label>Your Name</label>
+        <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
+        <div class="row">
+          <div>
+            <label>Mode</label>
+            <select id="gameModeSelect">
+              <option value="standard">Standard (1v1 Duel)</option>
+              <option value="umpire">Umpire (Up to 10)</option>
+            </select>
+          </div>
+          <div>
+            <label>Rounds</label>
+            <select id="roundsInput">
+              <option value="2">2</option>
+              <option value="4">4</option>
+              <option value="6" selected>6</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+              <option value="18">18</option>
+              <option value="20">20</option>
+              <option value="22">22</option>
+              <option value="24">24</option>
+              <option value="26">26</option>
+              <option value="28">28</option>
+              <option value="30">30</option>
+            </select>
+          </div>
+          <div>
+            <label>Timer (s)</label>
+            <input id="timerInput" type="number" value="30" min="10" max="120">
+          </div>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="createRoom()">🚀 Create Room</button>
+      </div>
+
+      <div id="tabPanelJoin" class="card hidden">
+        <h2>🔗 Join Existing Room</h2>
+        <div class="row">
+          <div>
+            <label>Your Name</label>
+            <input id="joinNameInput" placeholder="Enter your name" maxlength="24">
+          </div>
+          <div>
+            <label>Room Code</label>
+            <input id="joinCodeInput" placeholder="ABCD" maxlength="4" style="text-transform:uppercase;">
+          </div>
+        </div>
+        <button class="btn btn-gold" type="button" onclick="joinRoom()">⚡ Join Room</button>
+      </div>
     </div>
 
-    <div id="tabPanelJoin" class="card hidden">
-      <h2>🔗 Join Existing Room</h2>
-      <div class="row">
-        <div>
-          <label>Your Name</label>
-          <input id="joinNameInput" placeholder="Enter your name" maxlength="24">
-        </div>
-        <div>
-          <label>4-Letter Code</label>
-          <input id="joinCodeInput" placeholder="ABCD" maxlength="4" style="text-transform:uppercase;">
-        </div>
+    <div id="creatorHubCard" class="card hidden" style="border:1px solid var(--gold);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;color:var(--gold);">🏆 Tournaments & Creator Hub</h3>
+        <button class="pill" type="button" onclick="toggleCreatorBar()">✕</button>
       </div>
-      <button class="btn btn-gold" type="button" onclick="joinRoom()">⚡ Join Room</button>
-    </div>
-    <div class="card">
-      <h3>🏆 Live Tournaments & Creator Hub</h3>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Buy official Pro QB Packs, enter paid weekend tournaments, or support Double Sage.</p>
+      <p style="font-size:13px;color:var(--muted);margin:8px 0 10px;">Buy official Pro QB Packs, enter paid weekend tournaments, or support Double Sage.</p>
       <div id="creatorLinkDisplay" style="margin-bottom:8px;"></div>
-      <div class="row"><input id="creatorUrlInput" placeholder="Paste Paystack / Selar / Flutterwave URL"><button class="btn btn-dark btn-sm" type="button" onclick="saveCreatorUrl()">Save Link</button></div>
+      <div class="row">
+        <input id="creatorUrlInput" placeholder="Paste Paystack / Selar / Flutterwave URL">
+        <button class="btn btn-dark btn-sm" type="button" onclick="saveCreatorUrl()">Save Link</button>
+      </div>
     </div>
-  </div>
-
-  <div id="roomView" class="hidden">
+  </div>  
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <div><span class="badge" id="roomCodeBadge">ROOM: ----</span> <span class="badge" id="roomModeBadge">MODE</span> <span class="badge" id="roundBadge">Round 1/5</span></div>
@@ -840,7 +874,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=13" defer></script>
+<script src="/game.js?v=14" defer></script>
 </body>
 </html>
 """
