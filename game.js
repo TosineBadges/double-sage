@@ -703,6 +703,7 @@ let currentCode = '';
 let myPlayerId = '';
 let pollTimer = null;
 let lastAutoFilledRound = '';
+let lastSpokenMpKey = '';
 
 async function apiPost(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -862,9 +863,15 @@ function renderRoom(room) {
         if (qBox && !qBox.value.trim()) autoPickNextQuestion(true);
       }
     }
-  } else if (room.phase === 'answering') {
+
+    } else if (room.phase === 'answering') {
     document.getElementById('answeringPhase').classList.remove('hidden');
     document.getElementById('activeQuestionText').textContent = '❓ ' + room.question;
+    const spokenKey = room.code + ':' + room.current_round + ':' + room.question;
+    if (lastSpokenMpKey !== spokenKey) {
+      lastSpokenMpKey = spokenKey;
+      speakSageQuestion(room.question);
+    }
     document.getElementById('activeHintText').textContent = '💡 Hint: ' + room.hint;
     const setter = room.players.at(room.setter_idx % room.players.length);
     const isAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
