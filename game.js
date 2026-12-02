@@ -42,6 +42,50 @@ function handleSongUpload(inp) {
   if (resetBtn) resetBtn.classList.remove('hidden');
 }
 
+// --- SAGE FEMALE VOICE READER ---
+let botVoiceEnabled = true;
+
+function toggleBotVoice() {
+  botVoiceEnabled = !botVoiceEnabled;
+  const btn = document.getElementById('voiceToggleBtn');
+  if (btn) btn.textContent = botVoiceEnabled ? '🗣️ Voice: ON' : '🗣️ Voice: OFF';
+  if (!botVoiceEnabled && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function getFemaleEnglishVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const femaleHints = ['female', 'samantha', 'victoria', 'karen', 'moira', 'tessa', 'zira', 'hazel', 'susan', 'aria', 'jenny', 'natasha', 'libby', 'sonia'];
+  for (let i = 0; i < voices.length; i++) {
+    const v = voices.at(i);
+    const nameLow = (v.name || '').toLowerCase();
+    if ((v.lang || '').toLowerCase().indexOf('en') === 0 && femaleHints.some(function(h) { return nameLow.indexOf(h) !== -1; })) {
+      return v;
+    }
+  }
+  return voices.find(function(v) { return (v.lang || '').toLowerCase().indexOf('en') === 0; }) || null;
+}
+
+function speakSageQuestion(text) {
+  if (!botVoiceEnabled || !text || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(String(text));
+    const voice = getFemaleEnglishVoice();
+    if (voice) utter.voice = voice;
+    utter.rate = 0.98;
+    utter.pitch = 1.12;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = function() { getFemaleEnglishVoice(); };
+}
+
+
 function resetDefaultTheme() {
   const inp = document.getElementById('songUploadInput');
   if (inp) inp.value = '';
@@ -997,7 +1041,8 @@ function runBotTurn() {
     const item = pickUnusedBotItem();
     botState.currentQ = item.q;
     botState.currentA = item.a;
-    document.getElementById('botQuestionText').textContent = '🤖 Sage Bot asks: ' + item.q;
+document.getElementById('botQuestionText').textContent = '🤖 Sage Bot asks: ' + item.q;
+speakSageQuestion(item.q);
     document.getElementById('botHintText').textContent = '💡 Hint: ' + computeSmartHint(item.a);
     document.getElementById('botUserGuessInput').value = '';
     document.getElementById('botAnsweringBox').classList.remove('hidden');
