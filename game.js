@@ -785,67 +785,76 @@ async function nextRound() {
   const res = await apiPost('/api/next_round', { code: currentCode });
   if (res.ok) renderRoom(res.room);
 }
-function renderRoom(room) {
+  function renderRoom(room) {
   const me = room.players.find(function(p) { return p.id === myPlayerId; });
   if (!me) { alert('Removed from room.'); finishAndGoHome(); return; }
   const isHost = (room.host_id === myPlayerId);
-  document.getElementById('roomCodeBadge').textContent = 'ROOM: ' + room.code;
-  document.getElementById('roomModeBadge').textContent = room.mode === 'umpire' ? 'UMPIRE MODE' : 'STANDARD MODE';
-  document.getElementById('roundBadge').textContent = 'Round ' + room.current_round + '/' + room.total_rounds;
+
+  const codeEl = document.getElementById('roomCodeBadge');
+  const modeEl = document.getElementById('roomModeBadge');
+  const roundEl = document.getElementById('roundBadge');
+  if (codeEl) codeEl.textContent = 'ROOM: ' + room.code;
+  if (modeEl) modeEl.textContent = room.mode === 'umpire' ? 'UMPIRE MODE' : 'STANDARD MODE';
+  if (roundEl) roundEl.textContent = 'Round ' + room.current_round + '/' + room.total_rounds;
 
   const sb = document.getElementById('scoreboardArea');
-  sb.innerHTML = '';
-  room.players.forEach(function(p) {
-    const div = document.createElement('div');
-    div.className = 'player-item';
-    const left = document.createElement('div');
-    const nameB = document.createElement('b');
-    const miniAv = document.createElement('img');
-    miniAv.className = 'mini-avatar';
-    miniAv.src = getAvatarSrc(p.avatar);
-    left.appendChild(miniAv);    
-    nameB.textContent = p.name;
-    left.appendChild(nameB);
-    if (p.id === myPlayerId) left.appendChild(document.createTextNode(' (You)'));
+  if (sb) {
+    sb.innerHTML = '';
+    room.players.forEach(function(p) {
+      const div = document.createElement('div');
+      div.className = 'player-item';
+      const left = document.createElement('div');
+      if (window.getAvatarSrc) {
+        const miniAv = document.createElement('img');
+        miniAv.className = 'mini-avatar';
+        miniAv.src = window.getAvatarSrc(p.avatar);
+        left.appendChild(miniAv);
+      }
+      const nameB = document.createElement('b');
+      nameB.textContent = p.name;
+      left.appendChild(nameB);
+      if (p.id === myPlayerId) left.appendChild(document.createTextNode(' (You)'));
 
-    const right = document.createElement('div');
-    if (p.is_umpire) {
-      const uBadge = document.createElement('span');
-      uBadge.className = 'badge';
-      uBadge.style.color = 'var(--gold)';
-      uBadge.textContent = '🎙 Umpire';
-      right.appendChild(uBadge);
-    } else {
-      const sSpan = document.createElement('span');
-      sSpan.style.fontWeight = '900';
-      sSpan.style.color = 'var(--green)';
-      sSpan.textContent = p.score + ' pts ';
-      const tSpan = document.createElement('span');
-      tSpan.style.fontSize = '11px';
-      tSpan.style.color = 'var(--muted)';
-      tSpan.textContent = '(' + p.total_time + 's)';
-      right.appendChild(sSpan);
-      right.appendChild(tSpan);
-    }
-    if (isHost && p.id !== myPlayerId) {
-      const kBtn = document.createElement('button');
-      kBtn.className = 'pill';
-      kBtn.type = 'button';
-      kBtn.style.marginLeft = '6px';
-      kBtn.textContent = 'Kick';
-      kBtn.onclick = function() { kickPlayer(p.id); };
-      right.appendChild(kBtn);
-    }
-    div.appendChild(left);
-    div.appendChild(right);
-    sb.appendChild(div);
-  });
+      const right = document.createElement('div');
+      if (p.is_umpire) {
+        const uBadge = document.createElement('span');
+        uBadge.className = 'badge';
+        uBadge.style.color = 'var(--gold)';
+        uBadge.textContent = '🎙 Umpire';
+        right.appendChild(uBadge);
+      } else {
+        const sSpan = document.createElement('span');
+        sSpan.style.fontWeight = '900';
+        sSpan.style.color = 'var(--green)';
+        sSpan.textContent = p.score + ' pts ';
+        const tSpan = document.createElement('span');
+        tSpan.style.fontSize = '11px';
+        tSpan.style.color = 'var(--muted)';
+        tSpan.textContent = '(' + p.total_time + 's)';
+        right.appendChild(sSpan);
+        right.appendChild(tSpan);
+      }
+      if (isHost && p.id !== myPlayerId) {
+        const kBtn = document.createElement('button');
+        kBtn.className = 'pill';
+        kBtn.type = 'button';
+        kBtn.style.marginLeft = '6px';
+        kBtn.textContent = 'Kick';
+        kBtn.onclick = function() { kickPlayer(p.id); };
+        right.appendChild(kBtn);
+      }
+      div.appendChild(left);
+      div.appendChild(right);
+      sb.appendChild(div);
+    });
+  }
 
   ['lobbyPhase', 'askingPhase', 'answeringPhase', 'reviewPhase', 'gameoverPhase'].forEach(function(id) {
-    document.getElementById(id).classList.add('hidden');
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
   });
 
-  if (room.phase === 'lobby') {
+  if (room.phase === 'lobby') {    
     document.getElementById('lobbyPhase').classList.remove('hidden');
     document.getElementById('startMatchBtn').classList.toggle('hidden', !isHost);
   } else if (room.phase === 'asking') {
