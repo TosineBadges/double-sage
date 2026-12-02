@@ -577,15 +577,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
 
     <div class="hero-actions">
-      <button class="hero-btn hero-btn-solo" type="button" onclick="openHeroMode('solo')">
+      <button class="hero-btn hero-btn-solo" type="button" onclick="document.getElementById('tabPanelSolo').classList.remove('hidden');document.getElementById('multiArenaWrapper').classList.add('hidden');">
         <span>🤖 Quick Play vs. Sage Bot</span>
         <small>Instant Solo Duel</small>
       </button>
-      <button class="hero-btn hero-btn-multi" type="button" onclick="openHeroMode('multi')">
+      <button class="hero-btn hero-btn-multi" type="button" onclick="document.getElementById('tabPanelSolo').classList.add('hidden');document.getElementById('multiArenaWrapper').classList.remove('hidden');">
         <span>⚔️ Create / Join Room</span>
         <small>Play With Friends (2–10)</small>
       </button>
     </div>
+
+
+
+
 
     <div id="tabPanelSolo" class="card" style="border:1px solid var(--accent);">
       <h2 style="color:var(--accent);">🤖 Solo Duel Settings</h2>
@@ -637,9 +641,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div id="multiArenaWrapper" class="hidden">
       <div class="tab-bar">
-        <button id="tabBtnCreate" class="tab-btn active" type="button" onclick="switchHomeTab('create')">🎮 Create Room</button>
-        <button id="tabBtnJoin" class="tab-btn" type="button" onclick="switchHomeTab('join')">🔗 Join Room</button>
+        <button id="tabBtnCreate" class="tab-btn active" type="button" onclick="this.classList.add('active');document.getElementById('tabBtnJoin').classList.remove('active');document.getElementById('tabPanelCreate').classList.remove('hidden');document.getElementById('tabPanelJoin').classList.add('hidden');">🎮 Create Room</button>
+        <button id="tabBtnJoin" class="tab-btn" type="button" onclick="this.classList.add('active');document.getElementById('tabBtnCreate').classList.remove('active');document.getElementById('tabPanelJoin').classList.remove('hidden');document.getElementById('tabPanelCreate').classList.add('hidden');">🔗 Join Room</button>
       </div>
+
+      
 
       <div id="tabPanelCreate" class="card">
         <h2>🎮 Create Online Room</h2>
