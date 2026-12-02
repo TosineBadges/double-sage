@@ -581,7 +581,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span>🤖 Quick Play vs. Sage Bot</span>
         <small>Instant Solo Duel</small>
       </button>
-      <button class="hero-btn hero-btn-multi" type="button" onclick="document.getElementById('tabPanelSolo').classList.add('hidden');document.getElementById('multiArenaWrapper').classList.remove('hidden');">
+      <button class="hero-btn hero-btn-multi" type="button" onclick="var s=document.getElementById('tabPanelSolo'),m=document.getElementById('multiArenaWrapper');if(s)s.classList.add('hidden');if(m)m.classList.remove('hidden');">
         <span>⚔️ Create / Join Room</span>
         <small>Play With Friends (2–10)</small>
       </button>
