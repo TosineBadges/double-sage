@@ -553,6 +553,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 <div id="audioDrawer" class="audio-popover hidden">
   <button class="pill" id="musicToggleBtn" type="button" onclick="toggleMusic()">🎵 Music: ON</button>
+  <button class="pill" id="voiceToggleBtn" type="button" onclick="toggleBotVoice()">🗣️ Voice: ON</button>
   <label class="pill" style="margin:0;display:inline-block;">
     📂 Load Song
     <input type="file" id="songUploadInput" accept="audio/*" style="display:none" onchange="handleSongUpload(this)">
@@ -801,6 +802,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div id="botAnsweringBox" class="card hidden">
       <div class="timer-bar" id="botTimerBar">⏱ 30s</div>
       <div style="font-size:18px;font-weight:800;margin-bottom:8px;" id="botQuestionText"></div>
+      <button class="pill" type="button" style="margin-bottom:8px;" onclick="speakSageQuestion(botState && botState.currentQ)">🔊 Read Question Again</button>
       <div class="hint-box" id="botHintText"></div>
       <label>Your Answer</label>
       <input id="botUserGuessInput" placeholder="Type your answer before time runs out...">
@@ -921,7 +923,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=17" defer></script>
+<script src="/game.js?v=18" defer></script>
 <script>
   (function() {
     function buildSageFace(skin, hair, accent, isWoman) {
