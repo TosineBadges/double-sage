@@ -493,12 +493,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .clash-bolt { font-size: 28px; animation: sparkPop 1s ease-out forwards; }
   .splash-progress { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 14px 0 16px; }
   .splash-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); animation: sageBar 2.8s linear forwards; }
-  .avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 10px; }
-  .avatar-opt { background: #0b1120; border: 2px solid #334155; border-radius: 14px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s; color: var(--muted); font-size: 11px; font-weight: 700; }
-  .avatar-opt.selected { border-color: var(--gold); background: #1e293b; color: var(--gold); box-shadow: 0 0 14px rgba(250,204,21,0.3); }
-  .avatar-opt img { width: 48px; height: 48px; border-radius: 50%; display: block; margin: 0 auto 4px; border: 2px solid var(--accent); background: #0f172a; }
-  .mini-avatar { width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; margin-right: 8px; border: 1.5px solid var(--accent); background: #0f172a; }
-  .victory-avatar { width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 24px rgba(250,204,21,0.45); margin: 0 auto 8px; display: block; background: #0f172a; }
+  @keyframes sageWinBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.08); } }
+  @keyframes sageLoseShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
+  .avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 12px; }
+  .avatar-opt { background: #0b1120; border: 2px solid #334155; border-radius: 14px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s; color: var(--muted); font-size: 11px; font-weight: 800; }
+  .avatar-opt.selected { border-color: var(--gold); background: #1e293b; color: var(--gold); box-shadow: 0 0 14px rgba(250,204,21,0.35); }
+  .avatar-opt img { width: 52px; height: 52px; border-radius: 50%; display: block; margin: 0 auto 4px; border: 2px solid var(--accent); background: #0f172a; }
+  .mini-avatar { width: 32px; height: 32px; border-radius: 50%; vertical-align: middle; margin-right: 8px; border: 2px solid var(--accent); background: #0f172a; transition: 0.2s; }
+  .av-winning { border-color: var(--gold) !important; box-shadow: 0 0 14px rgba(250,204,21,0.65); animation: sageWinBounce 1.1s infinite ease-in-out; }
+  .av-losing { border-color: var(--red) !important; box-shadow: 0 0 10px rgba(239,68,68,0.45); animation: sageLoseShake 1.4s infinite ease-in-out; }
+  .bot-hud-av { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); display: block; margin: 0 auto 4px; background: #0f172a; }
+  .victory-avatar { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 28px rgba(250,204,21,0.6); margin: 0 auto 8px; display: block; background: #0f172a; animation: sageWinBounce 1.2s infinite ease-in-out; }
 </style>
 </head>
 <body>
@@ -834,12 +839,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span class="badge" id="botDiffBadge" style="color:var(--gold);">🤖 PRO BOT</span>
         <button class="pill" type="button" style="border-color:var(--red);color:#fca5a5;" onclick="exitBotMatch()">🏠 Home</button>
       </div>
-      <div class="row" style="margin-top:12px;">
-        <div class="player-item"><b>🧑 You</b><span id="botPlayerScore" style="color:var(--green);font-weight:900;">0 pts</span></div>
-        <div class="player-item"><b>🤖 Sage Bot</b><span id="botAiScore" style="color:var(--gold);font-weight:900;">0 pts</span></div>
+      <div style="display:flex;justify-content:space-around;text-align:center;margin-top:8px;">
+        <div>
+          <img id="botUserAvImg" class="bot-hud-av" alt="You">
+          <div style="font-size:12px;color:var(--muted);">YOU</div>
+          <div id="botPlayerScore" style="font-size:20px;font-weight:900;color:var(--green);">0 pts</div>
+        </div>
+        <div>
+          <img id="botAiAvImg" class="bot-hud-av" alt="Sage Bot">
+          <div style="font-size:12px;color:var(--muted);">SAGE BOT</div>
+          <div id="botAiScore" style="font-size:20px;font-weight:900;color:var(--gold);">0 pts</div>
+        </div>
       </div>
     </div>
-
     <div id="botAnsweringBox" class="card hidden">
       <div class="timer-bar" id="botTimerBar">⏱ 30s</div>
       <div style="font-size:18px;font-weight:800;margin-bottom:8px;" id="botQuestionText"></div>
@@ -964,61 +976,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=20" defer></script>
-<script>
-  (function() {
-    function buildSageFace(skin, hair, accent, isWoman) {
-      var ns = 'http://w3.org';
-      var svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('xmlns', ns);
-      svg.setAttribute('viewBox', '0 0 100 100');
-      function add(tag, attrs) {
-        var el = document.createElementNS(ns, tag);
-        Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
-        svg.appendChild(el);
-      }
-      add('rect', { width: '100', height: '100', fill: '#111827' });
-      add('circle', { cx: '50', cy: '50', r: '46', fill: '#1e293b', stroke: accent, 'stroke-width': '3' });
-      if (isWoman) add('path', { d: 'M24 44 C22 74, 30 88, 36 92 L64 92 C70 88, 78 74, 76 44 Z', fill: hair });
-      add('path', { d: 'M20 96 C23 73, 77 73, 80 96 Z', fill: accent });
-      add('rect', { x: '43', y: '57', width: '14', height: '16', rx: '6', fill: skin });
-      add('ellipse', { cx: '50', cy: '43', rx: '19', ry: '22', fill: skin });
-      add('path', { d: isWoman ? 'M28 42 C28 19, 72 19, 72 42 C66 29, 34 29, 28 42 Z' : 'M30 37 C30 19, 70 19, 70 37 C64 27, 36 27, 30 37 Z', fill: hair });
-      add('circle', { cx: '43', cy: '43', r: '2.8', fill: '#0f172a' });
-      add('circle', { cx: '57', cy: '43', r: '2.8', fill: '#0f172a' });
-      add('path', { d: 'M43 52 Q50 57 57 52', stroke: '#0f172a', 'stroke-width': '2.4', fill: 'none', 'stroke-linecap': 'round' });
-      add('rect', { x: '32', y: '37', width: '36', height: '10', rx: '4', fill: 'none', stroke: accent, 'stroke-width': '2' });
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
-    }
-
-    var FACES = {
-      white_man: buildSageFace('#f5cbb0', '#3b2f2f', '#38bdf8', false),
-      white_woman: buildSageFace('#f8d5be', '#5c3a21', '#facc15', true),
-      black_man: buildSageFace('#6f442a', '#141414', '#38bdf8', false),
-      black_woman: buildSageFace('#7c4d30', '#141414', '#facc15', true)
-    };
-
-    window.getSelectedAvatar = function() {
-      var s = localStorage.getItem('ds_player_avatar');
-      return FACES[s] ? s : 'white_man';
-    };
-    window.getAvatarSrc = function(k) {
-      return FACES[k] || FACES.white_man;
-    };
-    window.pickSageAvatar = function(k) {
-      if (!FACES[k]) return;
-      localStorage.setItem('ds_player_avatar', k);
-      document.querySelectorAll('[data-av]').forEach(function(btn) {
-        btn.classList.toggle('selected', btn.getAttribute('data-av') === k);
-      });
-    };
-    document.querySelectorAll('[data-av-img]').forEach(function(img) {
-      var k = img.getAttribute('data-av-img');
-      if (FACES[k]) img.src = FACES[k];
-    });
-    window.pickSageAvatar(window.getSelectedAvatar());
-  })();
-</script>
+<script src="/game.js?v=21" defer></script>
 </body>
 </html>
 """
