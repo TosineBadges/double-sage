@@ -964,6 +964,17 @@ async function nextRound() {
   const res = await apiPost('/api/next_round', { code: currentCode });
   if (res.ok) renderRoom(res.room);
 }
+async function triggerMultiplayerRematch() {
+  const res = await apiPost('/api/rematch', { code: currentCode, player_id: myPlayerId });
+  if (res.ok) {
+    lastAutoFilledRound = '';
+    lastSpokenMpKey = '';
+    lastMpSfxKey = '';
+    renderRoom(res.room);
+  } else {
+    alert(res.error || 'Could not start rematch');
+  }
+}
   function renderRoom(room) {
   const me = room.players.find(function(p) { return p.id === myPlayerId; });
   if (!me) { alert('Removed from room.'); finishAndGoHome(); return; }
@@ -1147,6 +1158,8 @@ if (lastMpSfxKey !== goKey) {
   playSfx('fanfare');
 }
     document.getElementById('gameoverPhase').classList.remove('hidden');
+        const rematchBtn = document.getElementById('mpRematchBtn');
+    if (rematchBtn) rematchBtn.classList.toggle('hidden', !isHost);
     const ranked = room.players.filter(function(p) { return !p.is_umpire; }).sort(function(a, b) { return (b.score - a.score) || (a.total_time - b.total_time); });
     const champ = ranked.at(0);
     if (champ) {
