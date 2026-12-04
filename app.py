@@ -964,7 +964,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=19" defer></script>
+<script src="/game.js?v=20" defer></script>
 <script>
   (function() {
     function buildSageFace(skin, hair, accent, isWoman) {
