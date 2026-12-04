@@ -31,6 +31,49 @@ function setMasterVol(v) {
   if (bg) bg.volume = parseFloat(v);
 }
 
+// --- WEB AUDIO SOUND EFFECTS (NO EXTRA FILES) ---
+let sfxCtx = null;
+
+function playSfx(type) {
+  if (!musicEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!sfxCtx) sfxCtx = new AudioCtx();
+    if (sfxCtx.state === 'suspended') sfxCtx.resume();
+
+    const now = sfxCtx.currentTime;
+    function tone(freq, startOffset, duration, wave, gainVal) {
+      const osc = sfxCtx.createOscillator();
+      const gain = sfxCtx.createGain();
+      osc.type = wave || 'sine';
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      gain.gain.setValueAtTime(gainVal || 0.18, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(sfxCtx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + duration);
+    }
+
+    if (type === 'correct') {
+      tone(523.25, 0.00, 0.14, 'triangle', 0.22); // C5
+      tone(659.25, 0.11, 0.16, 'triangle', 0.22); // E5
+      tone(783.99, 0.22, 0.28, 'triangle', 0.25); // G5
+    } else if (type === 'wrong') {
+      tone(190, 0.00, 0.18, 'sawtooth', 0.18);
+      tone(145, 0.15, 0.28, 'sawtooth', 0.20);
+    } else if (type === 'tick') {
+      tone(880, 0.00, 0.06, 'sine', 0.14);
+    } else if (type === 'fanfare') {
+      tone(523.25, 0.00, 0.14, 'triangle', 0.22);
+      tone(659.25, 0.12, 0.14, 'triangle', 0.22);
+      tone(783.99, 0.24, 0.14, 'triangle', 0.22);
+      tone(1046.5, 0.36, 0.42, 'triangle', 0.28);
+    }
+  } catch (e) {}
+}
+
 function handleSongUpload(inp) {
   const files = inp && inp.files;
   if (!files || !files.length) return;
@@ -704,6 +747,8 @@ let myPlayerId = '';
 let pollTimer = null;
 let lastAutoFilledRound = '';
 let lastSpokenMpKey = '';
+let lastMpSfxKey = '';
+
 
 async function apiPost(url, body) {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -899,10 +944,21 @@ async function nextRound() {
     }
     const rem = Math.max(0, Math.ceil(room.timer - ((Date.now() / 1000) - room.question_sent_at)));
     document.getElementById('countdownDisplay').textContent = '⏱ ' + rem + 's';
+    const tickKey = room.code + ':' + room.current_round + ':tick:' + rem;
+    if (rem > 0 && rem <= 5 && lastMpSfxKey !== tickKey) {
+      lastMpSfxKey = tickKey;
+      playSfx('tick');
+    }
     if (rem <= 0 && isHost) apiPost('/api/timeout', { code: currentCode });
   } else if (room.phase === 'review') {
     document.getElementById('reviewPhase').classList.remove('hidden');
     document.getElementById('revealAnswerText').textContent = room.answer;
+    const revKey = room.code + ':' + room.current_round + ':review';
+if (lastMpSfxKey !== revKey) {
+  lastMpSfxKey = revKey;
+  const mySub = room.submissions && room.submissions[myPlayerId];
+  if (mySub) playSfx(mySub.correct ? 'correct' : 'wrong');
+}
     const subList = document.getElementById('submissionsList');
     subList.innerHTML = '';
     const subs = Object.values(room.submissions || {});
@@ -941,6 +997,11 @@ async function nextRound() {
     }
     document.getElementById('nextRoundBtn').classList.toggle('hidden', !isHost || room.contest_pending);
   } else if (room.phase === 'gameover') {
+    const goKey = room.code + ':gameover';
+if (lastMpSfxKey !== goKey) {
+  lastMpSfxKey = goKey;
+  playSfx('fanfare');
+}
     document.getElementById('gameoverPhase').classList.remove('hidden');
     const ranked = room.players.filter(function(p) { return !p.is_umpire; }).sort(function(a, b) { return (b.score - a.score) || (a.total_time - b.total_time); });
     const champ = ranked.at(0);
@@ -1064,6 +1125,7 @@ speakSageQuestion(item.q);
     document.getElementById('botAnsweringBox').classList.remove('hidden');
     let sec = 30;
     document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
+   if (sec > 0 && sec <= 5) playSfx('tick');
     if (botTimerInterval) clearInterval(botTimerInterval);
     botTimerInterval = setInterval(function() {
       sec--;
@@ -1093,13 +1155,16 @@ function finishBotUserAnswer(guess) {
   const banner = document.getElementById('botResultBanner');
   if (isRight) {
     botState.userScore += 5;
+    playSfx('correct');
     banner.style.color = 'var(--green)';
     banner.textContent = '✅ Spot on! You earned +5 pts!';
   } else {
     botState.botScore += 5;
+    playSfx('wrong');
     banner.style.color = 'var(--red)';
     banner.textContent = '❌ Missed. Sage Bot gets +5 pts!';
   }
+
   document.getElementById('botRevealAnswer').textContent = botState.currentA;
   document.getElementById('botContestBtn').classList.toggle('hidden', isRight);
   updateBotScores();
@@ -1210,10 +1275,12 @@ async function sendQuestionToBot() {
     const banner = document.getElementById('botResultBanner');
     if (botGotIt) {
       botState.botScore += 5;
+      playSfx('wrong');
       banner.style.color = 'var(--gold)';
       banner.textContent = '🤖 Sage Bot guessed "' + a + '" (+5 pts)!';
     } else {
       botState.userScore += 5;
+      playSfx('correct');
       banner.style.color = 'var(--green)';
       banner.textContent = '🎉 You stumped Sage Bot (+5 pts)!';
     }
@@ -1231,6 +1298,7 @@ function nextBotRound() {
     const winPts = Math.max(botState.userScore, botState.botScore) + ' Points (' + botState.userScore + ' - ' + botState.botScore + ')';
     const winAv = botState.userScore >= botState.botScore ? getSelectedAvatar() : 'black_man';
     renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase(), winAv);
+    playSfx('fanfare');
     document.getElementById('botGameoverBox').classList.remove('hidden');
     return;
   }
