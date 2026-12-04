@@ -1,4 +1,4 @@
-// --- REACTIVE CYBER-SAGE AVATARS (NEUTRAL / WINNING / LOSING / CHAMPION) ---
+// --- REACTIVE CYBER-SAGE AVATARS (HTML5 CANVAS - 100% CRASH-PROOF) ---
 const AVATAR_PROFILES = {
   white_man: { label: 'White Man', skin: '#f5cbb0', hair: '#3b2f2f', accent: '#38bdf8', isWoman: false },
   white_woman: { label: 'White Lady', skin: '#f8d5be', hair: '#5c3a21', accent: '#facc15', isWoman: true },
@@ -9,58 +9,107 @@ const AVATAR_PROFILES = {
 function getAvatarSrc(key, mood) {
   const p = AVATAR_PROFILES[key] || AVATAR_PROFILES.white_man;
   const state = mood || 'neutral';
-  const ns = 'http://w3.org';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('xmlns', ns);
-  svg.setAttribute('viewBox', '0 0 100 100');
-
-  function add(tag, attrs) {
-    const el = document.createElementNS(ns, tag);
-    Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
-    svg.appendChild(el);
-  }
+  const c = document.createElement('canvas');
+  c.width = 120;
+  c.height = 120;
+  const ctx = c.getContext('2d');
 
   const ringColor = (state === 'winning' || state === 'champion') ? '#facc15' : (state === 'losing' ? '#ef4444' : p.accent);
-  add('rect', { width: '100', height: '100', fill: '#0f172a' });
-  add('circle', { cx: '50', cy: '50', r: '46', fill: '#1e293b', stroke: ringColor, 'stroke-width': '4' });
 
+  // Background circle
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 120, 120);
+  ctx.beginPath();
+  ctx.arc(60, 60, 56, 0, Math.PI * 2);
+  ctx.fillStyle = '#1e293b';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = ringColor;
+  ctx.stroke();
+
+  // Long hair back for ladies
   if (p.isWoman) {
-    add('path', { d: 'M24 44 C22 74, 30 88, 36 92 L64 92 C70 88, 78 74, 76 44 Z', fill: p.hair });
+    ctx.fillStyle = p.hair;
+    ctx.beginPath();
+    ctx.roundRect(28, 46, 64, 60, 24);
+    ctx.fill();
   }
-  add('path', { d: 'M20 96 C23 73, 77 73, 80 96 Z', fill: p.accent });
-  add('rect', { x: '43', y: '57', width: '14', height: '16', rx: '6', fill: p.skin });
-  add('ellipse', { cx: '50', cy: '44', rx: '19', ry: '22', fill: p.skin });
-  add('path', {
-    d: p.isWoman ? 'M28 42 C28 19, 72 19, 72 42 C66 29, 34 29, 28 42 Z' : 'M30 37 C30 19, 70 19, 70 37 C64 27, 36 27, 30 37 Z',
-    fill: p.hair
-  });
+
+  // Shoulders / Armor
+  ctx.fillStyle = p.accent;
+  ctx.beginPath();
+  ctx.arc(60, 118, 36, Math.PI, 0);
+  ctx.fill();
+
+  // Neck
+  ctx.fillStyle = p.skin;
+  ctx.fillRect(51, 70, 18, 18);
+
+  // Head
+  ctx.beginPath();
+  ctx.ellipse(60, 52, 23, 27, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Top Hair
+  ctx.fillStyle = p.hair;
+  ctx.beginPath();
+  ctx.arc(60, 44, 24, Math.PI, 0);
+  ctx.fill();
+
+  // Eyes, Brows & Mouth by Mood
+  ctx.strokeStyle = '#0f172a';
+  ctx.fillStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
 
   if (state === 'losing') {
-    add('path', { d: 'M37 37 L46 39', stroke: '#0f172a', 'stroke-width': '2.2', 'stroke-linecap': 'round' });
-    add('path', { d: 'M63 37 L54 39', stroke: '#0f172a', 'stroke-width': '2.2', 'stroke-linecap': 'round' });
-    add('circle', { cx: '43', cy: '44', r: '3.1', fill: '#0f172a' });
-    add('circle', { cx: '57', cy: '44', r: '3.1', fill: '#0f172a' });
-    add('path', { d: 'M69 34 C72 39, 72 43, 69 43 C66 43, 66 39, 69 34 Z', fill: '#38bdf8' });
-    add('path', { d: 'M44 56 Q50 51 56 56', stroke: '#0f172a', 'stroke-width': '2.4', fill: 'none', 'stroke-linecap': 'round' });
+    // Worried brows
+    ctx.beginPath(); ctx.moveTo(44, 44); ctx.lineTo(54, 47); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(76, 44); ctx.lineTo(66, 47); ctx.stroke();
+    // Wide eyes
+    ctx.beginPath(); ctx.arc(51, 52, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(69, 52, 3.5, 0, Math.PI * 2); ctx.fill();
+    // Frown
+    ctx.beginPath(); ctx.arc(60, 68, 7, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    // Sweat drop
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(83, 46, 4, 0, Math.PI * 2); ctx.fill();
   } else if (state === 'winning' || state === 'champion') {
-    add('path', { d: 'M38 37 Q43 34 47 37', stroke: '#0f172a', 'stroke-width': '2.2', fill: 'none', 'stroke-linecap': 'round' });
-    add('path', { d: 'M53 37 Q57 34 62 37', stroke: '#0f172a', 'stroke-width': '2.2', fill: 'none', 'stroke-linecap': 'round' });
-    add('path', { d: 'M39 44 Q43 40 47 44', stroke: '#0f172a', 'stroke-width': '2.6', fill: 'none', 'stroke-linecap': 'round' });
-    add('path', { d: 'M53 44 Q57 40 61 44', stroke: '#0f172a', 'stroke-width': '2.6', fill: 'none', 'stroke-linecap': 'round' });
-    add('path', { d: 'M41 51 Q50 61 59 51 Z', fill: '#ffffff', stroke: '#0f172a', 'stroke-width': '1.8' });
+    // Happy curved eyes
+    ctx.beginPath(); ctx.arc(51, 52, 4.5, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(69, 52, 4.5, Math.PI, 0); ctx.stroke();
+    // Big beaming grin
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(60, 61, 10, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else {
-    add('circle', { cx: '43', cy: '43', r: '2.8', fill: '#0f172a' });
-    add('circle', { cx: '57', cy: '43', r: '2.8', fill: '#0f172a' });
-    add('path', { d: 'M44 53 Q50 56 56 53', stroke: '#0f172a', 'stroke-width': '2.2', fill: 'none', 'stroke-linecap': 'round' });
+    // Calm neutral eyes & smile
+    ctx.beginPath(); ctx.arc(51, 52, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(69, 52, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(60, 61, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
   }
 
-  add('rect', { x: '32', y: '38', width: '36', height: '9', rx: '4', fill: 'none', stroke: ringColor, 'stroke-width': '1.8' });
+  // Cyber visor frame
+  ctx.strokeStyle = ringColor;
+  ctx.lineWidth = 2.2;
+  ctx.strokeRect(38, 45, 44, 12);
 
+  // Golden Crown for Champion
   if (state === 'champion') {
-    add('path', { d: 'M35 21 L39 10 L50 17 L61 10 L65 21 Z', fill: '#facc15', stroke: '#92400e', 'stroke-width': '1.5' });
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(42, 24);
+    ctx.lineTo(47, 11);
+    ctx.lineTo(60, 19);
+    ctx.lineTo(73, 11);
+    ctx.lineTo(78, 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
 
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  return c.toDataURL('image/png');
 }
 
 function getSelectedAvatar() {
