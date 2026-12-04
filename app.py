@@ -734,52 +734,86 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
   </div>  
+  <div id="roomView" class="hidden">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div><span class="badge" id="roomCodeBadge">ROOM: ----</span> <span class="badge" id="roomModeBadge">MODE</span> <span class="badge" id="roundBadge">Round 1/5</span></div>
-        <div style="display:flex;gap:6px;"><button class="pill" type="button" onclick="copyInviteLink()">📋 Invite</button><button class="pill" type="button" style="border-color:var(--red);color:#fca5a5;" onclick="confirmLeaveRoom()">🏠 Home</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <span class="badge" id="roomCodeBadge" style="font-size:15px;color:var(--gold);border:1px solid var(--gold);">ROOM: ----</span>
+          <span class="badge" id="roomModeBadge">MODE</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-dark btn-sm" type="button" onclick="copyInviteLink()">🔗 Invite</button>
+          <button class="btn btn-red btn-sm" type="button" onclick="confirmLeaveRoom()">🏠 Home</button>
+        </div>
       </div>
-      <div id="scoreboardArea" style="margin-top:12px;"></div>
+      <div id="roundBadge" style="margin-top:8px;font-weight:800;color:var(--accent);">Round 1/6</div>
+      <div id="scoreboardArea" style="margin-top:8px;"></div>
     </div>
 
     <div id="lobbyPhase" class="card hidden">
-      <h3>⏳ Waiting for Players (Up to 10)</h3>
-      <p style="font-size:13px;color:var(--muted);">Share the room code or invite link. Host starts when everyone is in.</p>
+      <h3>⏳ Waiting in Lobby...</h3>
+      <p style="font-size:13px;color:var(--muted);">Share the room code or invite link with friends (up to 10 players in Umpire Mode).</p>
       <button id="startMatchBtn" class="btn btn-green hidden" type="button" onclick="startMatch()">🔥 Start Match Now</button>
     </div>
 
     <div id="askingPhase" class="card hidden">
       <div id="askerControls" class="hidden">
-        <h3 id="askerTitle">✍️ Set Your Question & Secret Answer</h3>
-        <div class="row" style="margin-bottom:6px;"><select id="livePackSelect" onchange="syncLivePack()"><option value="">-- Select Pack --</option></select><button class="btn btn-gold btn-sm" type="button" onclick="autoPickNextQuestion()">🎲 Auto-Next</button></div>
-        <div class="row" style="margin-bottom:6px;"><select id="qbQuickSelect"><option value="">-- Or Pick Specific Question --</option></select><button class="btn btn-dark btn-sm" type="button" onclick="pickFromQB()">Load</button></div>
+        <h3 id="askerTitle" style="color:var(--gold);">✍️ Your Turn to Set a Question</h3>
+        <div class="row">
+          <div>
+            <label>Pack</label>
+            <select id="livePackSelect" onchange="syncLivePack()"></select>
+          </div>
+          <div>
+            <label>Pick Specific</label>
+            <select id="qbQuickSelect" onchange="pickFromQB()"></select>
+          </div>
+        </div>
+        <button class="btn btn-dark btn-sm" type="button" style="margin:6px 0;" onclick="autoPickNextQuestion(false)">🎲 Auto-Pick Next Question</button>
+        <div id="liveAiStatus" style="font-size:12px;color:var(--accent);margin-bottom:6px;"></div>
         <label>Question</label>
-        <input id="liveQuestionInput" placeholder="Type your question...">
+        <input id="liveQuestionInput" placeholder="Enter question or auto-pick above">
         <label>Secret Answer</label>
-        <div class="row"><input id="liveAnswerInput" placeholder="Type secret answer"><button class="btn btn-gold btn-sm" type="button" onclick="suggestAnswer('liveQuestionInput','liveAnswerInput','liveAiStatus')">✨ Suggest</button></div>
-        <div id="liveAiStatus" style="font-size:12px;color:var(--accent);margin-top:4px;"></div>
-        <button class="btn btn-primary" type="button" onclick="sendQuestion()">📤 Send Question to Players</button>
+        <div class="row">
+          <input id="liveAnswerInput" placeholder="Enter exact answer">
+          <button class="btn btn-dark btn-sm" type="button" onclick="suggestAnswer('liveQuestionInput','liveAnswerInput','liveAiStatus')">✨ AI Suggest</button>
+        </div>
+        <button class="btn btn-green" type="button" onclick="sendQuestion()">🚀 Send Question to Players</button>
       </div>
-      <div id="waitingAskerBox" class="hidden"><h3>⏳ Waiting for Question...</h3><p style="color:var(--muted);font-size:14px;">The Setter/Umpire is typing the question for this round.</p></div>
+      <div id="waitingAskerBox" class="hidden" style="text-align:center;padding:16px 0;">
+        <div style="font-size:16px;font-weight:800;color:var(--accent);">⏳ Asker is preparing the question...</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">Get ready to answer fast!</div>
+      </div>
     </div>
 
     <div id="answeringPhase" class="card hidden">
       <div class="timer-bar" id="countdownDisplay">⏱ 30s</div>
-      <div style="font-size:18px;font-weight:800;margin-bottom:8px;" id="activeQuestionText"></div>
+      <div class="q-box" id="activeQuestionText"></div>
+      <button class="pill" type="button" style="margin-bottom:8px;" onclick="speakSageQuestion(document.getElementById('activeQuestionText').textContent.replace('❓ ', ''))">🔊 Read Question Again</button>
       <div class="hint-box" id="activeHintText"></div>
-      <div id="guesserInputBox"><label>Your Guess</label><input id="playerGuessInput" placeholder="Type your answer quickly..."><button class="btn btn-green" type="button" onclick="submitGuess()">✅ Submit Answer</button></div>
-      <div id="submittedWaitBox" class="hidden"><p style="color:var(--green);font-weight:700;">✔ Answer submitted! Waiting for remaining players...</p></div>
+      <div id="guesserInputBox">
+        <label>Your Answer</label>
+        <input id="playerGuessInput" placeholder="Type your answer quickly...">
+        <button class="btn btn-green" type="button" onclick="submitGuess()">✅ Submit Answer</button>
+      </div>
+      <div id="submittedWaitBox" class="hidden" style="text-align:center;padding:12px 0;"></div>
     </div>
 
     <div id="reviewPhase" class="card hidden">
       <h3>📊 Round Results</h3>
-      <div style="background:#0f172a;padding:10px;border-radius:10px;margin-bottom:10px;"><div style="font-size:12px;color:var(--muted);">Correct Answer:</div><div style="font-size:18px;font-weight:900;color:var(--green);" id="revealAnswerText"></div></div>
+      <div style="background:#0b1120;padding:10px;border-radius:10px;margin-bottom:10px;">
+        <span style="color:var(--muted);font-size:12px;">Correct Answer:</span><br>
+        <b id="revealAnswerText" style="color:var(--green);font-size:18px;"></b>
+      </div>
       <div id="submissionsList"></div>
       <div id="contestArea" class="hidden" style="margin-top:10px;">
-        <button id="contestBtn" class="btn btn-red hidden" type="button" onclick="contestRuling()">⚖️ Contest Ruling (I Was Right!)</button>
-        <div id="setterApprovalBox" class="hidden" style="background:#1e293b;padding:12px;border-radius:12px;margin-top:8px;">
-          <div style="font-weight:800;color:var(--gold);margin-bottom:8px;">⚖️ Guesser Contested! Was their answer right?</div>
-          <div class="row"><button class="btn btn-green btn-sm" type="button" onclick="resolveContest(true)">✅ Accept Guesser (+5 Pts)</button><button class="btn btn-red btn-sm" type="button" onclick="resolveContest(false)">❌ Reject (Setter Keeps +5)</button></div>
+        <button id="contestBtn" class="btn btn-dark btn-sm" type="button" onclick="contestRuling()">⚖️ Contest Answer (Request Setter Approval)</button>
+        <div id="setterApprovalBox" class="hidden" style="background:#1e1b0d;border:1px solid var(--gold);padding:10px;border-radius:10px;margin-top:8px;">
+          <div style="color:var(--gold);font-weight:800;margin-bottom:6px;">⚖️ Player contested the ruling! Accept their answer?</div>
+          <div class="row">
+            <button class="btn btn-green btn-sm" type="button" onclick="resolveContest(true)">✅ Accept (+5 pts)</button>
+            <button class="btn btn-red btn-sm" type="button" onclick="resolveContest(false)">❌ Reject</button>
+          </div>
         </div>
       </div>
       <button id="nextRoundBtn" class="btn btn-primary hidden" type="button" onclick="nextRound()">➡️ Next Round</button>
@@ -787,11 +821,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div id="gameoverPhase" class="card hidden">
       <div id="mpVictoryPoster" class="victory-poster"></div>
+      <h3 style="margin-top:14px;">🏅 Final Standings</h3>
       <div id="finalPodium"></div>
-      <button class="btn btn-primary" type="button" onclick="finishAndGoHome()">🏠 Back to Home</button>
+      <button class="btn btn-gold" type="button" onclick="finishAndGoHome()">🏠 Return to Home</button>
     </div>
   </div>
-
+   
   <div id="botView" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
