@@ -1,3 +1,88 @@
+// --- REACTIVE CYBER-SAGE AVATARS (NEUTRAL / WINNING / LOSING / CHAMPION) ---
+const AVATAR_PROFILES = {
+  white_man: { label: 'White Man', skin: '#f5cbb0', hair: '#3b2f2f', accent: '#38bdf8', isWoman: false },
+  white_woman: { label: 'White Lady', skin: '#f8d5be', hair: '#5c3a21', accent: '#facc15', isWoman: true },
+  black_man: { label: 'Black Man', skin: '#6f442a', hair: '#141414', accent: '#38bdf8', isWoman: false },
+  black_woman: { label: 'Black Lady', skin: '#7c4d30', hair: '#141414', accent: '#facc15', isWoman: true }
+};
+
+function getAvatarSrc(key, mood) {
+  const p = AVATAR_PROFILES[key] || AVATAR_PROFILES.white_man;
+  const state = mood || 'neutral';
+  const ns = 'http://w3.org';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('xmlns', ns);
+  svg.setAttribute('viewBox', '0 0 100 100');
+
+  function add(tag, attrs) {
+    const el = document.createElementNS(ns, tag);
+    Object.keys(attrs).forEach(function(k) { el.setAttribute(k, attrs[k]); });
+    svg.appendChild(el);
+  }
+
+  const ringColor = (state === 'winning' || state === 'champion') ? '#facc15' : (state === 'losing' ? '#ef4444' : p.accent);
+  add('rect', { width: '100', height: '100', fill: '#0f172a' });
+  add('circle', { cx: '50', cy: '50', r: '46', fill: '#1e293b', stroke: ringColor, 'stroke-width': '4' });
+
+  if (p.isWoman) {
+    add('path', { d: 'M24 44 C22 74, 30 88, 36 92 L64 92 C70 88, 78 74, 76 44 Z', fill: p.hair });
+  }
+  add('path', { d: 'M20 96 C23 73, 77 73, 80 96 Z', fill: p.accent });
+  add('rect', { x: '43', y: '57', width: '14', height: '16', rx: '6', fill: p.skin });
+  add('ellipse', { cx: '50', cy: '44', rx: '19', ry: '22', fill: p.skin });
+  add('path', {
+    d: p.isWoman ? 'M28 42 C28 19, 72 19, 72 42 C66 29, 34 29, 28 42 Z' : 'M30 37 C30 19, 70 19, 70 37 C64 27, 36 27, 30 37 Z',
+    fill: p.hair
+  });
+
+  if (state === 'losing') {
+    add('path', { d: 'M37 37 L46 39', stroke: '#0f172a', 'stroke-width': '2.2', 'stroke-linecap': 'round' });
+    add('path', { d: 'M63 37 L54 39', stroke: '#0f172a', 'stroke-width': '2.2', 'stroke-linecap': 'round' });
+    add('circle', { cx: '43', cy: '44', r: '3.1', fill: '#0f172a' });
+    add('circle', { cx: '57', cy: '44', r: '3.1', fill: '#0f172a' });
+    add('path', { d: 'M69 34 C72 39, 72 43, 69 43 C66 43, 66 39, 69 34 Z', fill: '#38bdf8' });
+    add('path', { d: 'M44 56 Q50 51 56 56', stroke: '#0f172a', 'stroke-width': '2.4', fill: 'none', 'stroke-linecap': 'round' });
+  } else if (state === 'winning' || state === 'champion') {
+    add('path', { d: 'M38 37 Q43 34 47 37', stroke: '#0f172a', 'stroke-width': '2.2', fill: 'none', 'stroke-linecap': 'round' });
+    add('path', { d: 'M53 37 Q57 34 62 37', stroke: '#0f172a', 'stroke-width': '2.2', fill: 'none', 'stroke-linecap': 'round' });
+    add('path', { d: 'M39 44 Q43 40 47 44', stroke: '#0f172a', 'stroke-width': '2.6', fill: 'none', 'stroke-linecap': 'round' });
+    add('path', { d: 'M53 44 Q57 40 61 44', stroke: '#0f172a', 'stroke-width': '2.6', fill: 'none', 'stroke-linecap': 'round' });
+    add('path', { d: 'M41 51 Q50 61 59 51 Z', fill: '#ffffff', stroke: '#0f172a', 'stroke-width': '1.8' });
+  } else {
+    add('circle', { cx: '43', cy: '43', r: '2.8', fill: '#0f172a' });
+    add('circle', { cx: '57', cy: '43', r: '2.8', fill: '#0f172a' });
+    add('path', { d: 'M44 53 Q50 56 56 53', stroke: '#0f172a', 'stroke-width': '2.2', fill: 'none', 'stroke-linecap': 'round' });
+  }
+
+  add('rect', { x: '32', y: '38', width: '36', height: '9', rx: '4', fill: 'none', stroke: ringColor, 'stroke-width': '1.8' });
+
+  if (state === 'champion') {
+    add('path', { d: 'M35 21 L39 10 L50 17 L61 10 L65 21 Z', fill: '#facc15', stroke: '#92400e', 'stroke-width': '1.5' });
+  }
+
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+}
+
+function getSelectedAvatar() {
+  const saved = localStorage.getItem('ds_player_avatar');
+  return AVATAR_PROFILES[saved] ? saved : 'white_man';
+}
+
+function pickSageAvatar(k) {
+  if (!AVATAR_PROFILES[k]) return;
+  localStorage.setItem('ds_player_avatar', k);
+  document.querySelectorAll('[data-av]').forEach(function(btn) {
+    btn.classList.toggle('selected', btn.getAttribute('data-av') === k);
+  });
+}
+
+function initAvatarPickers() {
+  document.querySelectorAll('[data-av-img]').forEach(function(img) {
+    const k = img.getAttribute('data-av-img');
+    img.src = getAvatarSrc(k, 'neutral');
+  });
+  pickSageAvatar(getSelectedAvatar());
+}
 // --- AUDIO ENGINE ---
 let musicEnabled = true;
 
@@ -610,7 +695,7 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
 
   const avImg = document.createElement('img');
   avImg.className = 'victory-avatar';
-  avImg.src = getAvatarSrc(avatarKey);
+  avImg.src = getAvatarSrc(avatarKey, 'champion');
   avImg.alt = winnerName;
 
   const trophy = document.createElement('div');
@@ -845,16 +930,26 @@ async function nextRound() {
   const sb = document.getElementById('scoreboardArea');
   if (sb) {
     sb.innerHTML = '';
+    const scores = room.players.filter(function(x) { return !x.is_umpire; }).map(function(x) { return x.score; });
+    const maxScore = scores.length ? Math.max.apply(null, scores) : 0;
+    const minScore = scores.length ? Math.min.apply(null, scores) : 0;
+
     room.players.forEach(function(p) {
       const div = document.createElement('div');
       div.className = 'player-item';
       const left = document.createElement('div');
-      if (window.getAvatarSrc) {
-        const miniAv = document.createElement('img');
-        miniAv.className = 'mini-avatar';
-        miniAv.src = window.getAvatarSrc(p.avatar);
-        left.appendChild(miniAv);
+      let pMood = 'neutral';
+      if (!p.is_umpire && maxScore > minScore) {
+        if (p.score === maxScore) pMood = 'winning';
+        else if (p.score === minScore) pMood = 'losing';
       }
+      const miniAv = document.createElement('img');
+      miniAv.className = 'mini-avatar' + (pMood === 'winning' ? ' av-winning' : (pMood === 'losing' ? ' av-losing' : ''));
+      miniAv.src = getAvatarSrc(p.avatar, pMood);
+      left.appendChild(miniAv);
+
+
+      
       const nameB = document.createElement('b');
       nameB.textContent = p.name;
       left.appendChild(nameB);
@@ -1083,13 +1178,26 @@ function exitBotMatch(skipConfirm) {
   document.getElementById('botView').classList.add('hidden');
   document.getElementById('homeView').classList.remove('hidden');
 }
-
 function updateBotScores() {
   if (!botState) return;
   document.getElementById('botRoundBadge').textContent = 'Round ' + botState.round + '/' + botState.totalRounds;
   document.getElementById('botPlayerScore').textContent = botState.userScore + ' pts';
   document.getElementById('botAiScore').textContent = botState.botScore + ' pts';
+  const uAv = document.getElementById('botUserAvImg');
+  const bAv = document.getElementById('botAiAvImg');
+  const userMood = botState.userScore > botState.botScore ? 'winning' : (botState.userScore < botState.botScore ? 'losing' : 'neutral');
+  const botMood = botState.botScore > botState.userScore ? 'winning' : (botState.botScore < botState.userScore ? 'losing' : 'neutral');
+  if (uAv) {
+    uAv.src = getAvatarSrc(getSelectedAvatar(), userMood);
+    uAv.className = 'bot-hud-av' + (userMood === 'winning' ? ' av-winning' : (userMood === 'losing' ? ' av-losing' : ''));
+  }
+  if (bAv) {
+    bAv.src = getAvatarSrc('black_man', botMood);
+    bAv.className = 'bot-hud-av' + (botMood === 'winning' ? ' av-winning' : (botMood === 'losing' ? ' av-losing' : ''));
+  }
 }
+
+
 
 function hideAllBotBoxes() {
   ['botAnsweringBox', 'botAskingBox', 'botThinkingBox', 'botReviewBox', 'botGameoverBox'].forEach(function(id) {
@@ -1342,11 +1450,10 @@ function switchHomeTab(tab) {
     if (panel) panel.classList.toggle('hidden', t !== tab);
   });
 }
-
 window.addEventListener('DOMContentLoaded', function() {
   renderCreatorUrl();
   renderQB();
-  renderAvatarPickers();
+  initAvatarPickers();
   checkSavedRoomBanner();
   const params = new URLSearchParams(location.search);
   const code = params.get('room');
