@@ -77,6 +77,30 @@ def find_asset_file(filename):
     return None, None
 
 
+@app.route('/api/rematch', methods=['POST'])
+def rematch_room():
+    data = request.get_json(silent=True) or {}
+    code = str(data.get('code') or '').strip().upper()
+    pid = str(data.get('player_id') or '').strip()
+    room = ROOMS.get(code)
+    if not room:
+        return jsonify({'ok': False, 'error': 'Room not found'})
+    if room['host_id'] != pid:
+        return jsonify({'ok': False, 'error': 'Only the host can trigger a rematch'})
+    for p in room['players']:
+        p['score'] = 0
+        p['total_time'] = 0.0
+    room['current_round'] = 1
+    room['phase'] = 'asking'
+    room['question'] = ''
+    room['answer'] = ''
+    room['hint'] = ''
+    room['submissions'] = {}
+    room['contested'] = False
+    room['contest_player_id'] = None
+    room['asker_index'] = 0
+    return jsonify({'ok': True, 'room': room})
+
 @app.route('/')
 def index():
     return render_template_string(HTML_TEMPLATE)
@@ -828,8 +852,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div id="mpVictoryPoster" class="victory-poster"></div>
       <h3 style="margin-top:14px;">🏅 Final Standings</h3>
       <div id="finalPodium"></div>
+      <button id="mpRematchBtn" class="btn btn-green hidden" type="button" onclick="triggerMultiplayerRematch()">🔄 Play Rematch (Same Room)</button>
       <button class="btn btn-gold" type="button" onclick="finishAndGoHome()">🏠 Return to Home</button>
     </div>
+
+    
   </div>
    
   <div id="botView" class="hidden">
@@ -893,13 +920,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button id="botContestBtn" class="btn btn-red hidden" type="button" onclick="contestBotRuling()">⚖️ Contest Ruling (My Answer Was Right!)</button>
       <button class="btn btn-primary" type="button" onclick="nextBotRound()">➡️ Next Round</button>
     </div>
-
-    <div id="botGameoverBox" class="card hidden">
+    <div id="botGameoverBox" class="hidden">
       <div id="botVictoryPoster" class="victory-poster"></div>
-      <div class="row">
-        <button class="btn btn-gold" type="button" onclick="startBotMatch()">🔁 Rematch</button>
-        <button class="btn btn-primary" type="button" onclick="exitBotMatch(true)">🏠 Back to Home</button>
-      </div>
+      <button class="btn btn-green" type="button" onclick="startBotMatch()">🔄 Play Rematch vs. Sage Bot</button>
+      <button class="btn btn-gold" type="button" onclick="exitBotMatch()">🏠 Return to Home</button>
+    </div>
+
     </div>
   </div>
 </div>
@@ -976,7 +1002,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=22" defer></script>
+<script src="/game.js?v=23" defer></script>
 </body>
 </html>
 """
