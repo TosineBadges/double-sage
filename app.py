@@ -976,7 +976,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=21" defer></script>
+<script src="/game.js?v=22" defer></script>
 </body>
 </html>
 """
