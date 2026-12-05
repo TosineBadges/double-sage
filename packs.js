@@ -316,10 +316,10 @@ window.PRO_PACKS['PARTYVIP'] = {
     { q: 'What is 7 * 8?', a: '56' },
     { q: 'What is 9 * 9?', a: '81' },
     { q: 'What is 50 percent of 250?', a: '125' }
-  ]
-};
+    ]
+  },
   spelling: {
-    name: "🐝 Spelling Bee Pro (100 Words)",
+    name: "🐝 Spelling Bee Pro (50 Words)",
     code: "SPELLPRO",
     items: [
       { q: "Accommodate — The hotel can accommodate two hundred guests.", a: "Accommodate" },
@@ -346,37 +346,12 @@ window.PRO_PACKS['PARTYVIP'] = {
       { q: "Indispensable — Clean water is indispensable for human survival.", a: "Indispensable" },
       { q: "Millennium — People celebrated the start of a new millennium in the year 2000.", a: "Millennium" },
       { q: "Perseverance — Winning the championship took years of perseverance.", a: "Perseverance" },
-      { q: "Maneuver — The driver made a sharp maneuver to avoid the pothole.", a: "Maneuver" },
-      { q: "Fluorescent — The office ceiling is lit by bright fluorescent tubes.", a: "Fluorescent" },
-      { q: "Liaison — She acts as the official liaison between both teams.", a: "Liaison" },
-      { q: "Connoisseur — My uncle is a true connoisseur of spicy suya.", a: "Connoisseur" },
-      { q: "Vacuum — Space is a near-perfect vacuum with no air.", a: "Vacuum" },
-      { q: "Guarantee — This phone comes with a one-year manufacturer guarantee.", a: "Guarantee" },
-      { q: "Cemetery — Flowers were placed quietly at the cemetery gate.", a: "Cemetery" },
-      { q: "Hierarchy — Every corporate organization has a clear hierarchy.", a: "Hierarchy" },
-      { q: "Acquaintance — He is an old acquaintance from university days.", a: "Acquaintance" },
-      { q: "Discipline — Daily practice requires strong self-discipline.", a: "Discipline" },
-      { q: "Parliament — Laws are debated and passed inside parliament.", a: "Parliament" },
-      { q: "Renaissance — Art and science flourished during the European Renaissance.", a: "Renaissance" },
-      { q: "Subterranean — Miners explored the deep subterranean tunnel.", a: "Subterranean" },
-      { q: "Unanimous — The judges reached a unanimous decision.", a: "Unanimous" },
-      { q: "Vengeance — The hero chose forgiveness instead of vengeance.", a: "Vengeance" },
-      { q: "Psychology — She studied clinical psychology at the university.", a: "Psychology" },
-      { q: "Chameleon — A chameleon changes color to match its surroundings.", a: "Chameleon" },
-      { q: "Kaleidoscope — Turning the kaleidoscope revealed bright geometric patterns.", a: "Kaleidoscope" },
-      { q: "Sovereignty — Independence Day celebrates national sovereignty.", a: "Sovereignty" },
-      { q: "Handkerchief — He wiped his forehead with a clean white handkerchief.", a: "Handkerchief" },
-      { q: "Idiosyncrasy — Tapping his pen twice before speaking is his personal idiosyncrasy.", a: "Idiosyncrasy" },
-      { q: "Asymmetric — The modern building has a bold asymmetric roof.", a: "Asymmetric" },
-      { q: "Mediterranean — Olives grow abundantly along the Mediterranean coast.", a: "Mediterranean" },
-      { q: "Phenomenon — A solar eclipse is a breathtaking natural phenomenon.", a: "Phenomenon" },
-      { q: "Quarantine — Sick animals were kept in quarantine for two weeks.", a: "Quarantine" },
-      { q: "Susceptible — Young seedlings are susceptible to harsh sunlight.", a: "Susceptible" }
+      { q: "Maneuver — The driver made a sharp maneuver to avoid the pothole.", a: "Maneuver" }
     ]
-  },
+  }
+};
 
 if (typeof PRO_PACKS !== 'undefined') {
   Object.assign(PRO_PACKS, window.PRO_PACKS);
 }
 if (typeof renderQB === 'function') renderQB();
-
