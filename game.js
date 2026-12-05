@@ -553,50 +553,112 @@ function exportSellablePack() {
   box.classList.remove('hidden');
   box.select();
 }
-function populateGroupedPackSelect(sel) {
+const FALLBACK_SPELLING_PACK = {
+  name: "🐝 Spelling Bee Pro (50 Words)",
+  code: "SPELLPRO",
+  items: [
+    { q: "Accommodate — The hotel can accommodate two hundred guests.", a: "Accommodate" },
+    { q: "Entrepreneur — A young Nigerian entrepreneur launched the tech hub.", a: "Entrepreneur" },
+    { q: "Conscientious — She is a conscientious student who checks every detail.", a: "Conscientious" },
+    { q: "Embarrassment — He blushed with embarrassment after forgetting the lyrics.", a: "Embarrassment" },
+    { q: "Rhythm — The talking drum kept a steady rhythm all night.", a: "Rhythm" },
+    { q: "Occurrence — Rain in December is a rare occurrence here.", a: "Occurrence" },
+    { q: "Privilege — Representing the country is a great privilege.", a: "Privilege" },
+    { q: "Maintenance — Regular generator maintenance prevents sudden breakdowns.", a: "Maintenance" },
+    { q: "Questionnaire — Please complete this short customer questionnaire.", a: "Questionnaire" },
+    { q: "Pronunciation — Good pronunciation makes spoken English easy to follow.", a: "Pronunciation" },
+    { q: "Mischievous — The mischievous puppy hid my left slipper.", a: "Mischievous" },
+    { q: "Pharaoh — The ancient Egyptian pharaoh built a massive pyramid.", a: "Pharaoh" },
+    { q: "Camouflage — Soldiers wear green camouflage in the forest.", a: "Camouflage" },
+    { q: "Surveillance — Security cameras provide twenty-four-hour surveillance.", a: "Surveillance" },
+    { q: "Silhouette — We saw the dark silhouette of palm trees at sunset.", a: "Silhouette" },
+    { q: "Bureaucracy — Reducing paperwork helps cut down government bureaucracy.", a: "Bureaucracy" },
+    { q: "Lieutenant — The army lieutenant saluted his commanding officer.", a: "Lieutenant" },
+    { q: "Pneumonia — Cold weather and infection can lead to pneumonia.", a: "Pneumonia" },
+    { q: "Chrysanthemum — She planted a yellow chrysanthemum in the garden.", a: "Chrysanthemum" },
+    { q: "Onomatopoeia — Words like buzz and splash are examples of onomatopoeia.", a: "Onomatopoeia" },
+    { q: "Exaggerate — Please do not exaggerate the size of the fish you caught.", a: "Exaggerate" },
+    { q: "Indispensable — Clean water is indispensable for human survival.", a: "Indispensable" },
+    { q: "Millennium — People celebrated the start of a new millennium in the year 2000.", a: "Millennium" },
+    { q: "Perseverance — Winning the championship took years of perseverance.", a: "Perseverance" },
+    { q: "Maneuver — The driver made a sharp maneuver to avoid the pothole.", a: "Maneuver" }
+  ]
+};
+
+function getAllAvailablePacks() {
+  const packs = Object.assign({}, window.PRO_PACKS || (typeof PRO_PACKS !== 'undefined' ? PRO_PACKS : {}));
+  if (!packs.spelling) packs.spelling = FALLBACK_SPELLING_PACK;
+  return packs;
+}
+
+function populateGroupedPackSelect(sel, filterMode) {
   if (!sel) return;
   const prevVal = sel.value;
   sel.innerHTML = '';
 
-  const triviaGroup = document.createElement('optgroup');
-  triviaGroup.label = '🧠 Built-In Trivia Packs';
-  const spellGroup = document.createElement('optgroup');
-  spellGroup.label = '🐝 Spelling Bee Packs';
+  const packs = getAllAvailablePacks();
+  const isSpellOnly = (filterMode === 'spelling');
 
-  const packs = window.PRO_PACKS || (typeof PRO_PACKS !== 'undefined' ? PRO_PACKS : {});
-  Object.keys(packs).forEach(function(key) {
-    const opt = document.createElement('option');
-    opt.value = 'pro:' + key;
-    opt.textContent = packs[key].name + ' (' + packs[key].items.length + ')';
-    if (key === 'spelling') spellGroup.appendChild(opt);
-    else triviaGroup.appendChild(opt);
-  });
+  if (isSpellOnly) {
+    const spellGroup = document.createElement('optgroup');
+    spellGroup.label = '🐝 Spelling Bee Packs';
+    Object.keys(packs).forEach(function(key) {
+      if (key === 'spelling' || key.indexOf('spell') !== -1) {
+        const opt = document.createElement('option');
+        opt.value = 'pro:' + key;
+        opt.textContent = packs[key].name + ' (' + packs[key].items.length + ')';
+        spellGroup.appendChild(opt);
+      }
+    });
+    if (spellGroup.children.length) sel.appendChild(spellGroup);
+  } else {
+    const triviaGroup = document.createElement('optgroup');
+    triviaGroup.label = '🧠 Built-In Trivia Packs';
+    Object.keys(packs).forEach(function(key) {
+      if (key !== 'spelling' && key.indexOf('spell') === -1) {
+        const opt = document.createElement('option');
+        opt.value = 'pro:' + key;
+        opt.textContent = packs[key].name + ' (' + packs[key].items.length + ')';
+        triviaGroup.appendChild(opt);
+      }
+    });
+    if (triviaGroup.children.length) sel.appendChild(triviaGroup);
 
-  if (triviaGroup.children.length) sel.appendChild(triviaGroup);
-  if (spellGroup.children.length) sel.appendChild(spellGroup);
-
-  if (typeof getPackStore === 'function') {
-    const store = getPackStore();
-    const customNames = Object.keys(store.packs || {});
-    if (customNames.length) {
-      const customGroup = document.createElement('optgroup');
-      customGroup.label = '📁 My Custom Packs';
-      customNames.forEach(function(pName) {
-        const cOpt = document.createElement('option');
-        cOpt.value = 'custom:' + pName;
-        cOpt.textContent = '📁 ' + pName + ' (' + (store.packs[pName] || []).length + ')';
-        customGroup.appendChild(cOpt);
-      });
-      sel.appendChild(customGroup);
+    if (typeof getPackStore === 'function') {
+      const store = getPackStore();
+      const customNames = Object.keys(store.packs || {});
+      if (customNames.length) {
+        const customGroup = document.createElement('optgroup');
+        customGroup.label = '📁 My Custom Packs';
+        customNames.forEach(function(pName) {
+          const cOpt = document.createElement('option');
+          cOpt.value = 'custom:' + pName;
+          cOpt.textContent = '📁 ' + pName + ' (' + (store.packs[pName] || []).length + ')';
+          customGroup.appendChild(cOpt);
+        });
+        sel.appendChild(customGroup);
+      }
     }
   }
 
-  if (prevVal) sel.value = prevVal;
+  if (prevVal && sel.querySelector('option[value="' + prevVal + '"]')) {
+    sel.value = prevVal;
+  } else if (sel.options.length) {
+    sel.selectedIndex = 0;
+  }
+}
+
+function refreshModePackFilters() {
+  const soloStyle = (document.getElementById('botStyleSelect') || {}).value || 'trivia';
+  populateGroupedPackSelect(document.getElementById('botPackSelect'), soloStyle === 'spelling' ? 'spelling' : 'trivia');
+
+  const mpMode = (document.getElementById('gameModeSelect') || {}).value || 'standard';
+  const isMpSpell = (mpMode === 'spelling_duel' || mpMode === 'spelling_umpire');
+  populateGroupedPackSelect(document.getElementById('createPackSelect'), isMpSpell ? 'spelling' : 'trivia');
 }
 function renderQB() {
-  populateGroupedPackSelect(document.getElementById('botPackSelect'));
-  populateGroupedPackSelect(document.getElementById('createPackSelect'));
-  populateGroupedPackSelect(document.getElementById('livePackSelect'));
+  refreshModePackFilters();
+  populateGroupedPackSelect(document.getElementById('livePackSelect'), 'trivia');
   const store = getPackStore();
   const firstKey = Object.keys(store.packs).at(0);
   const pack = store.packs[store.activeId] || store.packs[firstKey];
@@ -1282,10 +1344,14 @@ function computeSmartHint(ans) {
 }
 function normBotText(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); }
 function getBotPackItems(packVal) {
-  if (packVal.indexOf('builtin_') === 0) {
-    const code = packVal.replace('builtin_', '');
-    return (PRO_PACKS[code] && PRO_PACKS[code].items) ? PRO_PACKS[code].items.slice() : [];
+  if (!packVal) return [];
+  if (packVal.startsWith('pro:')) {
+    const key = packVal.split(':')[1];
+    const packs = getAllAvailablePacks();
+    return (packs[key] && packs[key].items) ? packs[key].items.slice() : [];
   }
+
+  
   const store = getPackStore();
   return (store.packs[packVal] && store.packs[packVal].items) ? store.packs[packVal].items.slice() : [];
 }
