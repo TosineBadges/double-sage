@@ -258,6 +258,16 @@ function speakSageQuestion(text) {
   } catch (e) {}
 }
 
+function speakSpellingWord(rawQ, wordAns) {
+  const word = String(wordAns || '').trim();
+  const sentence = String(rawQ || '').replace(new RegExp('^' + word + '\\s*[—\\-:]\\s*', 'i'), '').trim();
+  const promptText = sentence && sentence.toLowerCase() !== word.toLowerCase()
+    ? ('Spell the word: ' + word + '. ' + sentence + '. Once again, spell: ' + word)
+    : ('Spell the word: ' + word + '. Once again: ' + word);
+  speakSageQuestion(promptText);
+}
+
+
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = function() { getFemaleEnglishVoice(); };
 }
