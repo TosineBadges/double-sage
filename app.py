@@ -647,11 +647,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <div>
           <label>Play Style</label>
-          <select id="botStyleSelect">
+          <select id="botStyleSelect" onchange="refreshModePackFilters()">
             <option value="trivia" selected>🧠 Trivia</option>
             <option value="spelling">🐝 Spelling Bee</option>
           </select>
         </div>
+
+        
         <div>
           <label>Rounds</label>  
           <select id="botRoundsSelect">
@@ -698,17 +700,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <label>Category / Question Pack</label>
       <select id="createPackSelect"></select>
       <div class="row">
-        <div>
+    <div>
           <label>Mode</label>
-          <select id="gameModeSelect">
+          <select id="gameModeSelect" onchange="refreshModePackFilters()">
             <option value="standard">Standard (1v1 Duel)</option>
             <option value="umpire">Umpire (Up to 10)</option>
             <option value="spelling_duel">🐝 Spelling Bee (1v1 Voice)</option>
             <option value="spelling_umpire">🐝 Spelling Bee (Umpire Up to 10)</option>
           </select>
         </div>
-
-          
           <div>
             <label>Rounds</label>
             <select id="roundsInput">
