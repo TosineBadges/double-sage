@@ -449,7 +449,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <title>Double Sage — Online Multiplayer Trivia & Word Game</title>
 <meta name="description" content="Play Double Sage online! Create live multiplayer trivia rooms with friends, battle Sage Bot slo, or iport cstom question packs">
 <script src="https://jsdelivr.net" defer></script>
-<script src="/packs.js?v=4" defer></script>
+<script src="/packs.js?v=5" defer></script>
 <style>
   :root { --bg:#090d16; --card:#121826; --card2:#1a2234; --accent:#38bdf8; --gold:#facc15; --green:#22c55e; --red:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
   * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
@@ -687,17 +687,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div id="tabPanelCreate" class="card">
         <h2>🎮 Create Online Room</h2>
         <label>Your Name</label>
-        <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
-         <label>Choose Your Sage Avatar</label>
+      <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
+      <label>Choose Your Sage Avatar</label>
       <div class="avatar-picker">
         <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')"><img data-av-img="white_man" alt="White Man"><span>White Man</span></button>
         <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')"><img data-av-img="white_woman" alt="White Lady"><span>White Lady</span></button>
         <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
         <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
       </div>
-
- <div class="avatar-picker" data-avatar-picker="create"></div>
-        <div class="row">
+      <label>Category / Question Pack</label>
+      <select id="createPackSelect"></select>
+      <div class="row">
         <div>
           <label>Mode</label>
           <select id="gameModeSelect">
@@ -1014,7 +1014,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=24" defer></script>
+<script src="/game.js?v=25" defer></script>
 </body>
 </html>
 """
