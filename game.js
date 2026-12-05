@@ -626,21 +626,23 @@ function populateGroupedPackSelect(sel, filterMode) {
 
     if (typeof getPackStore === 'function') {
       const store = getPackStore();
-      const customNames = Object.keys(store.packs || {});
+      const customNames = Object.keys(store.packs || {}).filter(function(pName) {
+        const arr = store.packs[pName];
+        return Array.isArray(arr) && arr.length > 0;
+      });
       if (customNames.length) {
         const customGroup = document.createElement('optgroup');
         customGroup.label = '📁 My Custom Packs';
         customNames.forEach(function(pName) {
           const cOpt = document.createElement('option');
           cOpt.value = 'custom:' + pName;
-          cOpt.textContent = '📁 ' + pName + ' (' + (store.packs[pName] || []).length + ')';
+          cOpt.textContent = '📁 ' + pName + ' (' + store.packs[pName].length + ')';
           customGroup.appendChild(cOpt);
         });
         sel.appendChild(customGroup);
       }
     }
   }
-
   if (prevVal && sel.querySelector('option[value="' + prevVal + '"]')) {
     sel.value = prevVal;
   } else if (sel.options.length) {
