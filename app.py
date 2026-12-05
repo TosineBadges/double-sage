@@ -135,7 +135,8 @@ def create_room():
     cleanup_rooms()
     data = request.get_json(silent=True) or {}
     name = str(data.get('name') or 'Host').strip()[:24]
-    mode = data.get('mode', 'standard')
+    allowed_modes = ('standard', 'umpire', 'spelling_duel', 'spelling_umpire')
+    mode = data.get('mode') if data.get('mode') in allowed_modes else 'standard'
     raw_rounds = max(2, min(30, int(data.get('rounds', 6))))
     rounds = raw_rounds if raw_rounds % 2 == 0 else raw_rounds + 1
     timer = max(10, min(120, int(data.get('timer', 30))))
@@ -156,7 +157,7 @@ def create_room():
             'avatar': str(data.get('avatar') or 'white_man'),
             'score': 0,
             'total_time': 0.0,
-            'is_umpire': (mode == 'umpire')
+            'is_umpire': (mode in ('umpire', 'spelling_umpire'))
         }],
         'setter_idx': 0,
         'question': '',
@@ -645,7 +646,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </select>
         </div>
         <div>
-          <label>Rounds</label>
+          <label>Play Style</label>
+          <select id="botStyleSelect">
+            <option value="trivia" selected>🧠 Trivia</option>
+            <option value="spelling">🐝 Spelling Bee</option>
+          </select>
+        </div>
+        <div>
+          <label>Rounds</label>  
           <select id="botRoundsSelect">
             <option value="2">2</option>
             <option value="4">4</option>
@@ -690,13 +698,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
  <div class="avatar-picker" data-avatar-picker="create"></div>
         <div class="row">
-          <div>
-            <label>Mode</label>
-            <select id="gameModeSelect">
-              <option value="standard">Standard (1v1 Duel)</option>
-              <option value="umpire">Umpire (Up to 10)</option>
-            </select>
-          </div>
+        <div>
+          <label>Mode</label>
+          <select id="gameModeSelect">
+            <option value="standard">Standard (1v1 Duel)</option>
+            <option value="umpire">Umpire (Up to 10)</option>
+            <option value="spelling_duel">🐝 Spelling Bee (1v1 Voice)</option>
+            <option value="spelling_umpire">🐝 Spelling Bee (Umpire Up to 10)</option>
+          </select>
+        </div>
+
+          
           <div>
             <label>Rounds</label>
             <select id="roundsInput">
