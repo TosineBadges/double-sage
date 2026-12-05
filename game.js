@@ -994,7 +994,12 @@ async function triggerMultiplayerRematch() {
   const modeEl = document.getElementById('roomModeBadge');
   const roundEl = document.getElementById('roundBadge');
   if (codeEl) codeEl.textContent = 'ROOM: ' + room.code;
-  if (modeEl) modeEl.textContent = room.mode === 'umpire' ? 'UMPIRE MODE' : 'STANDARD MODE';
+   const isSpellRoom = (room.mode === 'spelling_duel' || room.mode === 'spelling_umpire');
+  if (modeEl) {
+    modeEl.textContent = room.mode === 'spelling_umpire' ? '🐝 SPELLING (UMPIRE)'
+      : (room.mode === 'spelling_duel' ? '🐝 SPELLING (1V1)'
+      : (room.mode === 'umpire' ? 'UMPIRE MODE' : 'STANDARD MODE'));
+  }
   if (roundEl) roundEl.textContent = 'Round ' + room.current_round + '/' + room.total_rounds;
 
   const sb = document.getElementById('scoreboardArea');
@@ -1082,15 +1087,20 @@ async function triggerMultiplayerRematch() {
         if (qBox && !qBox.value.trim()) autoPickNextQuestion(true);
       }
     }
-
-    } else if (room.phase === 'answering') {
+  } else if (room.phase === 'answering') {
     document.getElementById('answeringPhase').classList.remove('hidden');
-    document.getElementById('activeQuestionText').textContent = '❓ ' + room.question;
+    const qEl = document.getElementById('activeQuestionText');
+    if (qEl) {
+      qEl.textContent = isSpellRoom
+        ? ('🐝 SPELLING BEE: Listen carefully and spell the word! (' + (room.answer || '').length + ' letters)')
+        : ('❓ ' + room.question);
+    }
     const spokenKey = room.code + ':' + room.current_round + ':' + room.question;
     if (lastSpokenMpKey !== spokenKey) {
       lastSpokenMpKey = spokenKey;
-      speakSageQuestion(room.question);
-    }
+      if (isSpellRoom) speakSpellingWord(room.question, room.answer);
+      else speakSageQuestion(room.question);
+    }    
     document.getElementById('activeHintText').textContent = '💡 Hint: ' + room.hint;
     const setter = room.players.at(room.setter_idx % room.players.length);
     const isAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
@@ -1229,13 +1239,18 @@ function getBotPackItems(packVal) {
   return (store.packs[packVal] && store.packs[packVal].items) ? store.packs[packVal].items.slice() : [];
 }
 function startBotMatch() {
-  const packVal = document.getElementById('botPackSelect').value;
+  const styleEl = document.getElementById('botStyleSelect');
+  const style = styleEl ? styleEl.value : 'trivia';
+  let packVal = document.getElementById('botPackSelect').value;
+  if (style === 'spelling' && !packVal.startsWith('custom:') && packVal !== 'pro:spelling') {
+    packVal = 'pro:spelling';
+  }
   const diff = document.getElementById('botDiffSelect').value;
   const roundsEl = document.getElementById('botRoundsSelect');
   const chosenRounds = roundsEl ? parseInt(roundsEl.value, 10) : 6;
   const items = getBotPackItems(packVal);
   if (!items.length) { alert('Select a pack with questions!'); return; }
-  botState = { items: items, used: {}, diff: diff, round: 1, totalRounds: chosenRounds, userScore: 0, botScore: 0, currentQ: '', currentA: '', lastUserMissed: false };
+  botState = { items: items, used: {}, diff: diff, style: style, round: 1, totalRounds: chosenRounds, userScore: 0, botScore: 0, currentQ: '', currentA: '', lastUserMissed: false };
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('botView').classList.remove('hidden');
   document.getElementById('botDiffBadge').textContent = '🤖 ' + diff.toUpperCase() + ' BOT';
@@ -1298,8 +1313,14 @@ function runBotTurn() {
     const item = pickUnusedBotItem();
     botState.currentQ = item.q;
     botState.currentA = item.a;
-document.getElementById('botQuestionText').textContent = '🤖 Sage Bot asks: ' + item.q;
-speakSageQuestion(item.q);
+    const isSpell = (botState.style === 'spelling' || document.getElementById('botPackSelect').value === 'pro:spelling');
+    if (isSpell) {
+      document.getElementById('botQuestionText').textContent = '🐝 SPELLING BEE: Listen carefully and spell the word! (' + item.a.length + ' letters)';
+      speakSpellingWord(item.q, item.a);
+    } else {
+      document.getElementById('botQuestionText').textContent = '🤖 Sage Bot asks: ' + item.q;
+      speakSageQuestion(item.q);
+    }
     document.getElementById('botHintText').textContent = '💡 Hint: ' + computeSmartHint(item.a);
     document.getElementById('botUserGuessInput').value = '';
     document.getElementById('botAnsweringBox').classList.remove('hidden');
