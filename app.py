@@ -645,6 +645,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <option value="grandmaster">Grandmaster</option>
           </select>
         </div>
+      <div class="row">
         <div>
           <label>Play Style</label>
           <select id="botStyleSelect" onchange="refreshModePackFilters()">
@@ -652,10 +653,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <option value="spelling">🐝 Spelling Bee</option>
           </select>
         </div>
-
-        
         <div>
-          <label>Rounds</label>  
+          <label>Question Pack</label>
+          <select id="botPackSelect"></select>
+        </div>
+        <div>
+          <label>Bot Level</label>
+          <select id="botDiffSelect">
+            <option value="rookie">Rookie</option>
+            <option value="pro" selected>Pro</option>
+            <option value="grandmaster">Grandmaster</option>
+          </select>
+        </div>
+        <div>
+          <label>Rounds</label>
           <select id="botRoundsSelect">
             <option value="2">2</option>
             <option value="4">4</option>
@@ -697,10 +708,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
         <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
       </div>
-      <label>Category / Question Pack</label>
-      <select id="createPackSelect"></select>
-      <div class="row">
-    <div>
+            <div class="row">
+        <div>
           <label>Mode</label>
           <select id="gameModeSelect" onchange="refreshModePackFilters()">
             <option value="standard">Standard (1v1 Duel)</option>
@@ -709,31 +718,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <option value="spelling_umpire">🐝 Spelling Bee (Umpire Up to 10)</option>
           </select>
         </div>
-          <div>
-            <label>Rounds</label>
-            <select id="roundsInput">
-              <option value="2">2</option>
-              <option value="4">4</option>
-              <option value="6" selected>6</option>
-              <option value="8">8</option>
-              <option value="10">10</option>
-              <option value="12">12</option>
-              <option value="14">14</option>
-              <option value="16">16</option>
-              <option value="18">18</option>
-              <option value="20">20</option>
-              <option value="22">22</option>
-              <option value="24">24</option>
-              <option value="26">26</option>
-              <option value="28">28</option>
-              <option value="30">30</option>
-            </select>
-          </div>
-          <div>
-            <label>Timer (s)</label>
-            <input id="timerInput" type="number" value="30" min="10" max="120">
-          </div>
+        <div>
+          <label>Category / Question Pack</label>
+          <select id="createPackSelect"></select>
         </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Rounds</label>
+          <select id="roundsInput">
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="6" selected>6</option>
+            <option value="8">8</option>
+            <option value="10">10</option>
+            <option value="12">12</option>
+            <option value="14">14</option>
+            <option value="16">16</option>
+            <option value="18">18</option>
+            <option value="20">20</option>
+            <option value="22">22</option>
+            <option value="24">24</option>
+            <option value="26">26</option>
+            <option value="28">28</option>
+            <option value="30">30</option>
+          </select>
+        </div>
+        <div>
+          <label>Timer (s)</label>
+          <input id="timerInput" type="number" value="30" min="10" max="120">
+        </div>
+      </div>
         <button class="btn btn-primary" type="button" onclick="createRoom()">🚀 Create Room</button>
       </div>
 
