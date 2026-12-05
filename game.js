@@ -585,8 +585,54 @@ const FALLBACK_SPELLING_PACK = {
   ]
 };
 
+const FALLBACK_TRIVIA_PACKS = {
+  naija: {
+    name: "🇳🇬 Naija Culture & Entertainment",
+    code: "NAIJA2026",
+    items: [
+      { q: "Which Nigerian artist won the inaugural Grammy for Best African Music Performance in 2024?", a: "Tyla" },
+      { q: "What is the capital city of Nigeria?", a: "Abuja" },
+      { q: "Which Nigerian movie became the first Nollywood film to gross over 1 billion naira?", a: "A Tribe Called Judah" },
+      { q: "Which city is known as the Centre of Excellence in Nigeria?", a: "Lagos" },
+      { q: "Who is the Nigerian Afrobeats star behind the album Made in Lagos?", a: "Wizkid" },
+      { q: "Which Nigerian sprinter set the women's 100m hurdles world record of 12.12 seconds?", a: "Tobi Amusan" },
+      { q: "What is the name of Nigeria's film industry?", a: "Nollywood" },
+      { q: "Which Nigerian author wrote Things Fall Apart?", a: "Chinua Achebe" }
+    ]
+  },
+  football: {
+    name: "⚽ Football & Sports Pro",
+    code: "FOOTYPRO",
+    items: [
+      { q: "Which country won the 2022 FIFA World Cup in Qatar?", a: "Argentina" },
+      { q: "Who is the all-time top goalscorer in UEFA Champions League history?", a: "Cristiano Ronaldo" },
+      { q: "Which Nigerian striker won the 2023 CAF African Footballer of the Year award?", a: "Victor Osimhen" },
+      { q: "Which English club has won the most Premier League titles?", a: "Manchester United" },
+      { q: "How many players are on the pitch for one football team during a standard match?", a: "11" },
+      { q: "Which country won the 2023 Africa Cup of Nations hosted in Ivory Coast?", a: "Ivory Coast" },
+      { q: "Who holds the record for the most Ballon d'Or awards won?", a: "Lionel Messi" },
+      { q: "Which stadium is the home ground of Real Madrid?", a: "Santiago Bernabeu" }
+    ]
+  },
+  party: {
+    name: "🎉 Party & General Knowledge VIP",
+    code: "PARTYVIP",
+    items: [
+      { q: "What is the largest planet in our solar system?", a: "Jupiter" },
+      { q: "How many continents are there on Earth?", a: "7" },
+      { q: "What is the chemical symbol for gold?", a: "Au" },
+      { q: "Which ocean is the largest on Earth?", a: "Pacific Ocean" },
+      { q: "How many days are in a leap year?", a: "366" },
+      { q: "What is the fastest land animal in the world?", a: "Cheetah" },
+      { q: "Which gas do plants absorb from the atmosphere during photosynthesis?", a: "Carbon dioxide" },
+      { q: "What is 50 percent of 250?", a: "125" }
+    ]
+  }
+};
+
 function getAllAvailablePacks() {
-  const packs = Object.assign({}, window.PRO_PACKS || (typeof PRO_PACKS !== 'undefined' ? PRO_PACKS : {}));
+  const loaded = window.PRO_PACKS || (typeof PRO_PACKS !== 'undefined' ? PRO_PACKS : {});
+  const packs = Object.assign({}, FALLBACK_TRIVIA_PACKS, loaded);
   if (!packs.spelling) packs.spelling = FALLBACK_SPELLING_PACK;
   return packs;
 }
