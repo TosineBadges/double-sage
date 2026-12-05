@@ -553,8 +553,50 @@ function exportSellablePack() {
   box.classList.remove('hidden');
   box.select();
 }
+function populateGroupedPackSelect(sel) {
+  if (!sel) return;
+  const prevVal = sel.value;
+  sel.innerHTML = '';
 
+  const triviaGroup = document.createElement('optgroup');
+  triviaGroup.label = '🧠 Built-In Trivia Packs';
+  const spellGroup = document.createElement('optgroup');
+  spellGroup.label = '🐝 Spelling Bee Packs';
+
+  const packs = window.PRO_PACKS || (typeof PRO_PACKS !== 'undefined' ? PRO_PACKS : {});
+  Object.keys(packs).forEach(function(key) {
+    const opt = document.createElement('option');
+    opt.value = 'pro:' + key;
+    opt.textContent = packs[key].name + ' (' + packs[key].items.length + ')';
+    if (key === 'spelling') spellGroup.appendChild(opt);
+    else triviaGroup.appendChild(opt);
+  });
+
+  if (triviaGroup.children.length) sel.appendChild(triviaGroup);
+  if (spellGroup.children.length) sel.appendChild(spellGroup);
+
+  if (typeof getPackStore === 'function') {
+    const store = getPackStore();
+    const customNames = Object.keys(store.packs || {});
+    if (customNames.length) {
+      const customGroup = document.createElement('optgroup');
+      customGroup.label = '📁 My Custom Packs';
+      customNames.forEach(function(pName) {
+        const cOpt = document.createElement('option');
+        cOpt.value = 'custom:' + pName;
+        cOpt.textContent = '📁 ' + pName + ' (' + (store.packs[pName] || []).length + ')';
+        customGroup.appendChild(cOpt);
+      });
+      sel.appendChild(customGroup);
+    }
+  }
+
+  if (prevVal) sel.value = prevVal;
+}
 function renderQB() {
+  populateGroupedPackSelect(document.getElementById('botPackSelect'));
+  populateGroupedPackSelect(document.getElementById('createPackSelect'));
+  populateGroupedPackSelect(document.getElementById('livePackSelect'));
   const store = getPackStore();
   const firstKey = Object.keys(store.packs).at(0);
   const pack = store.packs[store.activeId] || store.packs[firstKey];
@@ -900,7 +942,13 @@ async function apiPost(url, body) {
 }
 async function createRoom() {
   const name = document.getElementById('hostNameInput').value.trim() || 'Host';
-  const mode = document.getElementById('gameModeSelect').value;
+  let mode = document.getElementById('gameModeSelect').value;
+  const packEl = document.getElementById('createPackSelect');
+  const chosenPack = packEl ? packEl.value : 'pro:naija';
+  localStorage.setItem('ds_preferred_room_pack', chosenPack);
+  if (chosenPack === 'pro:spelling') {
+    mode = (mode === 'umpire' || mode === 'spelling_umpire') ? 'spelling_umpire' : 'spelling_duel';
+  }
   const rounds = parseInt(document.getElementById('roundsInput').value || 6, 10);
   const timer = parseInt(document.getElementById('timerInput').value || 30, 10);
   const res = await apiPost('/api/create', { name: name, avatar: getSelectedAvatar(), mode: mode, rounds: rounds, timer: timer });
@@ -1022,9 +1070,6 @@ async function triggerMultiplayerRematch() {
       miniAv.className = 'mini-avatar' + (pMood === 'winning' ? ' av-winning' : (pMood === 'losing' ? ' av-losing' : ''));
       miniAv.src = getAvatarSrc(p.avatar, pMood);
       left.appendChild(miniAv);
-
-
-      
       const nameB = document.createElement('b');
       nameB.textContent = p.name;
       left.appendChild(nameB);
@@ -1081,8 +1126,14 @@ async function triggerMultiplayerRematch() {
     if (amAsker) {
       document.getElementById('askerTitle').textContent = room.mode === 'umpire' ? '🎙 Ask All Players Simultaneously' : '✍️ Your Turn to Set a Question';
       const roundKey = room.code + ':' + room.current_round;
-      if (lastAutoFilledRound !== roundKey) {
+            if (lastAutoFilledRound !== roundKey) {
         lastAutoFilledRound = roundKey;
+        const prefPack = localStorage.getItem('ds_preferred_room_pack');
+        const liveSel = document.getElementById('livePackSelect');
+        if (prefPack && liveSel && liveSel.querySelector('option[value="' + prefPack + '"]')) {
+          liveSel.value = prefPack;
+          syncLivePack();
+        }
         const qBox = document.getElementById('liveQuestionInput');
         if (qBox && !qBox.value.trim()) autoPickNextQuestion(true);
       }
