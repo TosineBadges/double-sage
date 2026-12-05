@@ -1030,6 +1030,91 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </div>
 
 <script src="/game.js?v=27" defer></script>
+<script>
+  (function() {
+    var SAFE_PACKS = {
+      naija: { name: '🇳🇬 Naija Culture & Entertainment', code: 'NAIJA2026', items: [
+        { q: 'Which Nigerian artist won the inaugural Grammy for Best African Music Performance in 2024?', a: 'Tyla' },
+        { q: 'What is the capital city of Nigeria?', a: 'Abuja' },
+        { q: 'Which Nigerian movie became the first Nollywood film to gross over 1 billion naira?', a: 'A Tribe Called Judah' },
+        { q: 'Which city is known as the Centre of Excellence in Nigeria?', a: 'Lagos' },
+        { q: 'Who is the Nigerian Afrobeats star behind the album Made in Lagos?', a: 'Wizkid' },
+        { q: 'Which Nigerian sprinter set the women\'s 100m hurdles world record of 12.12 seconds?', a: 'Tobi Amusan' },
+        { q: 'What is the name of Nigeria\'s film industry?', a: 'Nollywood' },
+        { q: 'Which Nigerian author wrote Things Fall Apart?', a: 'Chinua Achebe' }
+      ]},
+      football: { name: '⚽ Football & Sports Pro', code: 'FOOTYPRO', items: [
+        { q: 'Which country won the 2022 FIFA World Cup in Qatar?', a: 'Argentina' },
+        { q: 'Who is the all-time top goalscorer in UEFA Champions League history?', a: 'Cristiano Ronaldo' },
+        { q: 'Which Nigerian striker won the 2023 CAF African Footballer of the Year award?', a: 'Victor Osimhen' },
+        { q: 'Which English club has won the most Premier League titles?', a: 'Manchester United' },
+        { q: 'How many players are on the pitch for one football team during a standard match?', a: '11' },
+        { q: 'Which country won the 2023 Africa Cup of Nations hosted in Ivory Coast?', a: 'Ivory Coast' },
+        { q: 'Who holds the record for the most Ballon d\'Or awards won?', a: 'Lionel Messi' },
+        { q: 'Which stadium is the home ground of Real Madrid?', a: 'Santiago Bernabeu' }
+      ]},
+      party: { name: '🎉 Party & General Knowledge VIP', code: 'PARTYVIP', items: [
+        { q: 'What is the largest planet in our solar system?', a: 'Jupiter' },
+        { q: 'How many continents are there on Earth?', a: '7' },
+        { q: 'What is the chemical symbol for gold?', a: 'Au' },
+        { q: 'Which ocean is the largest on Earth?', a: 'Pacific Ocean' },
+        { q: 'How many days are in a leap year?', a: '366' },
+        { q: 'What is the fastest land animal in the world?', a: 'Cheetah' },
+        { q: 'Which gas do plants absorb from the atmosphere during photosynthesis?', a: 'Carbon dioxide' },
+        { q: 'What is 50 percent of 250?', a: '125' }
+      ]},
+      spelling: { name: '🐝 Spelling Bee Pro (25 Words)', code: 'SPELLPRO', items: [
+        { q: 'Accommodate — The hotel can accommodate two hundred guests.', a: 'Accommodate' },
+        { q: 'Entrepreneur — A young Nigerian entrepreneur launched the tech hub.', a: 'Entrepreneur' },
+        { q: 'Conscientious — She is a conscientious student who checks every detail.', a: 'Conscientious' },
+        { q: 'Embarrassment — He blushed with embarrassment after forgetting the lyrics.', a: 'Embarrassment' },
+        { q: 'Rhythm — The talking drum kept a steady rhythm all night.', a: 'Rhythm' },
+        { q: 'Occurrence — Rain in December is a rare occurrence here.', a: 'Occurrence' },
+        { q: 'Privilege — Representing the country is a great privilege.', a: 'Privilege' },
+        { q: 'Maintenance — Regular generator maintenance prevents sudden breakdowns.', a: 'Maintenance' },
+        { q: 'Questionnaire — Please complete this short customer questionnaire.', a: 'Questionnaire' },
+        { q: 'Pronunciation — Good pronunciation makes spoken English easy to follow.', a: 'Pronunciation' },
+        { q: 'Mischievous — The mischievous puppy hid my left slipper.', a: 'Mischievous' },
+        { q: 'Pharaoh — The ancient Egyptian pharaoh built a massive pyramid.', a: 'Pharaoh' },
+        { q: 'Camouflage — Soldiers wear green camouflage in the forest.', a: 'Camouflage' },
+        { q: 'Surveillance — Security cameras provide twenty-four-hour surveillance.', a: 'Surveillance' },
+        { q: 'Silhouette — We saw the dark silhouette of palm trees at sunset.', a: 'Silhouette' }
+      ]}
+    };
+
+    window.PRO_PACKS = Object.assign({}, SAFE_PACKS, window.PRO_PACKS || {});
+
+    window.fillSafeDropdown = function(sel, onlySpelling) {
+      if (!sel) return;
+      var prev = sel.value;
+      sel.innerHTML = '';
+      var all = Object.assign({}, SAFE_PACKS, window.PRO_PACKS || {});
+      Object.keys(all).forEach(function(k) {
+        var isSp = (k === 'spelling' || k.indexOf('spell') !== -1);
+        if (onlySpelling && !isSp) return;
+        if (!onlySpelling && isSp) return;
+        var opt = document.createElement('option');
+        opt.value = 'pro:' + k;
+        opt.textContent = all[k].name + ' (' + all[k].items.length + ')';
+        sel.appendChild(opt);
+      });
+      if (prev && sel.querySelector('option[value="' + prev + '"]')) sel.value = prev;
+    };
+
+    window.refreshModePackFilters = function() {
+      var soloSt = (document.getElementById('botStyleSelect') || {}).value || 'trivia';
+      window.fillSafeDropdown(document.getElementById('botPackSelect'), soloSt === 'spelling');
+      var mpMd = (document.getElementById('gameModeSelect') || {}).value || 'standard';
+      window.fillSafeDropdown(document.getElementById('createPackSelect'), mpMd.indexOf('spelling') !== -1);
+    };
+
+    window.addEventListener('load', function() {
+      window.refreshModePackFilters();
+    });
+    window.refreshModePackFilters();
+  })();
+</script>
+
 </body>
 </html>
 """
