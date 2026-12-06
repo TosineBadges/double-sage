@@ -800,8 +800,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div id="answeringPhase" class="card hidden">
       <div class="timer-bar" id="countdownDisplay">⏱ 30s</div>
-      <div class="q-box" id="activeQuestionText"></div>
-      <button class="pill" type="button" style="margin-bottom:8px;" onclick="speakSageQuestion(document.getElementById('activeQuestionText').textContent.replace('❓ ', ''))">🔊 Read Question Again</button>
+            <div class="q-box" id="activeQuestionText"></div>
+      <button class="pill" type="button" style="margin-bottom:8px;" onclick="if(window.lastRoomData && (window.lastRoomData.mode||'').indexOf('spelling')!==-1){speakSpellingWord(window.lastRoomData.question, window.lastRoomData.answer);}else{speakSageQuestion(document.getElementById('activeQuestionText').textContent.replace('❓ ', ''));}">🔊 Hear Word / Question Again</button>
       <div class="hint-box" id="activeHintText"></div>
       <div id="guesserInputBox">
         <label>Your Answer</label>
@@ -864,8 +864,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div id="botAnsweringBox" class="card hidden">
       <div class="timer-bar" id="botTimerBar">⏱ 30s</div>
-      <div style="font-size:18px;font-weight:800;margin-bottom:8px;" id="botQuestionText"></div>
-      <button class="pill" type="button" style="margin-bottom:8px;" onclick="speakSageQuestion(botState && botState.currentQ)">🔊 Read Question Again</button>
+    <div style="font-size:18px;font-weight:800;margin-bottom:8px;" id="botQuestionText"></div>
+      <button class="pill" type="button" style="margin-bottom:8px;" onclick="replayBotAudio()">🔊 Hear Word / Question Again</button>
       <div class="hint-box" id="botHintText"></div>
       <label>Your Answer</label>
       <input id="botUserGuessInput" placeholder="Type your answer before time runs out...">
@@ -985,7 +985,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=27" defer></script>
+<script src="/game.js?v=28" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
