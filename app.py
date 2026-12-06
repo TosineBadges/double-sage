@@ -931,14 +931,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <h2 style="color:var(--accent);margin:0;">📚 My QBs — Pro Pack Studio</h2>
       <button class="pill" type="button" onclick="document.getElementById('qbModal').classList.add('hidden')">✕</button>
     </div>
-
     <label>Active Question Pack</label>
     <div class="row">
       <select id="activePackSelect" onchange="switchActivePack(this.value)"></select>
+      <select id="newPackTypeSelect" style="max-width:125px;">
+        <option value="trivia" selected>🧠 Trivia</option>
+        <option value="spelling">🐝 Spelling</option>
+      </select>
       <button class="btn btn-primary btn-sm" type="button" onclick="createNewPack()">➕ New Pack</button>
       <button class="btn btn-red btn-sm" type="button" onclick="deleteActivePack()">🗑</button>
     </div>
-
     <label>Add Question to Current Pack</label>
     <input id="qbQInput" placeholder="Enter question">
     <div class="row" style="margin-top:6px;">
@@ -957,7 +959,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCsv('spelling')">📥 Spelling CSV</button>
       <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCsv('trivia')">📥 Trivia CSV</button>
     </div>
-    <div style="font-size:11px;color:var(--muted);margin-top:4px;">💡 Tip: Include the word <b>"Spelling"</b> in your custom pack name so it automatically appears under 🐝 Spelling Bee Mode!</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px;">💡 Tip: Select <b>🐝 Spelling</b> when creating a new pack so it automatically appears under Spelling Bee Mode!</div>
     <div id="importStatusMsg" style="font-size:12px;color:var(--green);margin-top:4px;"></div>
 
     <label>🎟️ Unlock Pro QB Pack (NAIJA2026, FOOTYPRO, PARTYVIP, or DSPACK:...)</label>
