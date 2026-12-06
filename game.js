@@ -429,13 +429,20 @@ function switchActivePack(packId) {
 }
 
 function createNewPack() {
-  const name = prompt('Enter new pack name:');
-  if (!name || !name.trim()) return;
+  const typeSel = document.getElementById('newPackTypeSelect');
+  const pType = typeSel ? typeSel.value : 'trivia';
+  const label = pType === 'spelling' ? '🐝 Spelling Bee' : '🧠 Trivia';
+  const raw = prompt('Enter a name for your new ' + label + ' pack:');
+  const name = (raw || '').trim();
+  if (!name) return;
   const store = getPackStore();
-  const id = 'pack_' + Date.now();
-  store.packs[id] = { title: name.trim().slice(0, 32), locked: false, items: [] };
-  store.activeId = id;
+  if (!store.packs) store.packs = {};
+  if (!store.packTypes) store.packTypes = {};
+  if (!store.packs[name]) store.packs[name] = [];
+  store.packTypes[name] = pType;
+  store.active = name;
   savePackStore(store);
+  renderQB();
 }
 
 function deleteActivePack() {
@@ -1056,12 +1063,13 @@ function populateGroupedPackSelect(sel, filterMode) {
 
   if (typeof getPackStore === 'function') {
     const store = getPackStore();
-    const matchingCustom = Object.keys(store.packs || {}).filter(function(pName) {
-      const arr = store.packs[pName];
-      if (!Array.isArray(arr) || arr.length === 0) return false;
-      const isCustomSpell = pName.toLowerCase().indexOf('spell') !== -1;
-      return isSpellOnly ? isCustomSpell : !isCustomSpell;
-    });
+ const matchingCustom = Object.keys(store.packs || {}).filter(function(pName) {
+   const arr = store.packs[pName];
+   if (!Array.isArray(arr) || arr.length === 0) return false;
+   const savedType = store.packTypes && store.packTypes[pName];
+   const isCustomSpell = savedType ? (savedType === 'spelling') : (pName.toLowerCase().indexOf('spell') !== -1);
+   return isSpellOnly ? isCustomSpell : !isCustomSpell;
+ }); 
     if (matchingCustom.length) {
       const customGroup = document.createElement('optgroup');
       customGroup.label = isSpellOnly ? '🐝 My Custom Spelling Packs' : '📁 My Custom Trivia Packs';
