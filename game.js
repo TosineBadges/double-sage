@@ -251,34 +251,30 @@ function unlockSpeechEngine() {
     if (window.speechSynthesis.paused) window.speechSynthesis.resume();
   } catch (e) {}
 }
-
 function speakSageQuestion(text) {
-  if (!botVoiceEnabled || !text) return;
-  if (!('speechSynthesis' in window)) {
-    alert('Your browser does not support voice reading.');
-    return;
-  }
+  if (!text) return;
+  if (typeof botVoiceEnabled !== 'undefined' && !botVoiceEnabled) return;
+  if (!('speechSynthesis' in window)) return;
+
   try {
-    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+    window.speechSynthesis.cancel();
+    setTimeout(function() {
+      const bg = document.getElementById('bgMusic');
+      const prevVol = bg ? bg.volume : 0.35;
+      if (bg && !bg.paused) bg.volume = Math.min(prevVol, 0.08);
 
-    const bg = document.getElementById('bgMusic');
-    const prevVol = bg ? bg.volume : 0.35;
-    if (bg && !bg.paused) bg.volume = Math.min(prevVol, 0.08);
+      const utter = new SpeechSynthesisUtterance(String(text));
+      const voice = (typeof getFemaleEnglishVoice === 'function') ? getFemaleEnglishVoice() : null;
+      if (voice) utter.voice = voice;
+      utter.lang = 'en-US';
+      utter.volume = 1.0;
+      utter.rate = 0.94;
+      utter.pitch = 1.12;
+      utter.onend = function() { if (bg && !bg.paused) bg.volume = prevVol; };
+      utter.onerror = function() { if (bg && !bg.paused) bg.volume = prevVol; };
 
-    const utter = new SpeechSynthesisUtterance(String(text));
-    utter.lang = 'en-US';
-    utter.volume = 1.0;
-    utter.rate = 0.92;
-    utter.pitch = 1.15;
-    utter.onend = function() {
-      if (bg && !bg.paused) bg.volume = prevVol;
-    };
-    utter.onerror = function() {
-      if (bg && !bg.paused) bg.volume = prevVol;
-    };
-
-    window.speechSynthesis.speak(utter);
+      window.speechSynthesis.speak(utter);
+    }, 60);
   } catch (e) {}
 }
 
