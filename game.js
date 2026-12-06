@@ -586,7 +586,7 @@ function exportSellablePack() {
   box.select();
 }
 const FALLBACK_SPELLING_PACK = {
-  name: "🐝 Spelling Bee Pro (50 Words)",
+  name: "🐝 Spelling Bee Pro (100 Words)",
   code: "SPELLPRO",
   items: [
     { q: "Accommodate — The hotel can accommodate two hundred guests.", a: "Accommodate" },
@@ -613,10 +613,84 @@ const FALLBACK_SPELLING_PACK = {
     { q: "Indispensable — Clean water is indispensable for human survival.", a: "Indispensable" },
     { q: "Millennium — People celebrated the start of a new millennium in the year 2000.", a: "Millennium" },
     { q: "Perseverance — Winning the championship took years of perseverance.", a: "Perseverance" },
-    { q: "Maneuver — The driver made a sharp maneuver to avoid the pothole.", a: "Maneuver" }
+    { q: "Maneuver — The driver made a sharp maneuver to avoid the pothole.", a: "Maneuver" },
+    { q: "Fluorescent — The office ceiling is lit by bright fluorescent tubes.", a: "Fluorescent" },
+    { q: "Liaison — She acts as the official liaison between both teams.", a: "Liaison" },
+    { q: "Connoisseur — My uncle is a true connoisseur of spicy suya.", a: "Connoisseur" },
+    { q: "Vacuum — Space is a near-perfect vacuum with no air.", a: "Vacuum" },
+    { q: "Guarantee — This phone comes with a one-year manufacturer guarantee.", a: "Guarantee" },
+    { q: "Cemetery — Flowers were placed quietly at the cemetery gate.", a: "Cemetery" },
+    { q: "Hierarchy — Every corporate organization has a clear hierarchy.", a: "Hierarchy" },
+    { q: "Acquaintance — He is an old acquaintance from university days.", a: "Acquaintance" },
+    { q: "Discipline — Daily practice requires strong self-discipline.", a: "Discipline" },
+    { q: "Parliament — Laws are debated and passed inside parliament.", a: "Parliament" },
+    { q: "Renaissance — Art and science flourished during the European Renaissance.", a: "Renaissance" },
+    { q: "Subterranean — Miners explored the deep subterranean tunnel.", a: "Subterranean" },
+    { q: "Unanimous — The judges reached a unanimous decision.", a: "Unanimous" },
+    { q: "Vengeance — The hero chose forgiveness instead of vengeance.", a: "Vengeance" },
+    { q: "Psychology — She studied clinical psychology at the university.", a: "Psychology" },
+    { q: "Chameleon — A chameleon changes color to match its surroundings.", a: "Chameleon" },
+    { q: "Kaleidoscope — Turning the kaleidoscope revealed bright geometric patterns.", a: "Kaleidoscope" },
+    { q: "Sovereignty — Independence Day celebrates national sovereignty.", a: "Sovereignty" },
+    { q: "Handkerchief — He wiped his forehead with a clean white handkerchief.", a: "Handkerchief" },
+    { q: "Idiosyncrasy — Tapping his pen twice before speaking is his personal idiosyncrasy.", a: "Idiosyncrasy" },
+    { q: "Asymmetric — The modern building has a bold asymmetric roof.", a: "Asymmetric" },
+    { q: "Mediterranean — Olives grow abundantly along the Mediterranean coast.", a: "Mediterranean" },
+    { q: "Phenomenon — A solar eclipse is a breathtaking natural phenomenon.", a: "Phenomenon" },
+    { q: "Quarantine — Sick animals were kept in quarantine for two weeks.", a: "Quarantine" },
+    { q: "Susceptible — Young seedlings are susceptible to harsh sunlight.", a: "Susceptible" },
+    { q: "Abundance — Farmers celebrated an abundance of yams after the harvest.", a: "Abundance" },
+    { q: "Accelerate — The sprinter began to accelerate in the final fifty meters.", a: "Accelerate" },
+    { q: "Accessible — The new library ramp makes the building accessible to everyone.", a: "Accessible" },
+    { q: "Achievement — Winning the national science trophy was a proud achievement.", a: "Achievement" },
+    { q: "Acknowledge — Please acknowledge receipt of this email by tomorrow.", a: "Acknowledge" },
+    { q: "Adolescent — Every adolescent goes through rapid growth and change.", a: "Adolescent" },
+    { q: "Aesthetic — The architect praised the clean aesthetic of the hall.", a: "Aesthetic" },
+    { q: "Affectionate — The affectionate puppy greeted us at the front door.", a: "Affectionate" },
+    { q: "Algorithm — A search engine uses an algorithm to rank helpful pages.", a: "Algorithm" },
+    { q: "Ambiguous — His ambiguous reply left everyone unsure of his plans.", a: "Ambiguous" },
+    { q: "Amphibian — A frog is an amphibian that lives both in water and on land.", a: "Amphibian" },
+    { q: "Anonymous — An anonymous donor funded the school computer lab.", a: "Anonymous" },
+    { q: "Antarctica — Penguins live across the icy continent of Antarctica.", a: "Antarctica" },
+    { q: "Apparatus — The chemistry lab is stocked with glass apparatus.", a: "Apparatus" },
+    { q: "Architecture — Modern Nigerian architecture blends glass with traditional motifs.", a: "Architecture" },
+    { q: "Arithmetic — Mental arithmetic helps you calculate change quickly.", a: "Arithmetic" },
+    { q: "Assassination — History books record the assassination of Julius Caesar.", a: "Assassination" },
+    { q: "Atmosphere — Earth's atmosphere protects us from harmful solar radiation.", a: "Atmosphere" },
+    { q: "Authentic — We enjoyed authentic pounded yam and egusi soup.", a: "Authentic" },
+    { q: "Auxiliary — The hospital switched to an auxiliary generator during the outage.", a: "Auxiliary" },
+    { q: "Benevolent — The benevolent leader donated scholarships to fifty students.", a: "Benevolent" },
+    { q: "Bibliography — Always include a bibliography at the end of your research essay.", a: "Bibliography" },
+    { q: "Boulevard — Palm trees lined both sides of the wide boulevard.", a: "Boulevard" },
+    { q: "Brilliant — Her brilliant solution solved the puzzle in seconds.", a: "Brilliant" },
+    { q: "Brochure — Pick up a travel brochure at the hotel reception desk.", a: "Brochure" },
+    { q: "Campaign — The health campaign encouraged families to sleep under nets.", a: "Campaign" },
+    { q: "Carbohydrate — Rice and yam are rich sources of dietary carbohydrate.", a: "Carbohydrate" },
+    { q: "Catastrophe — Early flood warnings helped prevent a major catastrophe.", a: "Catastrophe" },
+    { q: "Certificate — Every finalist received a signed certificate of merit.", a: "Certificate" },
+    { q: "Charismatic — The charismatic speaker captivated the entire auditorium.", a: "Charismatic" },
+    { q: "Chronological — Arrange the historical events in chronological order.", a: "Chronological" },
+    { q: "Circumference — Measure the circumference of the circle with a string.", a: "Circumference" },
+    { q: "Collaboration — The hit song was a collaboration between two top artists.", a: "Collaboration" },
+    { q: "Colleague — She shared her lecture notes with a colleague.", a: "Colleague" },
+    { q: "Commemorate — A monument was built to commemorate the heroes.", a: "Commemorate" },
+    { q: "Commercial — Lagos is Nigeria's busiest commercial hub.", a: "Commercial" },
+    { q: "Committee — The organizing committee met to finalize the tournament rules.", a: "Committee" },
+    { q: "Companion — A good book is a wonderful companion on a long journey.", a: "Companion" },
+    { q: "Compulsory — Wearing a seatbelt is compulsory for every driver.", a: "Compulsory" },
+    { q: "Concentrate — Quiet music helps me concentrate while studying.", a: "Concentrate" },
+    { q: "Confidential — Keep your account password strictly confidential.", a: "Confidential" },
+    { q: "Congratulations — Congratulations on winning the Double Sage championship!", a: "Congratulations" },
+    { q: "Consequence — Every choice carries a natural consequence.", a: "Consequence" },
+    { q: "Constellation — Orion is an easy constellation to spot in the night sky.", a: "Constellation" },
+    { q: "Contemporary — The gallery exhibits contemporary African paintings.", a: "Contemporary" },
+    { q: "Controversial — The referee's late penalty call sparked a controversial debate.", a: "Controversial" },
+    { q: "Convenience — Mobile banking brings financial convenience to your fingertips.", a: "Convenience" },
+    { q: "Correspondence — She kept all her business correspondence neatly filed.", a: "Correspondence" },
+    { q: "Counterfeit — Bank tellers check banknotes carefully to detect counterfeit bills.", a: "Counterfeit" },
+    { q: "Curriculum — Coding and robotics were added to the school curriculum.", a: "Curriculum" }
   ]
 };
-
 const FALLBACK_TRIVIA_PACKS = {
   naija: {
     name: "🇳🇬 Naija Culture & Entertainment",
@@ -937,11 +1011,12 @@ const FALLBACK_TRIVIA_PACKS = {
     ]
   }
 };
-
 function getAllAvailablePacks() {
   const loaded = window.PRO_PACKS || (typeof PRO_PACKS !== 'undefined' ? PRO_PACKS : {});
   const packs = Object.assign({}, FALLBACK_TRIVIA_PACKS, loaded);
-  if (!packs.spelling) packs.spelling = FALLBACK_SPELLING_PACK;
+  if (!packs.spelling || (packs.spelling.items && packs.spelling.items.length < 100)) {
+    packs.spelling = FALLBACK_SPELLING_PACK;
+  }
   return packs;
 }
 
@@ -955,9 +1030,9 @@ function populateGroupedPackSelect(sel, filterMode) {
 
   if (isSpellOnly) {
     const spellGroup = document.createElement('optgroup');
-    spellGroup.label = '🐝 Spelling Bee Packs';
+    spellGroup.label = '🐝 Built-In Spelling Bee Packs';
     Object.keys(packs).forEach(function(key) {
-      if (key === 'spelling' || key.indexOf('spell') !== -1) {
+      if (key === 'spelling' || key.toLowerCase().indexOf('spell') !== -1) {
         const opt = document.createElement('option');
         opt.value = 'pro:' + key;
         opt.textContent = packs[key].name + ' (' + packs[key].items.length + ')';
@@ -969,7 +1044,7 @@ function populateGroupedPackSelect(sel, filterMode) {
     const triviaGroup = document.createElement('optgroup');
     triviaGroup.label = '🧠 Built-In Trivia Packs';
     Object.keys(packs).forEach(function(key) {
-      if (key !== 'spelling' && key.indexOf('spell') === -1) {
+      if (key !== 'spelling' && key.toLowerCase().indexOf('spell') === -1) {
         const opt = document.createElement('option');
         opt.value = 'pro:' + key;
         opt.textContent = packs[key].name + ' (' + packs[key].items.length + ')';
@@ -977,33 +1052,35 @@ function populateGroupedPackSelect(sel, filterMode) {
       }
     });
     if (triviaGroup.children.length) sel.appendChild(triviaGroup);
+  }
 
-    if (typeof getPackStore === 'function') {
-      const store = getPackStore();
-      const customNames = Object.keys(store.packs || {}).filter(function(pName) {
-        const arr = store.packs[pName];
-        return Array.isArray(arr) && arr.length > 0;
+  if (typeof getPackStore === 'function') {
+    const store = getPackStore();
+    const matchingCustom = Object.keys(store.packs || {}).filter(function(pName) {
+      const arr = store.packs[pName];
+      if (!Array.isArray(arr) || arr.length === 0) return false;
+      const isCustomSpell = pName.toLowerCase().indexOf('spell') !== -1;
+      return isSpellOnly ? isCustomSpell : !isCustomSpell;
+    });
+    if (matchingCustom.length) {
+      const customGroup = document.createElement('optgroup');
+      customGroup.label = isSpellOnly ? '🐝 My Custom Spelling Packs' : '📁 My Custom Trivia Packs';
+      matchingCustom.forEach(function(pName) {
+        const cOpt = document.createElement('option');
+        cOpt.value = 'custom:' + pName;
+        cOpt.textContent = (isSpellOnly ? '🐝 ' : '📁 ') + pName + ' (' + store.packs[pName].length + ')';
+        customGroup.appendChild(cOpt);
       });
-      if (customNames.length) {
-        const customGroup = document.createElement('optgroup');
-        customGroup.label = '📁 My Custom Packs';
-        customNames.forEach(function(pName) {
-          const cOpt = document.createElement('option');
-          cOpt.value = 'custom:' + pName;
-          cOpt.textContent = '📁 ' + pName + ' (' + store.packs[pName].length + ')';
-          customGroup.appendChild(cOpt);
-        });
-        sel.appendChild(customGroup);
-      }
+      sel.appendChild(customGroup);
     }
   }
+
   if (prevVal && sel.querySelector('option[value="' + prevVal + '"]')) {
     sel.value = prevVal;
   } else if (sel.options.length) {
     sel.selectedIndex = 0;
   }
 }
-
 function refreshModePackFilters() {
   const soloStyle = (document.getElementById('botStyleSelect') || {}).value || 'trivia';
   populateGroupedPackSelect(document.getElementById('botPackSelect'), soloStyle === 'spelling' ? 'spelling' : 'trivia');
@@ -1011,6 +1088,40 @@ function refreshModePackFilters() {
   const mpMode = (document.getElementById('gameModeSelect') || {}).value || 'standard';
   const isMpSpell = (mpMode === 'spelling_duel' || mpMode === 'spelling_umpire');
   populateGroupedPackSelect(document.getElementById('createPackSelect'), isMpSpell ? 'spelling' : 'trivia');
+}
+function downloadSampleCsv(type) {
+  const isSpell = (type === 'spelling');
+  const rows = isSpell
+    ? [
+        ['Question', 'Answer'],
+        ['Accommodate — The hotel can accommodate two hundred guests.', 'Accommodate'],
+        ['Entrepreneur — A young Nigerian entrepreneur launched the tech hub.', 'Entrepreneur'],
+        ['Rhythm — The talking drum kept a steady rhythm all night.', 'Rhythm'],
+        ['Privilege — Representing the country is a great privilege.', 'Privilege'],
+        ['Camouflage — Soldiers wear green camouflage in the forest.', 'Camouflage']
+      ]
+    : [
+        ['Question', 'Answer'],
+        ['What is the capital city of Nigeria?', 'Abuja'],
+        ['Which Nigerian city is famous for the historic Olumo Rock?', 'Abeokuta'],
+        ['How many players are on the pitch for one football team?', '11']
+      ];
+
+  const csvContent = rows.map(function(r) {
+    return r.map(function(cell) {
+      return '"' + String(cell).replace(/"/g, '""') + '"';
+    }).join(',');
+  }).join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = isSpell ? 'DoubleSage_SpellingBee_Sample.csv' : 'DoubleSage_Trivia_Sample.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 function renderQB() {
   refreshModePackFilters();
