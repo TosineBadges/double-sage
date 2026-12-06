@@ -606,55 +606,40 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="hero-actions">
-      <button class="hero-btn hero-btn-solo" type="button" onclick="document.getElementById('tabPanelSolo').classList.remove('hidden');document.getElementById('multiArenaWrapper').classList.add('hidden');">
-        <span>🤖 Quick Play vs. Sage Bot</span>
-        <small>Instant Solo Duel</small>
-      </button>
-      <button class="hero-btn hero-btn-multi" type="button" onclick="var s=document.getElementById('tabPanelSolo'),m=document.getElementById('multiArenaWrapper');if(s)s.classList.add('hidden');if(m)m.classList.remove('hidden');">
-        <span>⚔️ Create / Join Room</span>
-        <small>Play With Friends (2–10)</small>
-      </button>
-    </div>
-
-
-
-
-
-    <div id="tabPanelSolo" class="card" style="border:1px solid var(--accent);">
-      <h2 style="color:var(--accent);">🤖 Solo Duel Settings</h2>
-      <label>Choose Your Sage Avatar</label>
-      <div class="avatar-picker">
+    <!-- 1. AVATAR PICKER ALWAYS VISIBLE AT THE ONSET -->
+    <div class="card" style="padding:12px;">
+      <label style="margin-top:0;">1. Choose Your Sage Avatar</label>
+      <div class="avatar-picker" style="margin-bottom:0;">
         <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')"><img data-av-img="white_man" alt="White Man"><span>White Man</span></button>
         <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')"><img data-av-img="white_woman" alt="White Lady"><span>White Lady</span></button>
         <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
         <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
       </div>
-       
- <div class="avatar-picker" data-avatar-picker="solo"></div>
+    </div>
+
+    <!-- 2. MAIN ARENA CHOICE -->
+    <div class="hero-actions">
+      <button id="btnArenaSolo" class="hero-btn hero-btn-solo" type="button" onclick="selectMainArena('solo')">
+        <span>🤖 Quick Play vs. Sage Bot</span>
+        <small>Instant Solo Duel</small>
+      </button>
+      <button id="btnArenaMulti" class="hero-btn hero-btn-multi" type="button" onclick="selectMainArena('multi')">
+        <span>⚔️ Create / Join Room</span>
+        <small>Play With Friends (2–10)</small>
+      </button>
+    </div>
+
+    <!-- SOLO ARENA WIZARD -->
+    <div id="soloWizardCard" class="card" style="border:1px solid var(--accent);">
+      <h2 style="color:var(--accent);">🤖 Solo Duel vs. Sage Bot</h2>
+      <label>Step 1: Choose Category</label>
+      <div class="tab-bar">
+        <button id="soloCatTrivia" class="tab-btn active" type="button" onclick="setSoloCategory('trivia')">🧠 Trivia Mode</button>
+        <button id="soloCatSpell" class="tab-btn" type="button" onclick="setSoloCategory('spelling')">🐝 Spelling Bee Mode</button>
+      </div>
       <div class="row">
         <div>
-          <label>Question Pack</label>
-          <select id="botPackSelect"></select>
-        </div>
-        <div>
-          <label>Bot Level</label>
-          <select id="botDiffSelect">
-            <option value="rookie">Rookie</option>
-            <option value="pro" selected>Pro</option>
-            <option value="grandmaster">Grandmaster</option>
-          </select>
-        </div>
-      <div class="row">
-        <div>
-          <label>Play Style</label>
-          <select id="botStyleSelect" onchange="refreshModePackFilters()">
-            <option value="trivia" selected>🧠 Trivia</option>
-            <option value="spelling">🐝 Spelling Bee</option>
-          </select>
-        </div>
-        <div>
-          <label>Question Pack</label>
+          <label>Question / Word Pack</label>
           <select id="botPackSelect"></select>
         </div>
         <div>
@@ -678,91 +663,62 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <option value="16">16</option>
             <option value="18">18</option>
             <option value="20">20</option>
-            <option value="22">22</option>
-            <option value="24">24</option>
-            <option value="26">26</option>
-            <option value="28">28</option>
-            <option value="30">30</option>
           </select>
         </div>
       </div>
       <button class="btn btn-primary" type="button" onclick="startBotMatch()">🚀 Start Solo Duel Now</button>
     </div>
 
-    <div id="multiArenaWrapper" class="hidden">
+    <!-- MULTIPLAYER ARENA WIZARD -->
+    <div id="multiWizardCard" class="card hidden" style="border:1px solid var(--gold);">
       <div class="tab-bar">
-        <button id="tabBtnCreate" class="tab-btn active" type="button" onclick="this.classList.add('active');document.getElementById('tabBtnJoin').classList.remove('active');document.getElementById('tabPanelCreate').classList.remove('hidden');document.getElementById('tabPanelJoin').classList.add('hidden');">🎮 Create Room</button>
-        <button id="tabBtnJoin" class="tab-btn" type="button" onclick="this.classList.add('active');document.getElementById('tabBtnCreate').classList.remove('active');document.getElementById('tabPanelJoin').classList.remove('hidden');document.getElementById('tabPanelCreate').classList.add('hidden');">🔗 Join Room</button>
+        <button id="tabBtnCreate" class="tab-btn active" type="button" onclick="setMultiAction('create')">🎮 Create Room</button>
+        <button id="tabBtnJoin" class="tab-btn" type="button" onclick="setMultiAction('join')">🔗 Join Room</button>
       </div>
 
-      
-
-      <div id="tabPanelCreate" class="card">
-        <h2>🎮 Create Online Room</h2>
+      <!-- CREATE ROOM FLOW -->
+      <div id="tabPanelCreate">
         <label>Your Name</label>
-      <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
-      <label>Choose Your Sage Avatar</label>
-      <div class="avatar-picker">
-        <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')"><img data-av-img="white_man" alt="White Man"><span>White Man</span></button>
-        <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')"><img data-av-img="white_woman" alt="White Lady"><span>White Lady</span></button>
-        <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
-        <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
-      </div>
-            <div class="row">
-        <div>
-          <label>Mode</label>
-          <select id="gameModeSelect" onchange="refreshModePackFilters()">
-            <option value="standard">Standard (1v1 Duel)</option>
-            <option value="umpire">Umpire (Up to 10)</option>
-            <option value="spelling_duel">🐝 Spelling Bee (1v1 Voice)</option>
-            <option value="spelling_umpire">🐝 Spelling Bee (Umpire Up to 10)</option>
-          </select>
+        <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
+
+        <label>Step 1: Choose Category</label>
+        <div class="tab-bar">
+          <button id="mpCatTrivia" class="tab-btn active" type="button" onclick="setMpCategory('trivia')">🧠 Trivia Mode</button>
+          <button id="mpCatSpell" class="tab-btn" type="button" onclick="setMpCategory('spelling')">🐝 Spelling Bee Mode</button>
         </div>
-        <div>
-          <label>Category / Question Pack</label>
-          <select id="createPackSelect"></select>
+
+        <label>Step 2: Choose Room Format</label>
+        <div class="tab-bar">
+          <button id="mpFmtStandard" class="tab-btn active" type="button" onclick="setMpFormat('standard')">⚔️ Standard (1v1)</button>
+          <button id="mpFmtUmpire" class="tab-btn" type="button" onclick="setMpFormat('umpire')">🎙 Umpire (Up to 10)</button>
         </div>
-      </div>
-      <div class="row">
-        <div>
-          <label>Rounds</label>
-          <select id="roundsInput">
-            <option value="2">2</option>
-            <option value="4">4</option>
-            <option value="6" selected>6</option>
-            <option value="8">8</option>
-            <option value="10">10</option>
-            <option value="12">12</option>
-            <option value="14">14</option>
-            <option value="16">16</option>
-            <option value="18">18</option>
-            <option value="20">20</option>
-            <option value="22">22</option>
-            <option value="24">24</option>
-            <option value="26">26</option>
-            <option value="28">28</option>
-            <option value="30">30</option>
-          </select>
+
+        <div class="row">
+          <div>
+            <label>Rounds</label>
+            <select id="roundsInput">
+              <option value="2">2</option>
+              <option value="4">4</option>
+              <option value="6" selected>6</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+              <option value="18">18</option>
+              <option value="20">20</option>
+            </select>
+          </div>
+          <div>
+            <label>Time / Round (s)</label>
+            <input id="timerInput" type="number" value="30" min="10" max="120">
+          </div>
         </div>
-        <div>
-          <label>Timer (s)</label>
-          <input id="timerInput" type="number" value="30" min="10" max="120">
-        </div>
-      </div>
-        <button class="btn btn-primary" type="button" onclick="createRoom()">🚀 Create Room</button>
+        <button class="btn btn-primary" type="button" onclick="createRoomWizard()">🚀 Create Room</button>
       </div>
 
-      <div id="tabPanelJoin" class="card hidden">
-        <h2>🔗 Join Existing Room</h2>
-         <label>Choose Your Sage Avatar</label>
-      <div class="avatar-picker">
-        <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')"><img data-av-img="white_man" alt="White Man"><span>White Man</span></button>
-        <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')"><img data-av-img="white_woman" alt="White Lady"><span>White Lady</span></button>
-        <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
-        <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
-      </div>
-
- <div class="avatar-picker" data-avatar-picker="join"></div>
+      <!-- JOIN ROOM FLOW -->
+      <div id="tabPanelJoin" class="hidden">
         <div class="row">
           <div>
             <label>Your Name</label>
@@ -789,7 +745,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="btn btn-dark btn-sm" type="button" onclick="saveCreatorUrl()">Save Link</button>
       </div>
     </div>
-  </div>  
+  </div> 
   <div id="roomView" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1032,89 +988,76 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <script src="/game.js?v=27" defer></script>
 <script>
   (function() {
-    var SAFE_PACKS = {
-      naija: { name: '🇳🇬 Naija Culture & Entertainment', code: 'NAIJA2026', items: [
-        { q: 'Which Nigerian artist won the inaugural Grammy for Best African Music Performance in 2024?', a: 'Tyla' },
-        { q: 'What is the capital city of Nigeria?', a: 'Abuja' },
-        { q: 'Which Nigerian movie became the first Nollywood film to gross over 1 billion naira?', a: 'A Tribe Called Judah' },
-        { q: 'Which city is known as the Centre of Excellence in Nigeria?', a: 'Lagos' },
-        { q: 'Who is the Nigerian Afrobeats star behind the album Made in Lagos?', a: 'Wizkid' },
-        { q: 'Which Nigerian sprinter set the women\'s 100m hurdles world record of 12.12 seconds?', a: 'Tobi Amusan' },
-        { q: 'What is the name of Nigeria\'s film industry?', a: 'Nollywood' },
-        { q: 'Which Nigerian author wrote Things Fall Apart?', a: 'Chinua Achebe' }
-      ]},
-      football: { name: '⚽ Football & Sports Pro', code: 'FOOTYPRO', items: [
-        { q: 'Which country won the 2022 FIFA World Cup in Qatar?', a: 'Argentina' },
-        { q: 'Who is the all-time top goalscorer in UEFA Champions League history?', a: 'Cristiano Ronaldo' },
-        { q: 'Which Nigerian striker won the 2023 CAF African Footballer of the Year award?', a: 'Victor Osimhen' },
-        { q: 'Which English club has won the most Premier League titles?', a: 'Manchester United' },
-        { q: 'How many players are on the pitch for one football team during a standard match?', a: '11' },
-        { q: 'Which country won the 2023 Africa Cup of Nations hosted in Ivory Coast?', a: 'Ivory Coast' },
-        { q: 'Who holds the record for the most Ballon d\'Or awards won?', a: 'Lionel Messi' },
-        { q: 'Which stadium is the home ground of Real Madrid?', a: 'Santiago Bernabeu' }
-      ]},
-      party: { name: '🎉 Party & General Knowledge VIP', code: 'PARTYVIP', items: [
-        { q: 'What is the largest planet in our solar system?', a: 'Jupiter' },
-        { q: 'How many continents are there on Earth?', a: '7' },
-        { q: 'What is the chemical symbol for gold?', a: 'Au' },
-        { q: 'Which ocean is the largest on Earth?', a: 'Pacific Ocean' },
-        { q: 'How many days are in a leap year?', a: '366' },
-        { q: 'What is the fastest land animal in the world?', a: 'Cheetah' },
-        { q: 'Which gas do plants absorb from the atmosphere during photosynthesis?', a: 'Carbon dioxide' },
-        { q: 'What is 50 percent of 250?', a: '125' }
-      ]},
-      spelling: { name: '🐝 Spelling Bee Pro (25 Words)', code: 'SPELLPRO', items: [
-        { q: 'Accommodate — The hotel can accommodate two hundred guests.', a: 'Accommodate' },
-        { q: 'Entrepreneur — A young Nigerian entrepreneur launched the tech hub.', a: 'Entrepreneur' },
-        { q: 'Conscientious — She is a conscientious student who checks every detail.', a: 'Conscientious' },
-        { q: 'Embarrassment — He blushed with embarrassment after forgetting the lyrics.', a: 'Embarrassment' },
-        { q: 'Rhythm — The talking drum kept a steady rhythm all night.', a: 'Rhythm' },
-        { q: 'Occurrence — Rain in December is a rare occurrence here.', a: 'Occurrence' },
-        { q: 'Privilege — Representing the country is a great privilege.', a: 'Privilege' },
-        { q: 'Maintenance — Regular generator maintenance prevents sudden breakdowns.', a: 'Maintenance' },
-        { q: 'Questionnaire — Please complete this short customer questionnaire.', a: 'Questionnaire' },
-        { q: 'Pronunciation — Good pronunciation makes spoken English easy to follow.', a: 'Pronunciation' },
-        { q: 'Mischievous — The mischievous puppy hid my left slipper.', a: 'Mischievous' },
-        { q: 'Pharaoh — The ancient Egyptian pharaoh built a massive pyramid.', a: 'Pharaoh' },
-        { q: 'Camouflage — Soldiers wear green camouflage in the forest.', a: 'Camouflage' },
-        { q: 'Surveillance — Security cameras provide twenty-four-hour surveillance.', a: 'Surveillance' },
-        { q: 'Silhouette — We saw the dark silhouette of palm trees at sunset.', a: 'Silhouette' }
-      ]}
+    window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
+
+    window.selectMainArena = function(arena) {
+      var solo = document.getElementById('soloWizardCard');
+      var multi = document.getElementById('multiWizardCard');
+      if (solo) solo.classList.toggle('hidden', arena !== 'solo');
+      if (multi) multi.classList.toggle('hidden', arena !== 'multi');
     };
 
-    window.PRO_PACKS = Object.assign({}, SAFE_PACKS, window.PRO_PACKS || {});
-
-    window.fillSafeDropdown = function(sel, onlySpelling) {
-      if (!sel) return;
-      var prev = sel.value;
-      sel.innerHTML = '';
-      var all = Object.assign({}, SAFE_PACKS, window.PRO_PACKS || {});
-      Object.keys(all).forEach(function(k) {
-        var isSp = (k === 'spelling' || k.indexOf('spell') !== -1);
-        if (onlySpelling && !isSp) return;
-        if (!onlySpelling && isSp) return;
-        var opt = document.createElement('option');
-        opt.value = 'pro:' + k;
-        opt.textContent = all[k].name + ' (' + all[k].items.length + ')';
-        sel.appendChild(opt);
-      });
-      if (prev && sel.querySelector('option[value="' + prev + '"]')) sel.value = prev;
+    window.setMultiAction = function(act) {
+      var cBtn = document.getElementById('tabBtnCreate');
+      var jBtn = document.getElementById('tabBtnJoin');
+      var cPan = document.getElementById('tabPanelCreate');
+      var jPan = document.getElementById('tabPanelJoin');
+      if (cBtn) cBtn.classList.toggle('active', act === 'create');
+      if (jBtn) jBtn.classList.toggle('active', act === 'join');
+      if (cPan) cPan.classList.toggle('hidden', act !== 'create');
+      if (jPan) jPan.classList.toggle('hidden', act !== 'join');
     };
 
-    window.refreshModePackFilters = function() {
-      var soloSt = (document.getElementById('botStyleSelect') || {}).value || 'trivia';
-      window.fillSafeDropdown(document.getElementById('botPackSelect'), soloSt === 'spelling');
-      var mpMd = (document.getElementById('gameModeSelect') || {}).value || 'standard';
-      window.fillSafeDropdown(document.getElementById('createPackSelect'), mpMd.indexOf('spelling') !== -1);
+    window.setSoloCategory = function(cat) {
+      window.wizardState.soloCat = cat;
+      var tBtn = document.getElementById('soloCatTrivia');
+      var sBtn = document.getElementById('soloCatSpell');
+      if (tBtn) tBtn.classList.toggle('active', cat === 'trivia');
+      if (sBtn) sBtn.classList.toggle('active', cat === 'spelling');
+      if (window.populateGroupedPackSelect) {
+        window.populateGroupedPackSelect(document.getElementById('botPackSelect'), cat);
+      }
+    };
+
+    window.setMpCategory = function(cat) {
+      window.wizardState.mpCat = cat;
+      var tBtn = document.getElementById('mpCatTrivia');
+      var sBtn = document.getElementById('mpCatSpell');
+      if (tBtn) tBtn.classList.toggle('active', cat === 'trivia');
+      if (sBtn) sBtn.classList.toggle('active', cat === 'spelling');
+    };
+
+    window.setMpFormat = function(fmt) {
+      window.wizardState.mpFmt = fmt;
+      var stBtn = document.getElementById('mpFmtStandard');
+      var umBtn = document.getElementById('mpFmtUmpire');
+      if (stBtn) stBtn.classList.toggle('active', fmt === 'standard');
+      if (umBtn) umBtn.classList.toggle('active', fmt === 'umpire');
+    };
+
+    window.createRoomWizard = async function() {
+      var name = (document.getElementById('hostNameInput').value || '').trim() || 'Host';
+      var isSpell = (window.wizardState.mpCat === 'spelling');
+      var isUmp = (window.wizardState.mpFmt === 'umpire');
+      var finalMode = isSpell ? (isUmp ? 'spelling_umpire' : 'spelling_duel') : (isUmp ? 'umpire' : 'standard');
+      var rounds = parseInt(document.getElementById('roundsInput').value || '6', 10);
+      var timer = parseInt(document.getElementById('timerInput').value || '30', 10);
+      var av = window.getSelectedAvatar ? window.getSelectedAvatar() : 'white_man';
+      var res = await apiPost('/api/create', { name: name, avatar: av, mode: finalMode, rounds: rounds, timer: timer });
+      if (res.ok) enterRoom(res.room, res.player_id);
+      else alert(res.error || 'Failed to create room');
     };
 
     window.addEventListener('load', function() {
-      window.refreshModePackFilters();
+      window.setSoloCategory('trivia');
+      var params = new URLSearchParams(location.search);
+      if (params.get('room')) {
+        window.selectMainArena('multi');
+        window.setMultiAction('join');
+      }
     });
-    window.refreshModePackFilters();
   })();
 </script>
-
 </body>
 </html>
 """
