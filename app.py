@@ -951,11 +951,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <label>📊 Import Excel (.xlsx) or CSV (.csv) into Current Pack</label>
     <div class="row" style="margin-top:4px;">
       <label class="btn btn-primary btn-sm" style="text-align:center;margin:0;cursor:pointer;">
-        📂 Upload Excel / CSV
+             📂 Upload Excel / CSV
         <input type="file" id="qbFileImport" accept=".csv,.xlsx,.xls" style="display:none" onchange="importQBSpreadsheet(this)">
       </label>
-      <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCSV()">📄 Sample CSV</button>
+      <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCsv('spelling')">📥 Spelling CSV</button>
+      <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCsv('trivia')">📥 Trivia CSV</button>
     </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px;">💡 Tip: Include the word <b>"Spelling"</b> in your custom pack name so it automatically appears under 🐝 Spelling Bee Mode!</div>
     <div id="importStatusMsg" style="font-size:12px;color:var(--green);margin-top:4px;"></div>
 
     <label>🎟️ Unlock Pro QB Pack (NAIJA2026, FOOTYPRO, PARTYVIP, or DSPACK:...)</label>
@@ -985,7 +987,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=29" defer></script>
+<script src="/game.js?v=30" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
