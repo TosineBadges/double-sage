@@ -245,29 +245,52 @@ function getFemaleEnglishVoice() {
   return voices.find(function(v) { return (v.lang || '').toLowerCase().indexOf('en') === 0; }) || null;
 }
 
+function unlockSpeechEngine() {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.resume();
+    const warm = new SpeechSynthesisUtterance('');
+    warm.volume = 0;
+    window.speechSynthesis.speak(warm);
+  } catch (e) {}
+}
+
 function speakSageQuestion(text) {
   if (!botVoiceEnabled || !text || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
     const utter = new SpeechSynthesisUtterance(String(text));
     const voice = getFemaleEnglishVoice();
     if (voice) utter.voice = voice;
-    utter.rate = 0.98;
-    utter.pitch = 1.12;
+    utter.volume = 1.0;
+    utter.rate = 0.92;
+    utter.pitch = 1.1;
     window.speechSynthesis.speak(utter);
   } catch (e) {}
 }
 
 function speakSpellingWord(rawQ, wordAns) {
   const word = String(wordAns || '').trim();
-  const sentence = String(rawQ || '').replace(new RegExp('^' + word + '\\s*[—\\-:]\\s*', 'i'), '').trim();
-  const promptText = sentence && sentence.toLowerCase() !== word.toLowerCase()
+  const qStr = String(rawQ || '').trim();
+  let sentence = '';
+  const dashIdx = qStr.indexOf('—');
+  const hyphenIdx = qStr.indexOf(' - ');
+  if (dashIdx !== -1) sentence = qStr.slice(dashIdx + 1).trim();
+  else if (hyphenIdx !== -1) sentence = qStr.slice(hyphenIdx + 3).trim();
+
+  const promptText = sentence
     ? ('Spell the word: ' + word + '. ' + sentence + '. Once again, spell: ' + word)
     : ('Spell the word: ' + word + '. Once again: ' + word);
   speakSageQuestion(promptText);
 }
 
-
+function replayBotAudio() {
+  if (!botState) return;
+  const isSpell = (botState.style === 'spelling' || (document.getElementById('botPackSelect') || {}).value === 'pro:spelling');
+  if (isSpell) speakSpellingWord(botState.currentQ, botState.currentA);
+  else speakSageQuestion(botState.currentQ);
+}
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = function() { getFemaleEnglishVoice(); };
 }
@@ -1101,6 +1124,7 @@ async function kickPlayer(targetId) {
   if (res.ok) renderRoom(res.room);
 }
 async function startMatch() {
+  unlockSpeechEngine();
   const res = await apiPost('/api/start', { code: currentCode, player_id: myPlayerId });
   if (res.ok) renderRoom(res.room);
 }
@@ -1122,6 +1146,7 @@ async function sendQuestion() {
   }
 }
 async function submitGuess() {
+  unlockSpeechEngine();
   const guess = document.getElementById('playerGuessInput').value.trim();
   const res = await apiPost('/api/guess', { code: currentCode, player_id: myPlayerId, guess: guess });
   if (res.ok) { document.getElementById('playerGuessInput').value = ''; renderRoom(res.room); }
@@ -1149,7 +1174,8 @@ async function triggerMultiplayerRematch() {
     alert(res.error || 'Could not start rematch');
   }
 }
-  function renderRoom(room) {
+function renderRoom(room) {
+  window.lastRoomData = room;
   const me = room.players.find(function(p) { return p.id === myPlayerId; });
   if (!me) { alert('Removed from room.'); finishAndGoHome(); return; }
   const isHost = (room.host_id === myPlayerId);
@@ -1416,7 +1442,8 @@ function getBotPackItems(packVal) {
   const store = getPackStore();
   return (store.packs[packVal] && store.packs[packVal].items) ? store.packs[packVal].items.slice() : [];
 }
-  function startBotMatch() {
+function startBotMatch() {
+  unlockSpeechEngine();
   const style = (window.wizardState && window.wizardState.soloCat) || 'trivia';
   let packVal = document.getElementById('botPackSelect').value;
 
