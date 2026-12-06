@@ -1105,14 +1105,20 @@ async function startMatch() {
   if (res.ok) renderRoom(res.room);
 }
 async function sendQuestion() {
-  const question = document.getElementById('liveQuestionInput').value.trim();
-  const answer = document.getElementById('liveAnswerInput').value.trim();
-  if (!question || !answer) { alert('Enter both question and answer'); return; }
-  const res = await apiPost('/api/ask', { code: currentCode, question: question, answer: answer });
+  const qInput = document.getElementById('liveQuestionInput');
+  const aInput = document.getElementById('liveAnswerInput');
+  let q = (qInput ? qInput.value : '').trim();
+  let a = (aInput ? aInput.value : '').trim();
+  if (!a && q) a = q.split(/\s*[—\-:]\s*/)[0].trim();
+  if (!q && a) q = a;
+  if (!q || !a) { alert('Enter a question/word and answer first!'); return; }
+  const res = await apiPost('/api/ask', { code: currentCode, player_id: myPlayerId, question: q, answer: a });
   if (res.ok) {
-    document.getElementById('liveQuestionInput').value = '';
-    document.getElementById('liveAnswerInput').value = '';
+    if (qInput) qInput.value = '';
+    if (aInput) aInput.value = '';
     renderRoom(res.room);
+  } else {
+    alert(res.error || 'Could not send question');
   }
 }
 async function submitGuess() {
@@ -1233,17 +1239,24 @@ async function triggerMultiplayerRematch() {
     const amAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
     document.getElementById('askerControls').classList.toggle('hidden', !amAsker);
     document.getElementById('waitingAskerBox').classList.toggle('hidden', amAsker);
-    if (amAsker) {
-      document.getElementById('askerTitle').textContent = room.mode === 'umpire' ? '🎙 Ask All Players Simultaneously' : '✍️ Your Turn to Set a Question';
+        if (amAsker) {
+      const isUmp = (room.mode === 'umpire' || room.mode === 'spelling_umpire');
+      const isSpell = (room.mode === 'spelling_duel' || room.mode === 'spelling_umpire');
+      document.getElementById('askerTitle').textContent = isUmp
+        ? (isSpell ? '🎙 Spelling Bee Umpire: Pick or Type a Word' : '🎙 Ask All Players Simultaneously')
+        : (isSpell ? '🐝 Spelling Bee: Pick or Type a Word' : '✍️ Your Turn to Set a Question');
+
+      const liveSel = document.getElementById('livePackSelect');
+      const roomCat = isSpell ? 'spelling' : 'trivia';
+      if (liveSel && liveSel.dataset.activeCat !== roomCat) {
+        populateGroupedPackSelect(liveSel, roomCat);
+        liveSel.dataset.activeCat = roomCat;
+        syncLivePack();
+      }
+
       const roundKey = room.code + ':' + room.current_round;
-            if (lastAutoFilledRound !== roundKey) {
+      if (lastAutoFilledRound !== roundKey) {
         lastAutoFilledRound = roundKey;
-        const prefPack = localStorage.getItem('ds_preferred_room_pack');
-        const liveSel = document.getElementById('livePackSelect');
-        if (prefPack && liveSel && liveSel.querySelector('option[value="' + prefPack + '"]')) {
-          liveSel.value = prefPack;
-          syncLivePack();
-        }
         const qBox = document.getElementById('liveQuestionInput');
         if (qBox && !qBox.value.trim()) autoPickNextQuestion(true);
       }
@@ -1403,10 +1416,10 @@ function getBotPackItems(packVal) {
   const store = getPackStore();
   return (store.packs[packVal] && store.packs[packVal].items) ? store.packs[packVal].items.slice() : [];
 }
-function startBotMatch() {
-  const styleEl = document.getElementById('botStyleSelect');
-  const style = styleEl ? styleEl.value : 'trivia';
+  function startBotMatch() {
+  const style = (window.wizardState && window.wizardState.soloCat) || 'trivia';
   let packVal = document.getElementById('botPackSelect').value;
+
   if (style === 'spelling' && !packVal.startsWith('custom:') && packVal !== 'pro:spelling') {
     packVal = 'pro:spelling';
   }
