@@ -248,27 +248,40 @@ function getFemaleEnglishVoice() {
 function unlockSpeechEngine() {
   if (!('speechSynthesis' in window)) return;
   try {
-    window.speechSynthesis.resume();
-    const warm = new SpeechSynthesisUtterance('');
-    warm.volume = 0;
-    window.speechSynthesis.speak(warm);
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
   } catch (e) {}
 }
 
 function speakSageQuestion(text) {
-  if (!botVoiceEnabled || !text || !('speechSynthesis' in window)) return;
+  if (!botVoiceEnabled || !text) return;
+  if (!('speechSynthesis' in window)) {
+    alert('Your browser does not support voice reading.');
+    return;
+  }
   try {
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.resume();
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+
+    const bg = document.getElementById('bgMusic');
+    const prevVol = bg ? bg.volume : 0.35;
+    if (bg && !bg.paused) bg.volume = Math.min(prevVol, 0.08);
+
     const utter = new SpeechSynthesisUtterance(String(text));
-    const voice = getFemaleEnglishVoice();
-    if (voice) utter.voice = voice;
+    utter.lang = 'en-US';
     utter.volume = 1.0;
     utter.rate = 0.92;
-    utter.pitch = 1.1;
+    utter.pitch = 1.15;
+    utter.onend = function() {
+      if (bg && !bg.paused) bg.volume = prevVol;
+    };
+    utter.onerror = function() {
+      if (bg && !bg.paused) bg.volume = prevVol;
+    };
+
     window.speechSynthesis.speak(utter);
   } catch (e) {}
 }
+
 
 function speakSpellingWord(rawQ, wordAns) {
   const word = String(wordAns || '').trim();
