@@ -604,16 +604,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <button class="pill" type="button" title="How to Play" onclick="openHowToPlay()">❓ Rules</button>
   </div>
 </header>
-
 <div id="audioDrawer" class="audio-popover hidden">
-  <button class="pill" id="musicToggleBtn" type="button" onclick="toggleMusic()">🎵 Music: ON</button>
-  <button class="pill" id="voiceToggleBtn" type="button" onclick="toggleBotVoice()">🗣️ Voice: ON</button>
-  <label class="pill" style="margin:0;display:inline-block;">
-    📂 Load Song
-    <input type="file" id="songUploadInput" accept="audio/*" style="display:none" onchange="handleSongUpload(this)">
-  </label>
-  <button class="pill hidden" id="resetThemeBtn" type="button" style="border-color:#38bdf8;color:#38bdf8;" onclick="resetDefaultTheme()">🔄 Default</button>
-  <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.8" style="width:85px;padding:0;" oninput="setMasterVol(this.value)">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+    <button id="btnToggleMusic" class="pill" type="button" onclick="toggleAudioChannel('music')">🎵 Music: ON</button>
+    <button id="btnToggleSfx" class="pill" type="button" onclick="toggleAudioChannel('sfx')">🔔 Game Sounds: ON</button>
+    <button id="btnToggleVoice" class="pill" type="button" onclick="toggleAudioChannel('voice')">🗣️ Voice: ON</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+    <span style="font-size:12px;color:var(--muted);white-space:nowrap;">🔊 Volume</span>
+    <input id="masterVolumeSlider" type="range" min="0" max="100" value="70" oninput="setMasterVolume(this.value)" style="margin:0;padding:0;accent-color:var(--gold);">
+    <span id="masterVolumeLabel" style="font-size:12px;font-weight:800;color:var(--gold);min-width:34px;text-align:right;">70%</span>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+    <label class="pill" style="margin:0;display:inline-block;">
+      📂 Load Song
+      <input type="file" id="songUploadInput" accept="audio/*" style="display:none" onchange="handleSongUpload(this)">
+    </label>
+    <button class="pill hidden" id="resetThemeBtn" type="button" style="border-color:#38bdf8;color:#38bdf8;" onclick="resetDefaultTheme()">🔄 Default</button>
+  </div>
 </div>
 <div class="container">
   <div id="homeView">
