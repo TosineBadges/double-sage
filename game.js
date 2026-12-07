@@ -1324,13 +1324,92 @@ function openHowToPlay() {
 
 // --- VICTORY POSTER & REJOIN ---
 function saveShareLink(val) { localStorage.setItem('ds_custom_share_link', val); }
+function buildVictoryCardBlob(avImg, isTie, winnerName, pointsText, subtitleText, link, callback) {
+  const c = document.createElement('canvas');
+  c.width = 600;
+  c.height = 760;
+  const ctx = c.getContext('2d');
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, 760);
+  grad.addColorStop(0, '#0f172a');
+  grad.addColorStop(1, '#1e293b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 600, 760);
+
+  // Gold / Cyan border
+  ctx.strokeStyle = isTie ? '#38bdf8' : '#facc15';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(20, 20, 560, 720);
+
+  // Header brand
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('⚡ DOUBLE SAGE ARENA ⚡', 300, 75);
+
+  // Draw circular avatar
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(300, 205, 88, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(avImg, 212, 117, 176, 176);
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(300, 205, 88, 0, Math.PI * 2);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = isTie ? '#38bdf8' : '#facc15';
+  ctx.stroke();
+
+  // Trophy & Title
+  ctx.font = '38px sans-serif';
+  ctx.fillText(isTie ? '🤝⚔️🤝' : '🏆👑🏆', 300, 355);
+
+  ctx.fillStyle = isTie ? '#38bdf8' : '#facc15';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(isTie ? 'EVENLY MATCHED — DRAW!' : 'DOUBLE SAGE GRAND CHAMPION', 300, 410);
+
+  // Winner Name
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 42px sans-serif';
+  ctx.fillText(String(winnerName || '').slice(0, 22), 300, 475);
+
+  // Score Pill
+  ctx.fillStyle = '#0b1120';
+  ctx.fillRect(120, 505, 360, 54);
+  ctx.strokeStyle = '#22c55e';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(120, 505, 360, 54);
+  ctx.fillStyle = '#22c55e';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText('⚡ ' + pointsText, 300, 541);
+
+  // Subtitle
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '22px sans-serif';
+  ctx.fillText(subtitleText, 300, 605);
+
+  // Uneditable Official Game Link Footer
+  ctx.fillStyle = '#0b1120';
+  ctx.fillRect(45, 640, 510, 74);
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('PLAY DOUBLE SAGE AT:', 300, 668);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(link, 300, 698);
+
+  c.toBlob(function(blob) { callback(blob); }, 'image/png');
+}
 
 function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, avatarKey, mood) {
   const poster = document.getElementById(containerId);
   if (!poster) return;
   poster.innerHTML = '';
   const isTie = (mood === 'tie');
-  const defaultLink = localStorage.getItem('ds_custom_share_link') || location.origin;
+  const officialLink = location.origin;
 
   const avImg = document.createElement('img');
   avImg.className = 'victory-avatar';
@@ -1348,6 +1427,7 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   const title = document.createElement('div');
   title.className = 'victory-title';
   title.textContent = isTie ? 'EVENLY MATCHED — DRAW!' : 'DOUBLE SAGE GRAND CHAMPION';
+
   const winner = document.createElement('div');
   winner.className = 'victory-winner';
   winner.textContent = winnerName;
@@ -1368,14 +1448,14 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   lbl.style.margin = '0 0 4px';
   lbl.style.fontSize = '11px';
   lbl.style.color = 'var(--gold)';
-  lbl.textContent = '🔗 Official Game Link (Tap Share to invite friends):';
+  lbl.textContent = '🔗 Official Game Link (Locked):';
 
   const row = document.createElement('div');
   row.className = 'row';
 
   const inp = document.createElement('input');
   inp.id = 'victoryShareUrlInput';
-  inp.value = defaultLink;
+  inp.value = officialLink;
   inp.readOnly = true;
   inp.style.fontSize = '12px';
   inp.style.padding = '7px 9px';
@@ -1385,16 +1465,37 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   const btn = document.createElement('button');
   btn.className = 'btn btn-gold btn-sm';
   btn.type = 'button';
-  btn.textContent = '📤 Share';
+  btn.textContent = '📤 Share Card & Link';
   btn.onclick = function() {
-    const link = (inp.value || location.origin).trim();
-    const msg = '🏆 DOUBLE SAGE CHAMPION!\n👑 Winner: ' + winnerName + '\n⚡ Score: ' + pointsText + '\n\nThink you can beat me? Play Double Sage here:\n' + link;
-    if (navigator.share) {
-      navigator.share({ title: 'Double Sage Victory!', text: msg, url: link }).catch(function() {});
-    } else {
-      if (navigator.clipboard) navigator.clipboard.writeText(msg);
-      alert('Victory card copied!\n\n' + msg);
-    }
+    const msg = (isTie ? '🤝 DOUBLE SAGE DRAW!\n' : '🏆 DOUBLE SAGE CHAMPION!\n')
+      + '👑 Result: ' + winnerName + '\n⚡ Score: ' + pointsText
+      + '\n\nThink you can beat me? Play Double Sage here:\n' + officialLink;
+
+    buildVictoryCardBlob(avImg, isTie, winnerName, pointsText, subtitleText, officialLink, function(blob) {
+      if (blob && navigator.share && navigator.canShare) {
+        const file = new File([blob], 'DoubleSage_Victory.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ title: 'Double Sage Victory Card', text: msg, url: officialLink, files: [file] }).catch(function() {});
+          return;
+        }
+      }
+      if (blob) {
+        const dlUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = 'DoubleSage_Victory.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(dlUrl);
+      }
+      if (navigator.share) {
+        navigator.share({ title: 'Double Sage Victory!', text: msg, url: officialLink }).catch(function() {});
+      } else {
+        if (navigator.clipboard) navigator.clipboard.writeText(msg);
+        alert('Victory Card image downloaded & invite link copied!\n\n' + msg);
+      }
+    });
   };
 
   row.appendChild(inp);
@@ -1410,7 +1511,6 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   poster.appendChild(sub);
   poster.appendChild(shareBox);
 }
-
 function saveActiveRoomSession(code, pid) {
   localStorage.setItem('ds_active_room', code);
   localStorage.setItem('ds_active_pid', pid);
