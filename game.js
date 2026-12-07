@@ -1529,10 +1529,15 @@ async function confirmLeaveRoom() {
   finishAndGoHome();
 }
 function finishAndGoHome() {
-  clearSavedRoom();
   if (pollTimer) clearInterval(pollTimer);
-  document.getElementById('roomView').classList.add('hidden');
-  document.getElementById('homeView').classList.remove('hidden');
+  pollTimer = null;
+  currentCode = '';
+  myPlayerId = '';
+  if (typeof clearSavedRoom === 'function') clearSavedRoom();
+  const roomView = document.getElementById('roomView');
+  const homeView = document.getElementById('homeView');
+  if (roomView) roomView.classList.add('hidden');
+  if (homeView) homeView.classList.remove('hidden');
 }
 async function checkSavedRoomBanner() {
   const code = localStorage.getItem('ds_active_room');
@@ -1982,7 +1987,8 @@ function startBotMatch() {
 }
 
 function exitBotMatch(skipConfirm) {
-  if (!skipConfirm && botState && !confirm('Do you really want to give up?\n\nPress OK (YES) to quit to Home, or Cancel (NO) to keep playing.')) return;
+  const isOver = !document.getElementById('botGameoverBox').classList.contains('hidden');
+  if (!skipConfirm && !isOver && botState && !confirm('Do you really want to give up?\n\nPress OK (YES) to quit to Home, or Cancel (NO) to keep playing.')) return;
   if (botTimerInterval) clearInterval(botTimerInterval);
   botState = null;
   document.getElementById('botView').classList.add('hidden');
