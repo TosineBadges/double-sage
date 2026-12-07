@@ -1416,12 +1416,12 @@ function clearSavedRoom() {
   const b = document.getElementById('rejoinBanner');
   if (b) b.classList.add('hidden');
 }
-function confirmLeaveRoom() {
-  if (!confirm('Do you really want to give up?\n\nPress OK (YES) to return Home (you can Rejoin while active), or Cancel (NO) to stay.')) return;
-  if (pollTimer) clearInterval(pollTimer);
-  document.getElementById('roomView').classList.add('hidden');
-  document.getElementById('homeView').classList.remove('hidden');
-  checkSavedRoomBanner();
+async function confirmLeaveRoom() {
+  if (!confirm('Leave the current match and return to Home?')) return;
+  if (currentCode && myPlayerId) {
+    try { await apiPost('/api/leave', { code: currentCode, player_id: myPlayerId }); } catch (e) {}
+  }
+  finishAndGoHome();
 }
 function finishAndGoHome() {
   clearSavedRoom();
@@ -1496,7 +1496,7 @@ async function joinRoom() {
   const name = document.getElementById('joinNameInput').value.trim() || 'Player';
   const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
   if (!code) { alert('Enter a 4-letter room code'); return; }
-  const res = await apiPost('/api/join', { name: name, avatar: getSelectedAvatar(), code: code });
+  const res = await apiPost('/api/join', { code: code, name: name, avatar: getSelectedAvatar(), old_player_id: myPlayerId });
   if (res.ok) enterRoom(res.room, res.player_id);
   else alert(res.error || 'Could not join room');
 }
