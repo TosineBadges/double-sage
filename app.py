@@ -184,13 +184,37 @@ def join_room():
     competing = [p for p in room['players'] if not p.get('is_umpire')]
     if len(competing) >= 10:
         return jsonify({'ok': False, 'error': 'Room full (max 10 players)'}), 400
+    old_pid = str(data.get('old_player_id') or '').strip()
+    if old_pid:
+        room['players'] = [p for p in room['players'] if p['id'] != old_pid]
+
     pid = 'p_' + ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
     room['players'].append({
         'id': pid, 'name': name, 'avatar': str(data.get('avatar') or 'white_woman'), 'score': 0, 'total_time': 0.0, 'is_umpire': False
     })
+    if not any(p['id'] == room['host_id'] for p in room['players']):
+        room['host_id'] = pid
     room['updated_at'] = time.time()
     return jsonify({'ok': True, 'room': room, 'player_id': pid})
 
+@app.route('/api/leave', methods=['POST'])
+def leave_room():
+    data = request.get_json(silent=True) or {}
+    code = str(data.get('code') or '').strip().upper()
+    pid = str(data.get('player_id') or '').strip()
+    room = ROOMS.get(code)
+    if not room:
+        return jsonify({'ok': True})
+    room['players'] = [p for p in room['players'] if p['id'] != pid]
+    if not room['players']:
+        ROOMS.pop(code, None)
+    else:
+        if room['host_id'] == pid:
+            room['host_id'] = room['players'][0]['id']
+        if room['asker_index'] >= len(room['players']):
+            room['asker_index'] = 0
+        room['updated_at'] = time.time()
+    return jsonify({'ok': True})
 
 @app.route('/api/state/<code>')
 def get_state(code):
@@ -989,7 +1013,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=30" defer></script>
+<script src="/game.js?v=31" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
