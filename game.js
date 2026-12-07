@@ -1325,26 +1325,29 @@ function openHowToPlay() {
 // --- VICTORY POSTER & REJOIN ---
 function saveShareLink(val) { localStorage.setItem('ds_custom_share_link', val); }
 
-function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, avatarKey) {
+function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, avatarKey, mood) {
   const poster = document.getElementById(containerId);
   if (!poster) return;
   poster.innerHTML = '';
+  const isTie = (mood === 'tie');
   const defaultLink = localStorage.getItem('ds_custom_share_link') || location.origin;
 
   const avImg = document.createElement('img');
   avImg.className = 'victory-avatar';
-  avImg.src = getAvatarSrc(avatarKey, 'champion');
+  avImg.src = getAvatarSrc(avatarKey, isTie ? 'neutral' : 'champion');
+  if (isTie) {
+    avImg.style.borderColor = 'var(--accent)';
+    avImg.style.boxShadow = '0 0 20px rgba(56,189,248,0.45)';
+  }
   avImg.alt = winnerName;
 
   const trophy = document.createElement('div');
   trophy.className = 'victory-trophy';
-  trophy.textContent = '🏆👑🏆';
-
+  trophy.textContent = isTie ? '🤝⚔️🤝' : '🏆👑🏆';
 
   const title = document.createElement('div');
   title.className = 'victory-title';
-  title.textContent = 'DOUBLE SAGE GRAND CHAMPION';
-
+  title.textContent = isTie ? 'EVENLY MATCHED — DRAW!' : 'DOUBLE SAGE GRAND CHAMPION';
   const winner = document.createElement('div');
   winner.className = 'victory-winner';
   winner.textContent = winnerName;
@@ -1786,8 +1789,17 @@ if (lastMpSfxKey !== goKey) {
     if (rematchBtn) rematchBtn.classList.toggle('hidden', !isHost);
     const ranked = room.players.filter(function(p) { return !p.is_umpire; }).sort(function(a, b) { return (b.score - a.score) || (a.total_time - b.total_time); });
     const champ = ranked.at(0);
+    const second = ranked.at(1);
     if (champ) {
-      renderVictoryPoster('mpVictoryPoster', champ.name, champ.score + ' Points (' + champ.total_time + 's)', 'Room ' + room.code,  champ.avatar);
+      const isTrueMpTie = Boolean(second && champ.score === second.score && champ.total_time === second.total_time);
+      renderVictoryPoster(
+        'mpVictoryPoster',
+        isTrueMpTie ? 'TIED CHAMPIONS' : champ.name,
+        champ.score + ' Points (' + champ.total_time + 's)',
+        'Room ' + room.code,
+        champ.avatar,
+        isTrueMpTie ? 'tie' : 'champion'
+      );
     }
     const pod = document.getElementById('finalPodium');
     pod.innerHTML = '';
@@ -2104,10 +2116,12 @@ function nextBotRound() {
   if (!botState) return;
   if (botState.round >= botState.totalRounds) {
     hideAllBotBoxes();
-    const winnerLabel = botState.userScore > botState.botScore ? 'YOU (Challenger)' : (botState.userScore < botState.botScore ? 'SAGE BOT' : 'TIE MATCH');
-    const winPts = Math.max(botState.userScore, botState.botScore) + ' Points (' + botState.userScore + ' - ' + botState.botScore + ')';
-    const winAv = botState.userScore >= botState.botScore ? getSelectedAvatar() : 'black_man';
-    renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase(), winAv);
+    const isDraw = (botState.userScore === botState.botScore);
+    const winnerLabel = botState.userScore > botState.botScore ? 'YOU (HUMAN)'
+      : (botState.botScore > botState.userScore ? 'SAGE BOT' : 'TIE MATCH');
+    const winPts = Math.max(botState.userScore, botState.botScore);
+    const winAv = botState.botScore > botState.userScore ? 'black_man' : getSelectedAvatar();
+    renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase(), winAv, isDraw ? 'tie' : 'champion');
     playSfx('fanfare');
     document.getElementById('botGameoverBox').classList.remove('hidden');
     return;
