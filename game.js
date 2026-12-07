@@ -133,19 +133,80 @@ function initAvatarPickers() {
   pickSageAvatar(getSelectedAvatar());
 }
 // --- AUDIO ENGINE ---
-let musicEnabled = true;
+let audioPrefs = {
+  music: localStorage.getItem('ds_aud_music') !== 'off',
+  sfx: localStorage.getItem('ds_aud_sfx') !== 'off',
+  voice: localStorage.getItem('ds_aud_voice') !== 'off',
+  vol: parseInt(localStorage.getItem('ds_aud_vol') || '70', 10)
+};
+let musicEnabled = audioPrefs.music;
+let botVoiceEnabled = audioPrefs.voice;
+let masterVol = audioPrefs.vol / 100;
 
 function startThemeAudio() {
-  if (!musicEnabled) return;
+  if (!audioPrefs.music || audioPrefs.vol === 0) return;
   const bg = document.getElementById('bgMusic');
   if (bg) {
-    const slider = document.getElementById('volSlider');
-    bg.volume = parseFloat(slider ? slider.value : 0.8);
+    bg.volume = Math.max(0, Math.min(1, (audioPrefs.vol / 100) * 0.5));
     const p = bg.play();
     if (p !== undefined) p.catch(function() {});
   }
 }
 
+function syncAudioUi() {
+  const mBtn = document.getElementById('btnToggleMusic');
+  const sBtn = document.getElementById('btnToggleSfx');
+  const vBtn = document.getElementById('btnToggleVoice');
+  const slider = document.getElementById('masterVolumeSlider');
+  const lbl = document.getElementById('masterVolumeLabel');
+
+  if (mBtn) {
+    mBtn.textContent = audioPrefs.music ? '🎵 Music: ON' : '🔇 Music: OFF';
+    mBtn.style.borderColor = audioPrefs.music ? 'var(--green)' : '#475569';
+    mBtn.style.color = audioPrefs.music ? 'var(--green)' : 'var(--muted)';
+  }
+  if (sBtn) {
+    sBtn.textContent = audioPrefs.sfx ? '🔔 Game Sounds: ON' : '🔕 Game Sounds: OFF';
+    sBtn.style.borderColor = audioPrefs.sfx ? 'var(--green)' : '#475569';
+    sBtn.style.color = audioPrefs.sfx ? 'var(--green)' : 'var(--muted)';
+  }
+  if (vBtn) {
+    vBtn.textContent = audioPrefs.voice ? '🗣️ Voice: ON' : '🤐 Voice: OFF';
+    vBtn.style.borderColor = audioPrefs.voice ? 'var(--green)' : '#475569';
+    vBtn.style.color = audioPrefs.voice ? 'var(--green)' : 'var(--muted)';
+  }
+  if (slider) slider.value = audioPrefs.vol;
+  if (lbl) lbl.textContent = audioPrefs.vol + '%';
+
+  musicEnabled = audioPrefs.music;
+  botVoiceEnabled = audioPrefs.voice;
+  masterVol = audioPrefs.vol / 100;
+
+  const bg = document.getElementById('bgMusic');
+  if (bg) {
+    bg.volume = Math.max(0, Math.min(1, masterVol * 0.5));
+    if (audioPrefs.music && audioPrefs.vol > 0) {
+      bg.play().catch(function() {});
+    } else {
+      bg.pause();
+    }
+  }
+}
+
+function toggleAudioChannel(channel) {
+  audioPrefs[channel] = !audioPrefs[channel];
+  localStorage.setItem('ds_aud_' + channel, audioPrefs[channel] ? 'on' : 'off');
+  if (channel === 'voice' && !audioPrefs.voice && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  syncAudioUi();
+}
+
+function setMasterVolume(val) {
+  audioPrefs.vol = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+  localStorage.setItem('ds_aud_vol', String(audioPrefs.vol));
+  syncAudioUi();
+}
 document.addEventListener('pointerdown', function() {
   const bg = document.getElementById('bgMusic');
   if (musicEnabled && bg && bg.paused) startThemeAudio();
@@ -169,7 +230,7 @@ function setMasterVol(v) {
 let sfxCtx = null;
 
 function playSfx(type) {
-  if (!musicEnabled) return;
+  if (!audioPrefs.sfx || audioPrefs.vol === 0) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -220,8 +281,6 @@ function handleSongUpload(inp) {
 }
 
 // --- SAGE FEMALE VOICE READER ---
-let botVoiceEnabled = true;
-
 function toggleBotVoice() {
   botVoiceEnabled = !botVoiceEnabled;
   const btn = document.getElementById('voiceToggleBtn');
@@ -267,8 +326,11 @@ function speakSageQuestion(text) {
       const voice = (typeof getFemaleEnglishVoice === 'function') ? getFemaleEnglishVoice() : null;
       if (voice) utter.voice = voice;
       utter.lang = 'en-US';
-      utter.volume = 1.0;
+      utter.volume = Math.max(0, Math.min(1, audioPrefs.vol / 100));
       utter.rate = 0.94;
+
+      
+      
       utter.pitch = 1.12;
       utter.onend = function() { if (bg && !bg.paused) bg.volume = prevVol; };
       utter.onerror = function() { if (bg && !bg.paused) bg.volume = prevVol; };
@@ -2275,6 +2337,7 @@ function switchHomeTab(tab) {
   });
 }
 window.addEventListener('DOMContentLoaded', function() {
+  syncAudioUi();
   renderCreatorUrl();
   renderQB();
   initAvatarPickers();
