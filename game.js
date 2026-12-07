@@ -1368,7 +1368,7 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   lbl.style.margin = '0 0 4px';
   lbl.style.fontSize = '11px';
   lbl.style.color = 'var(--gold)';
-  lbl.textContent = '🔗 Editable Game Link (Tap to edit & share):';
+  lbl.textContent = '🔗 Official Game Link (Tap Share to invite friends):';
 
   const row = document.createElement('div');
   row.className = 'row';
@@ -1376,9 +1376,11 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   const inp = document.createElement('input');
   inp.id = 'victoryShareUrlInput';
   inp.value = defaultLink;
+  inp.readOnly = true;
   inp.style.fontSize = '12px';
   inp.style.padding = '7px 9px';
-  inp.oninput = function() { saveShareLink(this.value); };
+  inp.style.opacity = '0.85';
+  inp.style.cursor = 'default';
 
   const btn = document.createElement('button');
   btn.className = 'btn btn-gold btn-sm';
