@@ -556,56 +556,6 @@ function deleteQBItem(idx) {
   store.packs[store.activeId].items.splice(idx, 1);
   savePackStore(store);
 }
-
-async function importWordStudyDoc(input) {
-  const file = input && input.files && input.files[0];
-  if (!file) return;
-  const statusEl = document.getElementById('docAiStatus');
-  const lblEl = document.getElementById('docAiUploadLabel');
-  if (statusEl) {
-    statusEl.style.color = 'var(--gold)';
-    statusEl.textContent = '⏳ Sage Bot is reading "' + file.name + '" and formulating questions...';
-  }
-  if (lblEl) lblEl.style.opacity = '0.6';
-
-  try {
-    const fd = new FormData();
-    fd.append('doc', file);
-    const resp = await fetch('/api/generate-from-doc', { method: 'POST', body: fd });
-    const data = await resp.json();
-    if (!data.ok || !Array.isArray(data.items) || !data.items.length) {
-      if (statusEl) {
-        statusEl.style.color = '#f87171';
-        statusEl.textContent = '❌ ' + (data.error || 'Could not generate questions.');
-      }
-      return;
-    }
-
-    const store = getPackStore();
-    if (!store.packs) store.packs = {};
-    if (!store.packTypes) store.packTypes = {};
-    store.packs[data.pack_name] = data.items;
-    store.packTypes[data.pack_name] = 'trivia';
-    store.active = data.pack_name;
-    savePackStore(store);
-    renderQB();
-    if (typeof refreshModePackFilters === 'function') refreshModePackFilters();
-
-    if (statusEl) {
-      statusEl.style.color = 'var(--green)';
-      statusEl.textContent = '✅ Created "' + data.pack_name + '" with ' + data.items.length + ' questions! Ready to play in Solo or Multiplayer.';
-    }
-  } catch (err) {
-    if (statusEl) {
-      statusEl.style.color = '#f87171';
-      statusEl.textContent = '❌ Network error while uploading document. Try again.';
-    }
-  } finally {
-    if (lblEl) lblEl.style.opacity = '1';
-    input.value = '';
-  }
-}
-
 function downloadSampleCSV() {
   const csv = 'Question,Answer\n"Who is the president of Nigeria?","Bola Ahmed Tinubu"\n"What is 25 * 4?","100"\n"What is the capital of Ogun State?","Abeokuta"\n';
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1207,6 +1157,56 @@ function refreshModePackFilters() {
   const mpMode = (document.getElementById('gameModeSelect') || {}).value || 'standard';
   const isMpSpell = (mpMode === 'spelling_duel' || mpMode === 'spelling_umpire');
   populateGroupedPackSelect(document.getElementById('createPackSelect'), isMpSpell ? 'spelling' : 'trivia');
+}
+async function importWordStudyDoc(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('docAiStatus');
+  const lblEl = document.getElementById('docAiUploadLabel');
+  if (statusEl) {
+    statusEl.style.color = 'var(--gold)';
+    statusEl.textContent = '⏳ Sage Bot is reading "' + file.name + '" and formulating questions...';
+  }
+  if (lblEl) lblEl.style.opacity = '0.6';
+
+  try {
+    const fd = new FormData();
+    fd.append('doc', file);
+    const resp = await fetch('/api/generate-from-doc', { method: 'POST', body: fd });
+    const textResp = await resp.text();
+    let data = {};
+    try { data = JSON.parse(textResp); } catch (e) { data = { ok: false, error: 'Server returned invalid response.' }; }
+    if (!data.ok || !Array.isArray(data.items) || !data.items.length) {
+      if (statusEl) {
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = '❌ ' + (data.error || 'Could not generate questions.');
+      }
+      return;
+    }
+
+    const store = getPackStore();
+    if (!store.packs) store.packs = {};
+    if (!store.packTypes) store.packTypes = {};
+    store.packs[data.pack_name] = data.items;
+    store.packTypes[data.pack_name] = 'trivia';
+    store.active = data.pack_name;
+    savePackStore(store);
+    renderQB();
+    if (typeof refreshModePackFilters === 'function') refreshModePackFilters();
+
+    if (statusEl) {
+      statusEl.style.color = 'var(--green)';
+      statusEl.textContent = '✅ Created "' + data.pack_name + '" with ' + data.items.length + ' questions! Ready to play in Solo or Multiplayer.';
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.color = '#f87171';
+      statusEl.textContent = '❌ Upload error: ' + (err && err.message ? err.message : 'Please try again.');
+    }
+  } finally {
+    if (lblEl) lblEl.style.opacity = '1';
+    input.value = '';
+  }
 }
 function downloadSampleCsv(type) {
   const isSpell = (type === 'spelling');
