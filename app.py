@@ -664,6 +664,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <!-- SOLO ARENA WIZARD -->
     <div id="soloWizardCard" class="card" style="border:1px solid var(--accent);">
       <h2 style="color:var(--accent);">🤖 Solo Duel vs. Sage Bot</h2>
+      <label>Your Name (Optional — shown on Victory Card)</label>
+      <input id="soloNameInput" placeholder="Enter your name or leave blank for YOU" maxlength="24" oninput="syncPlayerName(this.value)">
       <label>Step 1: Choose Category</label>
       <div class="tab-bar">
         <button id="soloCatTrivia" class="tab-btn active" type="button" onclick="setSoloCategory('trivia')">🧠 Trivia Mode</button>
@@ -711,7 +713,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <!-- CREATE ROOM FLOW -->
       <div id="tabPanelCreate">
         <label>Your Name</label>
-        <input id="hostNameInput" placeholder="Enter your name" maxlength="24">
+        <input id="hostNameInput" placeholder="Enter your name" maxlength="24" oninput="syncPlayerName(this.value)">
+
 
         <label>Step 1: Choose Category</label>
         <div class="tab-bar">
@@ -754,7 +757,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="row">
           <div>
             <label>Your Name</label>
-            <input id="joinNameInput" placeholder="Enter your name" maxlength="24">
+            <input id="joinNameInput" placeholder="Enter your name" maxlength="24" oninput="syncPlayerName(this.value)">
+          </div>
           </div>
           <div>
             <label>Room Code</label>
