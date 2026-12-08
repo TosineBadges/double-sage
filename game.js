@@ -489,7 +489,6 @@ function switchActivePack(packId) {
   const store = getPackStore();
   if (store.packs[packId]) { store.activeId = packId; savePackStore(store); }
 }
-
 function createNewPack() {
   const typeSel = document.getElementById('newPackTypeSelect');
   const pType = typeSel ? typeSel.value : 'trivia';
@@ -499,13 +498,14 @@ function createNewPack() {
   if (!name) return;
   const store = getPackStore();
   if (!store.packs) store.packs = {};
-  if (!store.packTypes) store.packTypes = {};
-  if (!store.packs[name]) store.packs[name] = [];
-  store.packTypes[name] = pType;
-  store.active = name;
+  const pid = 'pack_' + Date.now();
+  store.packs[pid] = { title: name, locked: false, items: [], type: pType };
+  store.activeId = pid;
   savePackStore(store);
   renderQB();
+  if (typeof refreshModePackFilters === 'function') refreshModePackFilters();
 }
+
 
 function deleteActivePack() {
   const store = getPackStore();
@@ -1184,17 +1184,14 @@ async function importWordStudyDoc(input) {
       }
       return;
     }
-
     const store = getPackStore();
     if (!store.packs) store.packs = {};
-    if (!store.packTypes) store.packTypes = {};
-    store.packs[data.pack_name] = data.items;
-    store.packTypes[data.pack_name] = 'trivia';
-    store.active = data.pack_name;
+    const pid = 'pack_' + Date.now();
+    store.packs[pid] = { title: data.pack_name, locked: false, items: data.items, type: 'trivia' };
+    store.activeId = pid;
     savePackStore(store);
     renderQB();
     if (typeof refreshModePackFilters === 'function') refreshModePackFilters();
-
     if (statusEl) {
       statusEl.style.color = 'var(--green)';
       statusEl.textContent = '✅ Created "' + data.pack_name + '" with ' + data.items.length + ' questions! Ready to play in Solo or Multiplayer.';
@@ -2070,21 +2067,25 @@ function computeSmartHint(ans) {
 function normBotText(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); }
 function getBotPackItems(packVal) {
   if (!packVal) return [];
-  if (packVal.startsWith('pro:')) {
-    const key = packVal.split(':')[1];
-    const packs = getAllAvailablePacks();
-    return (packs[key] && packs[key].items) ? packs[key].items.slice() : [];
+  const packs = getAllAvailablePacks();
+  if (packVal.startsWith('custom:')) {
+    const pid = packVal.slice(7);
+    const store = (typeof getPackStore === 'function') ? getPackStore() : { packs: {} };
+    const p = store.packs && store.packs[pid];
+    if (p && Array.isArray(p.items)) return p.items.slice();
+    if (Array.isArray(p)) return p.slice();
+    return [];
   }
-
-  
-  const store = getPackStore();
-  return (store.packs[packVal] && store.packs[packVal].items) ? store.packs[packVal].items.slice() : [];
+  const key = packVal.startsWith('pro:') ? packVal.slice(4) : packVal;
+  if (packs[key] && Array.isArray(packs[key].items)) return packs[key].items.slice();
+  const store = (typeof getPackStore === 'function') ? getPackStore() : { packs: {} };
+  const p = store.packs && store.packs[key];
+  return (p && Array.isArray(p.items)) ? p.items.slice() : [];
 }
 function startBotMatch() {
   unlockSpeechEngine();
   const style = (window.wizardState && window.wizardState.soloCat) || 'trivia';
   let packVal = document.getElementById('botPackSelect').value;
-
   if (style === 'spelling' && !packVal.startsWith('custom:') && packVal !== 'pro:spelling') {
     packVal = 'pro:spelling';
   }
