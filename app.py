@@ -135,21 +135,20 @@ import re
 import urllib.request
 import zipfile
 import xml.etree.ElementTree as ET
-
 def extract_docx_text(file_bytes):
     with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
         if 'word/document.xml' not in zf.namelist():
             return ''
         xml_data = zf.read('word/document.xml')
     root = ET.fromstring(xml_data)
-    paragraphs = []
-    for p in root.iter():
-        if p.tag.endswith('}p'):
-            texts = [t.text for t in p.iter() if t.tag.endswith('}t') and t.text]
+    lines = []
+    for elem in root.iter():
+        if elem.tag.endswith('}p'):
+            texts = [t.text for t in elem.iter() if t.tag.endswith('}t') and t.text]
             line = ''.join(texts).strip()
-            if line:
-                paragraphs.append(line)
-    return '\n'.join(paragraphs)
+            if line and (not lines or lines[-1] != line):
+                lines.append(line)
+    return '\n'.join(lines)
 
 def offline_fallback_qa(text, count=15):
     sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', text) if 35 <= len(s.strip()) <= 220]
@@ -161,7 +160,7 @@ def offline_fallback_qa(text, count=15):
         if words:
             ans = max(words, key=len)
             blanked = re.sub(r'\b' + re.escape(ans) + r'\b', '_____', s, count=1)
-            items.append({'q': 'Fill in the blank: ' + blanked, 'a': ans})
+            items.append({'q': 'Complete this statement: ' + blanked, 'a': ans})
         if len(items) >= count:
             break
     return items
@@ -177,30 +176,34 @@ def generate_from_doc():
 
     try:
         raw_bytes = f.read()
-        doc_text = extract_docx_text(raw_bytes)[:15000]
+        doc_text = extract_docx_text(raw_bytes)[:18000]
     except Exception:
         return jsonify({'ok': False, 'error': 'Could not read that Word document.'}), 400
 
-    if len(doc_text.strip()) < 80:
+    if len(doc_text.strip()) < 60:
         return jsonify({'ok': False, 'error': 'Document has too little readable text (add at least a few paragraphs).'}), 400
 
     api_key = (os.environ.get('GEMINI_API_KEY') or '').strip()
     items = []
     used_ai = False
+    ai_note = ''
 
     if api_key:
         prompt = (
-            "You are a quiz master for Double Sage, a fast-paced trivia game with letter-and-digit answer hints. "
-            "Read the study material below and create 15 clear, high-quality comprehension questions. "
+            "You are an expert exam question writer for Double Sage, a competitive comprehension quiz game "
+            "where players type exact answers using letter-and-digit count hints.\n"
+            "Read the passage or study notes below and create 15 sharp, thought-provoking comprehension questions "
+            "that test real understanding of the facts, concepts, causes, people, dates, and definitions in the text.\n\n"
             "STRICT RULES:\n"
-            "1. Every answer MUST be 1 to 3 words maximum (a specific term, name, year, number, or concept from the text).\n"
-            "2. Do not write yes/no questions or vague questions.\n"
-            "3. Return ONLY a valid JSON array of objects with keys \"q\" and \"a\", with no markdown fences.\n\n"
-            "STUDY MATERIAL:\n" + doc_text
+            "1. Write full, natural exam questions starting with What, Who, Which, Where, When, How, or Name (NEVER write 'Fill in the blank').\n"
+            "2. Every answer MUST be 1 to 3 words maximum (an exact keyword, name, number, year, or concept directly supported by the text).\n"
+            "3. Spread questions evenly across the entire document from start to finish.\n"
+            "4. Return ONLY a valid JSON array of objects with keys \"q\" and \"a\", with no extra text.\n\n"
+            "DOCUMENT TEXT:\n" + doc_text
         )
         payload = json.dumps({
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"}
+            "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"}
         }).encode('utf-8')
         url = "https://googleapis.com"
         req = urllib.request.Request(
@@ -212,7 +215,7 @@ def generate_from_doc():
             }
         )
         try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
+            with urllib.request.urlopen(req, timeout=28) as resp:
                 body = json.loads(resp.read().decode('utf-8'))
                 raw_out = body['candidates'][0]['content']['parts'][0]['text'].strip()
                 raw_out = re.sub(r'^```json\s*|\s*```$', '', raw_out, flags=re.IGNORECASE).strip()
@@ -225,7 +228,8 @@ def generate_from_doc():
                             items.append({'q': q_txt, 'a': a_txt})
                 if items:
                     used_ai = True
-        except Exception:
+        except Exception as exc:
+            ai_note = str(exc)[:90]
             items = []
 
     if not items:
@@ -234,8 +238,8 @@ def generate_from_doc():
     if not items:
         return jsonify({'ok': False, 'error': 'Could not formulate questions from this document. Try richer study notes.'}), 400
 
-    pack_title = re.sub(r'\.docx$', '', fname, flags=re.IGNORECASE)[:28] + ' (AI Study)'
-    return jsonify({'ok': True, 'pack_name': pack_title, 'items': items[:20], 'ai_powered': used_ai})
+    pack_title = re.sub(r'\.docx$', '', fname, flags=re.IGNORECASE)[:28] + (' (AI Study)' if used_ai else ' (Quick Study)')
+    return jsonify({'ok': True, 'pack_name': pack_title, 'items': items[:20], 'ai_powered': used_ai, 'ai_note': ai_note})
 
 @app.route('/api/create', methods=['POST'])
 def create_room():
@@ -1140,7 +1144,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=57" defer></script>
+<script src="/game.js?v=58" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
