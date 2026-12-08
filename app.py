@@ -202,8 +202,15 @@ def generate_from_doc():
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"}
         }).encode('utf-8')
-        url = "https://googleapis.com" + api_key
-        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+        url = "https://googleapis.com"
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key
+            }
+        )
         try:
             with urllib.request.urlopen(req, timeout=25) as resp:
                 body = json.loads(resp.read().decode('utf-8'))
