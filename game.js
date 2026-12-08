@@ -1121,23 +1121,24 @@ function populateGroupedPackSelect(sel, filterMode) {
     });
     if (triviaGroup.children.length) sel.appendChild(triviaGroup);
   }
-
   if (typeof getPackStore === 'function') {
     const store = getPackStore();
- const matchingCustom = Object.keys(store.packs || {}).filter(function(pName) {
-   const arr = store.packs[pName];
-   if (!Array.isArray(arr) || arr.length === 0) return false;
-   const savedType = store.packTypes && store.packTypes[pName];
-   const isCustomSpell = savedType ? (savedType === 'spelling') : (pName.toLowerCase().indexOf('spell') !== -1);
-   return isSpellOnly ? isCustomSpell : !isCustomSpell;
- }); 
+    const matchingCustom = Object.keys(store.packs || {}).filter(function(pid) {
+      const p = store.packs[pid];
+      if (!p || !Array.isArray(p.items) || p.items.length === 0) return false;
+      const titleStr = String(p.title || pid);
+      const isCustomSpell = p.type ? (p.type === 'spelling') : (titleStr.toLowerCase().indexOf('spell') !== -1);
+      return isSpellOnly ? isCustomSpell : !isCustomSpell;
+    });
     if (matchingCustom.length) {
       const customGroup = document.createElement('optgroup');
       customGroup.label = isSpellOnly ? '🐝 My Custom Spelling Packs' : '📁 My Custom Trivia Packs';
-      matchingCustom.forEach(function(pName) {
+      matchingCustom.forEach(function(pid) {
+        const p = store.packs[pid];
+        const titleStr = String(p.title || pid);
         const cOpt = document.createElement('option');
-        cOpt.value = 'custom:' + pName;
-        cOpt.textContent = (isSpellOnly ? '🐝 ' : '📁 ') + pName + ' (' + store.packs[pName].length + ')';
+        cOpt.value = 'custom:' + pid;
+        cOpt.textContent = (isSpellOnly ? '🐝 ' : '📁 ') + titleStr + ' (' + p.items.length + ')';
         customGroup.appendChild(cOpt);
       });
       sel.appendChild(customGroup);
