@@ -129,6 +129,106 @@ def health():
     cleanup_rooms()
     return jsonify({'status': 'ok', 'rooms': len(ROOMS)})
 
+import io
+import json
+import re
+import urllib.request
+import zipfile
+import xml.etree.ElementTree as ET
+
+def extract_docx_text(file_bytes):
+    with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
+        if 'word/document.xml' not in zf.namelist():
+            return ''
+        xml_data = zf.read('word/document.xml')
+    root = ET.fromstring(xml_data)
+    paragraphs = []
+    for p in root.iter():
+        if p.tag.endswith('}p'):
+            texts = [t.text for t in p.iter() if t.tag.endswith('}t') and t.text]
+            line = ''.join(texts).strip()
+            if line:
+                paragraphs.append(line)
+    return '\n'.join(paragraphs)
+
+def offline_fallback_qa(text, count=15):
+    sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', text) if 35 <= len(s.strip()) <= 220]
+    items = []
+    for s in sentences:
+        words = re.findall(r'\b[A-Z][a-zA-Z0-9\-]{2,}\b', s[1:])
+        if not words:
+            words = [w for w in re.findall(r'\b[a-zA-Z]{6,}\b', s)]
+        if words:
+            ans = max(words, key=len)
+            blanked = re.sub(r'\b' + re.escape(ans) + r'\b', '_____', s, count=1)
+            items.append({'q': 'Fill in the blank: ' + blanked, 'a': ans})
+        if len(items) >= count:
+            break
+    return items
+
+@app.route('/api/generate-from-doc', methods=['POST'])
+def generate_from_doc():
+    if 'doc' not in request.files:
+        return jsonify({'ok': False, 'error': 'Please upload a .docx Word document.'}), 400
+    f = request.files['doc']
+    fname = (f.filename or 'Study Notes').strip()
+    if not fname.lower().endswith('.docx'):
+        return jsonify({'ok': False, 'error': 'Only .docx Word files are supported.'}), 400
+
+    try:
+        raw_bytes = f.read()
+        doc_text = extract_docx_text(raw_bytes)[:15000]
+    except Exception:
+        return jsonify({'ok': False, 'error': 'Could not read that Word document.'}), 400
+
+    if len(doc_text.strip()) < 80:
+        return jsonify({'ok': False, 'error': 'Document has too little readable text (add at least a few paragraphs).'}), 400
+
+    api_key = (os.environ.get('GEMINI_API_KEY') or '').strip()
+    items = []
+    used_ai = False
+
+    if api_key:
+        prompt = (
+            "You are a quiz master for Double Sage, a fast-paced trivia game with letter-and-digit answer hints. "
+            "Read the study material below and create 15 clear, high-quality comprehension questions. "
+            "STRICT RULES:\n"
+            "1. Every answer MUST be 1 to 3 words maximum (a specific term, name, year, number, or concept from the text).\n"
+            "2. Do not write yes/no questions or vague questions.\n"
+            "3. Return ONLY a valid JSON array of objects with keys \"q\" and \"a\", with no markdown fences.\n\n"
+            "STUDY MATERIAL:\n" + doc_text
+        )
+        payload = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"}
+        }).encode('utf-8')
+        url = "https://googleapis.com" + api_key
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                body = json.loads(resp.read().decode('utf-8'))
+                raw_out = body['candidates'][0]['content']['parts'][0]['text'].strip()
+                raw_out = re.sub(r'^```json\s*|\s*```$', '', raw_out, flags=re.IGNORECASE).strip()
+                parsed = json.loads(raw_out)
+                if isinstance(parsed, list):
+                    for row in parsed:
+                        q_txt = str(row.get('q') or '').strip()
+                        a_txt = str(row.get('a') or '').strip()
+                        if q_txt and a_txt and len(a_txt) <= 45:
+                            items.append({'q': q_txt, 'a': a_txt})
+                if items:
+                    used_ai = True
+        except Exception:
+            items = []
+
+    if not items:
+        items = offline_fallback_qa(doc_text, 15)
+
+    if not items:
+        return jsonify({'ok': False, 'error': 'Could not formulate questions from this document. Try richer study notes.'}), 400
+
+    pack_title = re.sub(r'\.docx$', '', fname, flags=re.IGNORECASE)[:28] + ' (AI Study)'
+    return jsonify({'ok': True, 'pack_name': pack_title, 'items': items[:20], 'ai_powered': used_ai})
 
 @app.route('/api/create', methods=['POST'])
 def create_room():
@@ -987,15 +1087,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <button class="btn btn-primary btn-sm" type="button" style="margin-top:8px;" onclick="addQBItem()">➕ Save Question</button>
 
     <label>📊 Import Excel (.xlsx) or CSV (.csv) into Current Pack</label>
-    <div class="row" style="margin-top:4px;">
+        <div class="row" style="margin-top:4px;">
       <label class="btn btn-primary btn-sm" style="text-align:center;margin:0;cursor:pointer;">
-             📂 Upload Excel / CSV
+        📂 Upload Excel / CSV
         <input type="file" id="qbFileImport" accept=".csv,.xlsx,.xls" style="display:none" onchange="importQBSpreadsheet(this)">
       </label>
       <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCsv('spelling')">📥 Spelling CSV</button>
       <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCsv('trivia')">📥 Trivia CSV</button>
     </div>
     <div style="font-size:11px;color:var(--muted);margin-top:4px;">💡 Tip: Select <b>🐝 Spelling</b> when creating a new pack so it automatically appears under Spelling Bee Mode!</div>
+
+    <div style="margin-top:8px;padding:10px;border:1px dashed var(--accent);border-radius:10px;background:#0b1120;">
+      <div style="font-size:12px;font-weight:800;color:var(--accent);margin-bottom:6px;">🧠 Sage AI Study Studio — Turn Word Notes into a Quiz</div>
+      <label id="docAiUploadLabel" class="btn btn-primary btn-sm" style="display:block;text-align:center;cursor:pointer;margin:0;">
+        📄 Upload MS Word (.docx) Study Material
+        <input type="file" id="qbDocxImport" accept=".docx" style="display:none" onchange="importWordStudyDoc(this)">
+      </label>
+      <div id="docAiStatus" style="font-size:11px;color:var(--muted);margin-top:5px;">Upload lecture notes or a passage (.docx) and Sage Bot will formulate 15 Q&amp;As automatically.</div>
+    </div>
     <div id="importStatusMsg" style="font-size:12px;color:var(--green);margin-top:4px;"></div>
 
     <label>🎟️ Unlock Pro QB Pack (NAIJA2026, FOOTYPRO, PARTYVIP, or DSPACK:...)</label>
@@ -1025,7 +1134,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=32" defer></script>
+<script src="/game.js?v=33" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
