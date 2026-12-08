@@ -1193,8 +1193,10 @@ async function importWordStudyDoc(input) {
     renderQB();
     if (typeof refreshModePackFilters === 'function') refreshModePackFilters();
     if (statusEl) {
-      statusEl.style.color = 'var(--green)';
-      statusEl.textContent = '✅ Created "' + data.pack_name + '" with ' + data.items.length + ' questions! Ready to play in Solo or Multiplayer.';
+      statusEl.style.color = data.ai_powered ? 'var(--green)' : 'var(--gold)';
+      statusEl.textContent = (data.ai_powered ? '✨ Gemini AI created "' : '⚡ Quick Extractor created "')
+        + data.pack_name + '" with ' + data.items.length + ' questions!'
+        + (!data.ai_powered && data.ai_note ? ' (AI note: ' + data.ai_note + ')' : '');
     }
   } catch (err) {
     if (statusEl) {
