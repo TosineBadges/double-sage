@@ -2362,4 +2362,30 @@ window.addEventListener('DOMContentLoaded', function() {
     switchHomeTab('join');
   }
 });
+document.addEventListener('pointerdown', function(e) {
+  if (!e.target.closest('button, select, label.pill, .avatar-opt, .tab-btn, .hero-btn, a.btn')) return;
+  if (typeof audioPrefs !== 'undefined' && (!audioPrefs.sfx || audioPrefs.vol === 0)) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!window._dsClickCtx) window._dsClickCtx = new AudioCtx();
+    if (window._dsClickCtx.state === 'suspended') window._dsClickCtx.resume();
 
+    const now = window._dsClickCtx.currentTime;
+    const osc = window._dsClickCtx.createOscillator();
+    const gain = window._dsClickCtx.createGain();
+    const volLevel = (typeof audioPrefs !== 'undefined' ? audioPrefs.vol / 100 : 0.7) * 0.14;
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+
+    gain.gain.setValueAtTime(Math.max(0.001, volLevel), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+
+    osc.connect(gain);
+    gain.connect(window._dsClickCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  } catch (err) {}
+});
