@@ -1260,6 +1260,7 @@ function renderQB() {
     activeSel.innerHTML = '';
     Object.keys(store.packs).forEach(function(pid) {
       const p = store.packs[pid];
+      if (!p || !Array.isArray(p.items)) return;
       const opt = document.createElement('option');
       opt.value = pid;
       opt.textContent = (p.locked ? '🔒 ' : '📁 ') + p.title + ' (' + p.items.length + ')';
@@ -1273,6 +1274,7 @@ function renderQB() {
     livePackSel.innerHTML = '';
     Object.keys(store.packs).forEach(function(pid) {
       const p = store.packs[pid];
+      if (!p || !Array.isArray(p.items)) return;
       const opt = document.createElement('option');
       opt.value = pid;
       opt.textContent = p.title + ' (' + p.items.length + ')';
@@ -1285,6 +1287,7 @@ function renderQB() {
     botPackSel.innerHTML = '';
     Object.keys(store.packs).forEach(function(pid) {
       const p = store.packs[pid];
+      if (!p || !Array.isArray(p.items)) return;
       if (p.items && p.items.length > 0) {
         const opt = document.createElement('option');
         opt.value = pid;
@@ -2350,9 +2353,6 @@ function nextBotRound() {
   botState.round++;
   runBotTurn();
 }
-
-
-
 
 function toggleAudioBar() {
   const d = document.getElementById('audioDrawer');
