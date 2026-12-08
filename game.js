@@ -2286,10 +2286,12 @@ function nextBotRound() {
   if (!botState) return;
   if (botState.round >= botState.totalRounds) {
     hideAllBotBoxes();
-    const isDraw = (botState.userScore === botState.botScore);
-    const winnerLabel = botState.userScore > botState.botScore ? 'YOU (HUMAN)'
-      : (botState.botScore > botState.userScore ? 'SAGE BOT' : 'TIE MATCH');
-    const winPts = Math.max(botState.userScore, botState.botScore);
+  const isDraw = (botState.userScore === botState.botScore);
+  const customSoloName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || '').trim();
+  const humanDisplay = customSoloName ? customSoloName.toUpperCase() : 'YOU (HUMAN)';
+  const winnerLabel = botState.userScore > botState.botScore ? humanDisplay
+    : (botState.botScore > botState.userScore ? 'SAGE BOT' : 'TIE MATCH');
+  const winPts = Math.max(botState.userScore, botState.botScore); 
     const winAv = botState.botScore > botState.userScore ? 'black_man' : getSelectedAvatar();
     renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase(), winAv, isDraw ? 'tie' : 'champion');
     playSfx('fanfare');
@@ -2336,8 +2338,19 @@ function switchHomeTab(tab) {
     if (panel) panel.classList.toggle('hidden', t !== tab);
   });
 }
+
+function syncPlayerName(val) {
+  const clean = String(val || '');
+  localStorage.setItem('ds_player_name', clean);
+  ['soloNameInput', 'hostNameInput', 'joinNameInput'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el && el.value !== clean) el.value = clean;
+  });
+}
 window.addEventListener('DOMContentLoaded', function() {
   syncAudioUi();
+  const savedName = localStorage.getItem('ds_player_name') || '';
+  if (savedName) syncPlayerName(savedName);
   renderCreatorUrl();
   renderQB();
   initAvatarPickers();
