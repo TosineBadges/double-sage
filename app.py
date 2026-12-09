@@ -205,7 +205,8 @@ def generate_from_doc():
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"}
         }).encode('utf-8')
-        url = "https://googleapis.com"
+        host = "https://googleapis.com"
+        url = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent"
         req = urllib.request.Request(
             url,
             data=payload,
