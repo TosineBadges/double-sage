@@ -164,89 +164,97 @@ def offline_fallback_qa(text, count=15):
         if len(items) >= count:
             break
     return items
-
 @app.route('/api/generate-from-doc', methods=['POST'])
 def generate_from_doc():
-    if 'doc' not in request.files:
-        return jsonify({'ok': False, 'error': 'Please upload a .docx Word document.'}), 400
-    f = request.files['doc']
-    fname = (f.filename or 'Study Notes').strip()
-    if not fname.lower().endswith('.docx'):
-        return jsonify({'ok': False, 'error': 'Only .docx Word files are supported.'}), 400
-
     try:
+        if 'doc' not in request.files:
+            return jsonify({'ok': False, 'error': 'Please upload a .docx Word document.'}), 400
+        f = request.files['doc']
+        fname = (f.filename or 'Study Notes').strip()
+        if not fname.lower().endswith('.docx'):
+            return jsonify({'ok': False, 'error': 'Only .docx Word files are supported.'}), 400
+
         raw_bytes = f.read()
-        doc_text = extract_docx_text(raw_bytes)[:18000]
-    except Exception:
-        return jsonify({'ok': False, 'error': 'Could not read that Word document.'}), 400
+        doc_text = extract_docx_text(raw_bytes)[:15000]
+        if len(doc_text.strip()) < 60:
+            return jsonify({'ok': False, 'error': 'Document has too little readable text (add at least a few paragraphs).'}), 400
 
-    if len(doc_text.strip()) < 60:
-        return jsonify({'ok': False, 'error': 'Document has too little readable text (add at least a few paragraphs).'}), 400
+        api_key = (os.environ.get('GEMINI_API_KEY') or '').strip()
+        items = []
+        used_ai = False
+        ai_note = ''
 
-    api_key = (os.environ.get('GEMINI_API_KEY') or '').strip()
-    items = []
-    used_ai = False
-    ai_note = ''
-    if api_key:
-        prompt = (
-            "You are a senior exam & quiz master for Double Sage, a competitive comprehension game where players "
-            "type exact answers using letter-and-digit count hints.\n"
-            "Carefully read the study material below and write 15 sharp, meaningful comprehension questions "
-            "testing key facts, definitions, cause-and-effect, people, rules, steps, and figures from the text.\n\n"
-            "STRICT RULES:\n"
-            "1. Every question MUST be a clear, natural exam question starting with What, Who, Which, Where, When, How, or Name.\n"
-            "2. NEVER write 'Fill in the blank' or 'Complete this statement'.\n"
-            "3. Every answer MUST be 1 to 3 words maximum (an exact term, name, number, or concept directly from the document).\n"
-            "4. Cover the entire document evenly from beginning to end.\n"
-            "5. Return ONLY a valid JSON array of objects with keys \"q\" and \"a\", with no markdown or extra text.\n\n"
-            "STUDY MATERIAL:\n" + doc_text
-        )
-        payload = json.dumps({
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"}
-        }).encode('utf-8')
-        domain = "generativelanguage" + ".googleapis.com"
-        for model_name in ("gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.6-flash"):
-            url = "https://" + domain + "/v1beta/models/" + model_name + ":generateContent"
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key
-                }
-            )
+        if api_key:
+            domain = "generativelanguage" + ".googleapis.com"
+            chosen_model = ""
             try:
-                with urllib.request.urlopen(req, timeout=28) as resp:
-                    body = json.loads(resp.read().decode('utf-8'))
-                    raw_out = body['candidates'][0]['content']['parts'][0]['text'].strip()
-                    raw_out = re.sub(r'^```json\s*|\s*```$', '', raw_out, flags=re.IGNORECASE).strip()
-                    parsed = json.loads(raw_out)
-                    if isinstance(parsed, list):
-                        for row in parsed:
-                            q_txt = str(row.get('q') or '').strip()
-                            a_txt = str(row.get('a') or '').strip()
-                            if q_txt and a_txt and len(a_txt) <= 45:
-                                items.append({'q': q_txt, 'a': a_txt})
-                    if items:
-                        used_ai = True
-                        break
-            except urllib.error.HTTPError as he:
-                err_body = he.read().decode('utf-8', errors='ignore')
-                ai_note = f"{model_name} HTTP {he.code}: {err_body[:110]}"
-                items = []
-            except Exception as exc:
-                ai_note = f"{model_name}: {str(exc)[:100]}"
-                items = []
-    if not items:
-        items = offline_fallback_qa(doc_text, 15)
+                list_req = urllib.request.Request(
+                    "https://" + domain + "/v1beta/models",
+                    headers={"x-goog-api-key": api_key}
+                )
+                with urllib.request.urlopen(list_req, timeout=8) as lresp:
+                    mdata = json.loads(lresp.read().decode('utf-8'))
+                    candidates = [
+                        m.get('name', '').replace('models/', '')
+                        for m in mdata.get('models', [])
+                        if 'generateContent' in m.get('supportedGenerationMethods', [])
+                    ]
+                    flash_models = [c for c in candidates if 'flash' in c.lower() and 'lite' not in c.lower()]
+                    chosen_model = (flash_models or candidates or [''])[0]
+            except Exception as le:
+                ai_note = "Model list: " + str(le)[:90]
 
-    if not items:
-        return jsonify({'ok': False, 'error': 'Could not formulate questions from this document. Try richer study notes.'}), 400
+            if chosen_model:
+                prompt = (
+                    "You are an expert exam question writer for Double Sage, a competitive comprehension quiz game "
+                    "where players type exact answers using letter-and-digit count hints.\n"
+                    "Read the study material below and write 15 sharp, meaningful comprehension questions "
+                    "testing key facts, definitions, cause-and-effect, people, rules, steps, and figures from the text.\n\n"
+                    "STRICT RULES:\n"
+                    "1. Every question MUST be a clear, natural exam question starting with What, Who, Which, Where, When, How, or Name.\n"
+                    "2. NEVER write 'Fill in the blank' or 'Complete this statement'.\n"
+                    "3. Every answer MUST be 1 to 3 words maximum (an exact term, name, number, or concept directly from the document).\n"
+                    "4. Cover the entire document evenly from beginning to end.\n"
+                    "5. Return ONLY a valid JSON array of objects with keys \"q\" and \"a\", with no markdown or extra text.\n\n"
+                    "STUDY MATERIAL:\n" + doc_text
+                )
+                payload = json.dumps({
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"}
+                }).encode('utf-8')
+                gen_req = urllib.request.Request(
+                    "https://" + domain + "/v1beta/models/" + chosen_model + ":generateContent",
+                    data=payload,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
+                )
+                try:
+                    with urllib.request.urlopen(gen_req, timeout=18) as resp:
+                        body = json.loads(resp.read().decode('utf-8'))
+                        raw_out = body['candidates'][0]['content']['parts'][0]['text'].strip()
+                        raw_out = re.sub(r'^```json\s*|\s*```$', '', raw_out, flags=re.IGNORECASE).strip()
+                        parsed = json.loads(raw_out)
+                        if isinstance(parsed, list):
+                            for row in parsed:
+                                q_txt = str(row.get('q') or '').strip()
+                                a_txt = str(row.get('a') or '').strip()
+                                if q_txt and a_txt and len(a_txt) <= 45:
+                                    items.append({'q': q_txt, 'a': a_txt})
+                        if items:
+                            used_ai = True
+                except Exception as ge:
+                    ai_note = chosen_model + ": " + str(ge)[:95]
+                    items = []
 
-    pack_title = re.sub(r'\.docx$', '', fname, flags=re.IGNORECASE)[:28] + (' (AI Study)' if used_ai else ' (Quick Study)')
-    return jsonify({'ok': True, 'pack_name': pack_title, 'items': items[:20], 'ai_powered': used_ai, 'ai_note': ai_note})
+        if not items:
+            items = offline_fallback_qa(doc_text, 15)
 
+        if not items:
+            return jsonify({'ok': False, 'error': 'Could not formulate questions from this document. Try richer study notes.'}), 400
+
+        pack_title = re.sub(r'\.docx$', '', fname, flags=re.IGNORECASE)[:28] + (' (AI Study)' if used_ai else ' (Quick Study)')
+        return jsonify({'ok': True, 'pack_name': pack_title, 'items': items[:20], 'ai_powered': used_ai, 'ai_note': ai_note})
+    except Exception as outer_err:
+        return jsonify({'ok': False, 'error': 'Doc processor error: ' + str(outer_err)[:120]}), 500
 @app.route('/api/create', methods=['POST'])
 def create_room():
     cleanup_rooms()
