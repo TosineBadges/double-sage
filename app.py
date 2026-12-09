@@ -969,7 +969,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="hint-box" id="activeHintText"></div>
       <div id="guesserInputBox">
         <label>Your Answer</label>
-        <input id="playerGuessInput" placeholder="Type your answer quickly...">
+        <div class="row">
+          <input id="playerGuessInput" placeholder="Type or tap 🎤 to speak..." autocomplete="off">
+          <button id="mpMicBtn" class="btn btn-dark" type="button" title="Speak Answer" onclick="startVoiceAnswer('mp')" style="max-width:52px;padding:10px;">🎤</button>
+        </div>
         <button class="btn btn-green" type="button" onclick="submitGuess()">✅ Submit Answer</button>
       </div>
       <div id="submittedWaitBox" class="hidden" style="text-align:center;padding:12px 0;"></div>
@@ -1032,10 +1035,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="pill" type="button" style="margin-bottom:8px;" onclick="replayBotAudio()">🔊 Hear Word / Question Again</button>
       <div class="hint-box" id="botHintText"></div>
       <label>Your Answer</label>
-      <input id="botUserGuessInput" placeholder="Type your answer before time runs out...">
+      <div class="row">
+        <input id="botUserGuessInput" placeholder="Type or tap 🎤 to speak..." autocomplete="off">
+        <button id="botMicBtn" class="btn btn-dark" type="button" title="Speak Answer" onclick="startVoiceAnswer('bot')" style="max-width:52px;padding:10px;">🎤</button>
+      </div>
       <button class="btn btn-green" type="button" onclick="submitBotUserGuess()">✅ Submit Answer</button>
     </div>
-
     <div id="botAskingBox" class="card hidden">
       <h3>✍️ Your Turn to Challenge Sage Bot!</h3>
       <div class="row" style="margin-bottom:6px;">
@@ -1162,7 +1167,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=58" defer></script>
+<script src="/game.js?v=59" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
