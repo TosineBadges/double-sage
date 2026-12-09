@@ -2198,7 +2198,7 @@ function pickUnusedBotItem() {
 function runBotTurn() {
   hideAllBotBoxes();
   updateBotScores();
-  if (botState.round % 2 === 1) {
+  if (botState.isBoss || botState.round % 2 === 1) {
     const item = pickUnusedBotItem();
     botState.currentQ = item.q;
     botState.currentA = item.a;
@@ -2213,8 +2213,8 @@ function runBotTurn() {
     document.getElementById('botHintText').textContent = '💡 Hint: ' + computeSmartHint(item.a);
     document.getElementById('botUserGuessInput').value = '';
     document.getElementById('botAnsweringBox').classList.remove('hidden');
-    let sec = 30;
-    document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
+    let sec = (botState && botState.isBoss) ? 12 : 30;
+    document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's'; 
    if (sec > 0 && sec <= 5) playSfx('tick');
     if (botTimerInterval) clearInterval(botTimerInterval);
     botTimerInterval = setInterval(function() {
@@ -2245,9 +2245,16 @@ function finishBotUserAnswer(guess) {
   const banner = document.getElementById('botResultBanner');
   if (isRight) {
     botState.userScore += 5;
+    if (botState.isBoss) {
+      botState.bossHp = Math.max(0, botState.bossHp - Math.ceil(100 / botState.totalRounds));
+      const hpFill = document.getElementById('pilitusHpFill');
+      const hpTxt = document.getElementById('pilitusHpText');
+      if (hpFill) hpFill.style.width = botState.bossHp + '%';
+      if (hpTxt) hpTxt.textContent = botState.bossHp + '% HP';
+    }
     playSfx('correct');
     banner.style.color = 'var(--green)';
-    banner.textContent = '✅ Spot on! You earned +5 pts!';
+    banner.textContent = botState.isBoss ? '💥 Direct Hit on BOSS PILITUS! +5 pts!' : '✅ Spot on! You earned +5 pts!';
   } else {
     botState.botScore += 5;
     playSfx('wrong');
@@ -2383,15 +2390,19 @@ async function sendQuestionToBot() {
 function nextBotRound() {
   if (!botState) return;
   if (botState.round >= botState.totalRounds) {
-    hideAllBotBoxes();
-  const isDraw = (botState.userScore === botState.botScore);
-  const customSoloName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || '').trim();
-  const humanDisplay = customSoloName ? customSoloName.toUpperCase() : 'YOU (HUMAN)';
-  const winnerLabel = botState.userScore > botState.botScore ? humanDisplay
-    : (botState.botScore > botState.userScore ? 'SAGE BOT' : 'TIE MATCH');
-  const winPts = Math.max(botState.userScore, botState.botScore); 
+     hideAllBotBoxes();
+    const bossHud = document.getElementById('pilitusBossHud');
+    if (bossHud) bossHud.classList.add('hidden');
+    const isDraw = (botState.userScore === botState.botScore);
+    const customSoloName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || '').trim();
+    const humanDisplay = customSoloName ? customSoloName.toUpperCase() : 'YOU (HUMAN)';
+    const winTitle = botState.isBoss ? (humanDisplay + ' (👹 PILITUS CONQUERED!)') : humanDisplay;
+    const loseTitle = botState.isBoss ? '👹 BOSS PILITUS' : 'SAGE BOT';
+    const winnerLabel = botState.userScore > botState.botScore ? winTitle
+      : (botState.botScore > botState.userScore ? loseTitle : 'TIE MATCH');
+    const winPts = Math.max(botState.userScore, botState.botScore);
     const winAv = botState.botScore > botState.userScore ? 'black_man' : getSelectedAvatar();
-    renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, 'Solo Arena • ' + botState.diff.toUpperCase(), winAv, isDraw ? 'tie' : 'champion');
+    renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, (botState.isBoss ? 'House of Pilitus • 12s Blitz' : 'Solo Arena • ' + botState.diff.toUpperCase()), winAv, isDraw ? 'tie' : 'champion');
     playSfx('fanfare');
     document.getElementById('botGameoverBox').classList.remove('hidden');
     return;
@@ -2560,4 +2571,173 @@ function startVoiceAnswer(arena) {
   } catch (e) {
     activeSpeechRec = null;
   }
+}
+// --- 20s IDLE QB BOX & PILITUS BOSS ARENA ---
+let idleSeconds = 0;
+let arenaAvatarPos = { x: 190, y: 185 };
+let arenaAnimFrame = null;
+
+setInterval(function() {
+  const homeEl = document.getElementById('homeView');
+  const modalEl = document.getElementById('pilitusArenaModal');
+  const boxBtn = document.getElementById('idleQbBoxBtn');
+  if (!homeEl || homeEl.classList.contains('hidden') || (modalEl && !modalEl.classList.contains('hidden'))) {
+    idleSeconds = 0;
+    if (boxBtn) boxBtn.classList.add('hidden');
+    return;
+  }
+  idleSeconds++;
+  if (idleSeconds >= 20 && boxBtn) {
+    boxBtn.classList.remove('hidden');
+  }
+}, 1000);
+
+['pointerdown', 'keydown', 'scroll'].forEach(function(evt) {
+  document.addEventListener(evt, function(e) {
+    if (e.target && e.target.id === 'idleQbBoxBtn') return;
+    idleSeconds = 0;
+    const boxBtn = document.getElementById('idleQbBoxBtn');
+    if (boxBtn) boxBtn.classList.add('hidden');
+  }, { passive: true });
+});
+
+function openPilitusArena() {
+  const boxBtn = document.getElementById('idleQbBoxBtn');
+  const modal = document.getElementById('pilitusArenaModal');
+  if (boxBtn) boxBtn.classList.add('hidden');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  arenaAvatarPos = { x: 190, y: 185 };
+  drawPilitusArena();
+}
+
+function closePilitusArena() {
+  const modal = document.getElementById('pilitusArenaModal');
+  if (modal) modal.classList.add('hidden');
+  idleSeconds = 0;
+}
+
+function moveArenaAvatar(dx, dy) {
+  const modal = document.getElementById('pilitusArenaModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  arenaAvatarPos.x = Math.max(26, Math.min(354, arenaAvatarPos.x + dx));
+  arenaAvatarPos.y = Math.max(35, Math.min(205, arenaAvatarPos.y + dy));
+  drawPilitusArena();
+
+  // Check Door 1: Trivia (Left Door x: 35..145, y: 20..85)
+  if (arenaAvatarPos.y <= 82 && arenaAvatarPos.x >= 35 && arenaAvatarPos.x <= 145) {
+    closePilitusArena();
+    launchPilitusBossMatch('trivia');
+  }
+  // Check Door 2: Spelling Bee (Right Door x: 235..345, y: 20..85)
+  else if (arenaAvatarPos.y <= 82 && arenaAvatarPos.x >= 235 && arenaAvatarPos.x <= 345) {
+    closePilitusArena();
+    launchPilitusBossMatch('spelling');
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  const modal = document.getElementById('pilitusArenaModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  if (e.key === 'ArrowLeft') moveArenaAvatar(-22, 0);
+  if (e.key === 'ArrowRight') moveArenaAvatar(22, 0);
+  if (e.key === 'ArrowUp') moveArenaAvatar(0, -22);
+  if (e.key === 'ArrowDown') moveArenaAvatar(0, 22);
+});
+
+function drawPilitusArena() {
+  const c = document.getElementById('pilitusCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  // Floor grid
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < c.width; gx += 38) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height); ctx.stroke();
+  }
+  for (let gy = 0; gy < c.height; gy += 38) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(c.width, gy); ctx.stroke();
+  }
+
+  // Door 1: Trivia
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(40, 16, 100, 66);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(40, 16, 100, 66);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🚪 TRIVIA', 90, 46);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '10px sans-serif';
+  ctx.fillText('DOOR', 90, 62);
+
+  // Door 2: Spelling Bee
+  ctx.fillStyle = '#422006';
+  ctx.fillRect(240, 16, 100, 66);
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(240, 16, 100, 66);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('🚪 SPELLING', 290, 46);
+  ctx.fillStyle = '#facc15';
+  ctx.font = '10px sans-serif';
+  ctx.fillText('DOOR', 290, 62);
+
+  // Boss PILITUS Emblem in Center Top
+  ctx.fillStyle = '#f87171';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('👹 PILITUS AWAITS', 190, 32);
+
+  // Player Avatar Token
+  ctx.beginPath();
+  ctx.arc(arenaAvatarPos.x, arenaAvatarPos.y, 18, 0, Math.PI * 2);
+  ctx.fillStyle = '#22c55e';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+  ctx.font = '18px sans-serif';
+  ctx.fillText('🧙', arenaAvatarPos.x, arenaAvatarPos.y + 6);
+}
+
+function launchPilitusBossMatch(doorStyle) {
+  const packs = getAllAvailablePacks();
+  const poolKey = (doorStyle === 'spelling') ? 'spelling' : 'naija';
+  const rawItems = (packs[poolKey] && packs[poolKey].items) ? packs[poolKey].items.slice() : [];
+  if (!rawItems.length) return;
+
+  // Shuffle and pick 6 Boss Questions
+  for (let i = rawItems.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = rawItems[i]; rawItems[i] = rawItems[j]; rawItems[j] = tmp;
+  }
+  const bossItems = rawItems.slice(0, 6);
+
+  botState = {
+    style: doorStyle,
+    diff: 'grandmaster',
+    items: bossItems,
+    round: 0,
+    totalRounds: bossItems.length,
+    userScore: 0,
+    botScore: 0,
+    isBoss: true,
+    bossHp: 100,
+    customTimer: 12
+  };
+
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('botView').classList.remove('hidden');
+  const hud = document.getElementById('pilitusBossHud');
+  if (hud) {
+    hud.classList.remove('hidden');
+    document.getElementById('pilitusHpText').textContent = '100% HP';
+    document.getElementById('pilitusHpFill').style.width = '100%';
+  }
+  nextBotRound();
 }
