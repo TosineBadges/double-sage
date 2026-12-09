@@ -2254,7 +2254,7 @@ function finishBotUserAnswer(guess) {
       triggerTableExchange(true);
       drawPilitusTableStage();
     }
-    playSfx('correct');
+     playSfx('correct');
     banner.style.color = 'var(--green)';
     banner.textContent = botState.isBoss ? '💥 Direct Hit on BOSS PILITUS! +5 pts!' : '✅ Spot on! You earned +5 pts!';
   } else {
@@ -2265,13 +2265,7 @@ function finishBotUserAnswer(guess) {
     }
     playSfx('wrong');
     banner.style.color = 'var(--red)';
-    banner.textContent = '❌ Missed. Sage Bot gets +5 pts!';
-  }
-  } else {
-    botState.botScore += 5;
-    playSfx('wrong');
-    banner.style.color = 'var(--red)';
-    banner.textContent = '❌ Missed. Sage Bot gets +5 pts!';
+    banner.textContent = botState.isBoss ? '🔥 BOSS PILITUS strikes back! +5 pts!' : '❌ Missed. Sage Bot gets +5 pts!';
   }
 
   document.getElementById('botRevealAnswer').textContent = botState.currentA;
