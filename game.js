@@ -2442,3 +2442,80 @@ document.addEventListener('pointerdown', function(e) {
     osc.stop(now + 0.055);
   } catch (err) {}
 });
+let activeSpeechRec = null;
+
+function startVoiceAnswer(arena) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    alert('Voice input is not supported in this browser. Please type your answer instead!');
+    return;
+  }
+
+  const isBot = (arena === 'bot');
+  const inp = document.getElementById(isBot ? 'botUserGuessInput' : 'playerGuessInput');
+  const btn = document.getElementById(isBot ? 'botMicBtn' : 'mpMicBtn');
+  if (!inp || inp.disabled) return;
+
+  if (activeSpeechRec) {
+    try { activeSpeechRec.stop(); } catch (e) {}
+    activeSpeechRec = null;
+    return;
+  }
+
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+  const rec = new SpeechRec();
+  activeSpeechRec = rec;
+  rec.lang = 'en-US';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  if (btn) {
+    btn.textContent = '🔴';
+    btn.style.borderColor = '#ef4444';
+  }
+  inp.placeholder = '🎙️ Listening... speak your answer now!';
+
+  rec.onresult = function(event) {
+    let spoken = (event.results[0][0].transcript || '').trim();
+    spoken = spoken.replace(/[.!?]+$/, '').trim();
+
+    const isSpellingRound = isBot
+      ? (botState && botState.style === 'spelling')
+      : (lastRoomState && String(lastRoomState.mode || '').indexOf('spelling') !== -1);
+
+    if (isSpellingRound) {
+      spoken = spoken.replace(/[\s\-.,]+/g, '');
+    }
+
+    inp.value = spoken;
+    if (spoken) {
+      if (isBot && typeof submitBotUserGuess === 'function') {
+        submitBotUserGuess();
+      } else if (!isBot && typeof submitGuess === 'function') {
+        submitGuess();
+      }
+    }
+  };
+
+  rec.onerror = function(event) {
+    if (event.error === 'not-allowed') {
+      alert('Microphone permission denied. Please allow mic access in your browser settings.');
+    }
+  };
+
+  rec.onend = function() {
+    activeSpeechRec = null;
+    if (btn) {
+      btn.textContent = '🎤';
+      btn.style.borderColor = '';
+    }
+    inp.placeholder = 'Type or tap 🎤 to speak...';
+  };
+
+  try {
+    rec.start();
+  } catch (e) {
+    activeSpeechRec = null;
+  }
+}
