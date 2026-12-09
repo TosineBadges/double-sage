@@ -1034,6 +1034,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div id="botAnsweringBox" class="card hidden">
       <div class="timer-bar" id="botTimerBar">⏱ 30s</div>
+          <div id="pilitusBossHud" class="hidden" style="background:#1c1917;border:1px solid #ef4444;border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#f87171;margin-bottom:4px;">
+          <span>👹 BOSS PILITUS (12s BLITZ)</span>
+          <span id="pilitusHpText">100% HP</span>
+        </div>
+        <div style="background:#0f172a;height:10px;border-radius:6px;overflow:hidden;border:1px solid #450a0a;">
+          <div id="pilitusHpFill" style="width:100%;height:100%;background:linear-gradient(90deg,#dc2626,#facc15);transition:width 0.35s;"></div>
+        </div>
+      </div>
     <div style="font-size:18px;font-weight:800;margin-bottom:8px;" id="botQuestionText"></div>
       <button class="pill" type="button" style="margin-bottom:8px;" onclick="replayBotAudio()">🔊 Hear Word / Question Again</button>
       <div class="hint-box" id="botHintText"></div>
@@ -1167,12 +1176,35 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <input id="qbSearchInput" placeholder="🔍 Search questions in this pack..." oninput="renderQB()">
       <button class="btn btn-dark btn-sm" type="button" onclick="clearCurrentPack()">🧹 Clear Pack</button>
     </div>
-
     <div id="qbListContainer" style="margin-top:10px;"></div>
   </div>
 </div>
+<!-- IDLE MYSTERY QB BOX -->
+<button id="idleQbBoxBtn" type="button" onclick="openPilitusArena()" class="hidden" style="position:fixed;bottom:18px;right:18px;z-index:999;background:linear-gradient(135deg,#facc15,#ea580c);color:#0f172a;border:3px solid #fff;border-radius:16px;padding:12px 16px;font-weight:900;font-size:14px;box-shadow:0 0 25px rgba(250,204,21,0.85);cursor:pointer;animation:pulseBoss 1.2s infinite;">
+  🎁 Mystery QB Box!
+</button>
+<style>
+  @keyframes pulseBoss { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+</style>
 
-<script src="/game.js?v=60" defer></script>
+<!-- PILITUS 2-DOOR WALKABLE ARENA MODAL -->
+<div id="pilitusArenaModal" class="hidden" style="position:fixed;inset:0;z-index:1000;background:rgba(2,6,23,0.92);display:flex;align-items:center;justify-content:center;padding:12px;">
+  <div class="card" style="max-width:440px;width:100%;border:2px solid var(--gold);text-align:center;background:#0f172a;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-weight:900;color:var(--gold);font-size:14px;">🏛️ HOUSE OF PILITUS</span>
+      <button class="pill" type="button" onclick="closePilitusArena()">✕ Exit</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Walk your avatar into a glowing door to challenge <b>BOSS PILITUS</b>!</div>
+    <canvas id="pilitusCanvas" width="380" height="230" style="width:100%;max-width:380px;background:#020617;border:2px solid #334155;border-radius:12px;display:block;margin:0 auto;"></canvas>
+    <div style="display:flex;justify-content:center;gap:10px;margin-top:10px;">
+      <button class="btn btn-dark btn-sm" type="button" onpointerdown="moveArenaAvatar(-24,0)">⬅️ Left</button>
+      <button class="btn btn-dark btn-sm" type="button" onpointerdown="moveArenaAvatar(0,-24)">⬆️ Up</button>
+      <button class="btn btn-dark btn-sm" type="button" onpointerdown="moveArenaAvatar(0,24)">⬇️ Down</button>
+      <button class="btn btn-dark btn-sm" type="button" onpointerdown="moveArenaAvatar(24,0)">➡️ Right</button>
+    </div>
+  </div>
+</div>
+<script src="/game.js?v=62" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
