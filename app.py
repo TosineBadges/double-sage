@@ -207,24 +207,28 @@ def generate_from_doc():
                     chosen_model = (flash_models or text_models or [''])[0]
             except Exception as le:
                 ai_note = "Model list: " + str(le)[:90]
-
             if chosen_model:
                 prompt = (
-                    "You are an expert exam question writer for Double Sage, a competitive comprehension quiz game "
-                    "where players type exact answers using letter-and-digit count hints.\n"
-                    "Read the study material below and write 15 sharp, meaningful comprehension questions "
-                    "testing key facts, definitions, cause-and-effect, people, rules, steps, and figures from the text.\n\n"
+                    "You are an expert quiz master for Double Sage, a competitive trivia game where players type exact answers "
+                    "using letter-and-digit count hints.\n"
+                    "Read the study material below and generate EXACTLY 15 diverse, high-quality exam questions mixing:\n"
+                    "- Comprehension & cause-and-effect (Why, How, What happens when...)\n"
+                    "- Definitions & key terms (What term describes..., Which concept refers to...)\n"
+                    "- Specific facts, names, numbers, and dates (Who, Which, When, How many...)\n\n"
                     "STRICT RULES:\n"
-                    "1. Every question MUST be a clear, natural exam question starting with What, Who, Which, Where, When, How, or Name.\n"
-                    "2. NEVER write 'Fill in the blank' or 'Complete this statement'.\n"
-                    "3. Every answer MUST be 1 to 3 words maximum (an exact term, name, number, or concept directly from the document).\n"
-                    "4. Cover the entire document evenly from beginning to end.\n"
-                    "5. Return ONLY a valid JSON array of objects with keys \"q\" and \"a\", with no markdown or extra text.\n\n"
-                    "STUDY MATERIAL:\n" + doc_text
+                    "1. Generate ALL 15 distinct questions covering the entire document evenly from start to finish.\n"
+                    "2. NEVER write 'Fill in the blank' or 'Complete this statement'—always ask a full, natural question.\n"
+                    "3. Every answer MUST be 1 to 3 words maximum (balanced for names, numbers, or short key phrases directly from the text).\n"
+                    "4. Return ONLY a valid JSON array of 15 objects with keys \"q\" and \"a\".\n\n"
+                    "STUDY MATERIAL:\n" + doc_text[:10000]
                 )
                 payload = json.dumps({
                     "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"}
+                    "generationConfig": {
+                        "temperature": 0.4,
+                        "responseMimeType": "application/json",
+                        "thinkingConfig": {"thinkingBudget": 0}
+                    }
                 }).encode('utf-8')
                 gen_req = urllib.request.Request(
                     "https://" + domain + "/v1beta/models/" + chosen_model + ":generateContent",
@@ -232,7 +236,7 @@ def generate_from_doc():
                     headers={"Content-Type": "application/json", "x-goog-api-key": api_key}
                 )
                 try:
-                    with urllib.request.urlopen(gen_req, timeout=18) as resp:
+                    with urllib.request.urlopen(gen_req, timeout=26) as resp:
                         body = json.loads(resp.read().decode('utf-8'))
                         raw_out = body['candidates'][0]['content']['parts'][0]['text'].strip()
                         raw_out = re.sub(r'^```json\s*|\s*```$', '', raw_out, flags=re.IGNORECASE).strip()
