@@ -1194,7 +1194,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <span style="font-weight:900;color:var(--gold);font-size:14px;">🏛️ HOUSE OF PILITUS</span>
       <button class="pill" type="button" onclick="closePilitusArena()">✕ Exit</button>
     </div>
-    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Walk your avatar into a glowing door to challenge <b>BOSS PILITUS</b>!</div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Tap either glowing portal (or use arrows) to walk in &amp; face <b>BOSS PILITUS</b>!</div>
     <canvas id="pilitusCanvas" width="380" height="230" style="width:100%;max-width:380px;background:#020617;border:2px solid #334155;border-radius:12px;display:block;margin:0 auto;"></canvas>
     <div style="display:flex;justify-content:center;gap:10px;margin-top:10px;">
       <button class="btn btn-dark btn-sm" type="button" onpointerdown="moveArenaAvatar(-24,0)">⬅️ Left</button>
@@ -1204,7 +1204,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 </div>
-<script src="/game.js?v=62" defer></script>
+<script src="/game.js?v=63" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
