@@ -505,8 +505,50 @@ function createNewPack() {
   renderQB();
   if (typeof refreshModePackFilters === 'function') refreshModePackFilters();
 }
+function renameActivePack() {
+  const store = getPackStore();
+  const pid = store.activeId;
+  const pack = pid && store.packs && store.packs[pid];
+  if (!pack) {
+    alert('Select a pack first!');
+    return;
+  }
+  if (pack.locked) {
+    alert('Official Pro Packs cannot be renamed.');
+    return;
+  }
+  const nextTitle = prompt('Enter a new name for this question pack:', pack.title || '');
+  const clean = (nextTitle || '').trim();
+  if (!clean) return;
+  pack.title = clean.slice(0, 40);
+  savePackStore(store);
+  renderQB();
+  if (typeof refreshModePackFilters === 'function') refreshModePackFilters();
+}
 
-
+function exportActivePackCsv() {
+  const store = getPackStore();
+  const pid = store.activeId;
+  const pack = pid && store.packs && store.packs[pid];
+  if (!pack || !Array.isArray(pack.items) || !pack.items.length) {
+    alert('This pack has no questions to export yet!');
+    return;
+  }
+  const lines = ['Question,Answer'];
+  pack.items.forEach(function(item) {
+    const q = '"' + String(item.q || '').replace(/"/g, '""') + '"';
+    const a = '"' + String(item.a || '').replace(/"/g, '""') + '"';
+    lines.push(q + ',' + a);
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  const safeName = String(pack.title || 'double_sage_pack').replace(/[^a-zA-Z0-9_\-]+/g, '_');
+  a.href = URL.createObjectURL(blob);
+  a.download = safeName + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
 function deleteActivePack() {
   const store = getPackStore();
   const ids = Object.keys(store.packs);
