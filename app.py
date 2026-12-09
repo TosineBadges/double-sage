@@ -199,8 +199,12 @@ def generate_from_doc():
                         for m in mdata.get('models', [])
                         if 'generateContent' in m.get('supportedGenerationMethods', [])
                     ]
-                    flash_models = [c for c in candidates if 'flash' in c.lower() and 'lite' not in c.lower()]
-                    chosen_model = (flash_models or candidates or [''])[0]
+                    text_models = [
+                        c for c in candidates
+                        if not any(bad in c.lower() for bad in ('tts', 'audio', 'image', 'vision', 'embed', 'aqa', 'robotics', 'computer'))
+                    ]
+                    flash_models = [c for c in text_models if 'flash' in c.lower() and 'lite' not in c.lower()]
+                    chosen_model = (flash_models or text_models or [''])[0]
             except Exception as le:
                 ai_note = "Model list: " + str(le)[:90]
 
