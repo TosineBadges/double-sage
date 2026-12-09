@@ -2767,51 +2767,70 @@ function closePilitusArena() {
   idleSeconds = 0;
 }
 
+let pilitusBgImg = null;
+let sageHeroCleanCanvas = null;
+
+(function initPilitusArtAssets() {
+  const bg = new Image();
+  bg.src = '/static/pilitus_lobby_bg.png?v=1';
+  bg.onload = function() { pilitusBgImg = bg; };
+
+  const sp = new Image();
+  sp.src = '/static/sage_hero_sprite.png?v=1';
+  sp.onload = function() {
+    const off = document.createElement('canvas');
+    off.width = sp.width;
+    off.height = sp.height;
+    const octx = off.getContext('2d');
+    octx.drawImage(sp, 0, 0);
+    const imgData = octx.getImageData(0, 0, off.width, off.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      // Strip magenta (#FF00FF) chroma-key background
+      if (r > 180 && b > 180 && g < 110) {
+        d[i + 3] = 0;
+      }
+    }
+    octx.putImageData(imgData, 0, 0);
+    sageHeroCleanCanvas = off;
+  };
+})();
+
 function drawPilitusLobby() {
   const c = document.getElementById('pilitusCanvas');
   if (!c) return;
   const ctx = c.getContext('2d');
-  const now = Date.now() * 0.004;
+  ctx.clearRect(0, 0, c.width, c.height);
 
-  const bg = ctx.createRadialGradient(190, 115, 20, 190, 115, 230);
-  bg.addColorStop(0, '#1e293b');
-  bg.addColorStop(1, '#020617');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, c.width, c.height);
-
-  // Red carpet runners
-  ctx.fillStyle = 'rgba(185,28,28,0.32)';
-  ctx.beginPath(); ctx.moveTo(190, 220); ctx.lineTo(75, 92); ctx.lineTo(100, 92); ctx.lineTo(202, 220); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(190, 220); ctx.lineTo(280, 92); ctx.lineTo(305, 92); ctx.lineTo(178, 220); ctx.fill();
-
-  function drawDoor(x, y, w, h, title, colorHex) {
-    ctx.save();
-    ctx.shadowColor = colorHex;
-    ctx.shadowBlur = 12 + Math.sin(now * 2) * 4;
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, [26, 26, 4, 4]);
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = colorHex;
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(title, x + w / 2, y + 40);
-    ctx.fillStyle = colorHex;
-    ctx.font = 'bold 10px sans-serif';
-    ctx.fillText('WALK IN', x + w / 2, y + 56);
+  if (pilitusBgImg) {
+    ctx.drawImage(pilitusBgImg, 0, 0, c.width, c.height);
+  } else {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, c.width, c.height);
   }
 
-  drawDoor(36, 20, 92, 74, '🧠 TRIVIA', '#38bdf8');
-  drawDoor(252, 20, 92, 74, '🐝 SPELLING', '#facc15');
+  const px = arenaAvatarPos.x;
+  const py = arenaAvatarPos.y;
+  const bob = Math.abs(Math.cos(arenaWalkPhase)) * 3;
+  const tilt = Math.sin(arenaWalkPhase) * 0.08;
 
-  drawFullBodyHero(ctx, arenaAvatarPos.x, arenaAvatarPos.y, arenaWalkPhase, true, 0, false);
+  // Ground shadow under hero
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(px, py + 18, 15, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (sageHeroCleanCanvas) {
+    ctx.save();
+    ctx.translate(px, py - bob);
+    ctx.rotate(tilt);
+    ctx.drawImage(sageHeroCleanCanvas, -28, -32, 56, 56);
+    ctx.restore();
+  } else {
+    drawFullBodyHero(ctx, px, py, arenaWalkPhase, true, 0, false);
+  }
 }
-
 function triggerTableExchange(playerScored) {
   if (playerScored) {
     tableAnimState.bossRecoil = 22;
