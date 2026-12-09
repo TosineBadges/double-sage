@@ -2574,8 +2574,11 @@ function startVoiceAnswer(arena) {
 }
 // --- 20s IDLE QB BOX & PILITUS BOSS ARENA ---
 let idleSeconds = 0;
-let arenaAvatarPos = { x: 190, y: 185 };
-let arenaAnimFrame = null;
+let arenaAvatarPos = { x: 190, y: 192 };
+let arenaTargetPos = { x: 190, y: 192 };
+let arenaWalkPhase = 0;
+let arenaLoopId = null;
+let arenaAvatarImg = null;
 
 setInterval(function() {
   const homeEl = document.getElementById('homeView');
@@ -2607,104 +2610,218 @@ function openPilitusArena() {
   if (boxBtn) boxBtn.classList.add('hidden');
   if (!modal) return;
   modal.classList.remove('hidden');
-  arenaAvatarPos = { x: 190, y: 185 };
-  drawPilitusArena();
+  arenaAvatarPos = { x: 190, y: 192 };
+  arenaTargetPos = { x: 190, y: 192 };
+
+  // Load player's chosen Sage Avatar portrait for character head
+  if (typeof getAvatarSrc === 'function' && typeof getSelectedAvatar === 'function') {
+    const img = new Image();
+    img.src = getAvatarSrc(getSelectedAvatar(), 'neutral');
+    img.onload = function() { arenaAvatarImg = img; };
+  }
+
+  const c = document.getElementById('pilitusCanvas');
+  if (c && !c._tapBound) {
+    c._tapBound = true;
+    c.addEventListener('pointerdown', function(ev) {
+      const rect = c.getBoundingClientRect();
+      const scaleX = c.width / rect.width;
+      const scaleY = c.height / rect.height;
+      arenaTargetPos.x = Math.max(28, Math.min(352, (ev.clientX - rect.left) * scaleX));
+      arenaTargetPos.y = Math.max(48, Math.min(205, (ev.clientY - rect.top) * scaleY));
+    });
+  }
+
+  if (arenaLoopId) cancelAnimationFrame(arenaLoopId);
+  function tickArena() {
+    if (modal.classList.contains('hidden')) return;
+    const dx = arenaTargetPos.x - arenaAvatarPos.x;
+    const dy = arenaTargetPos.y - arenaAvatarPos.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 2) {
+      arenaAvatarPos.x += (dx / dist) * 3.4;
+      arenaAvatarPos.y += (dy / dist) * 3.4;
+      arenaWalkPhase += 0.28;
+    } else {
+      arenaWalkPhase = 0;
+    }
+    drawPilitusArena();
+
+    // Check Left Portal: Trivia (x: 32..132, y: 40..108)
+    if (arenaAvatarPos.y <= 104 && arenaAvatarPos.x >= 32 && arenaAvatarPos.x <= 132) {
+      closePilitusArena();
+      launchPilitusBossMatch('trivia');
+      return;
+    }
+    // Check Right Portal: Spelling Bee (x: 248..348, y: 40..108)
+    if (arenaAvatarPos.y <= 104 && arenaAvatarPos.x >= 248 && arenaAvatarPos.x <= 348) {
+      closePilitusArena();
+      launchPilitusBossMatch('spelling');
+      return;
+    }
+    arenaLoopId = requestAnimationFrame(tickArena);
+  }
+  arenaLoopId = requestAnimationFrame(tickArena);
 }
 
 function closePilitusArena() {
   const modal = document.getElementById('pilitusArenaModal');
   if (modal) modal.classList.add('hidden');
+  if (arenaLoopId) cancelAnimationFrame(arenaLoopId);
   idleSeconds = 0;
 }
 
 function moveArenaAvatar(dx, dy) {
-  const modal = document.getElementById('pilitusArenaModal');
-  if (!modal || modal.classList.contains('hidden')) return;
-  arenaAvatarPos.x = Math.max(26, Math.min(354, arenaAvatarPos.x + dx));
-  arenaAvatarPos.y = Math.max(35, Math.min(205, arenaAvatarPos.y + dy));
-  drawPilitusArena();
-
-  // Check Door 1: Trivia (Left Door x: 35..145, y: 20..85)
-  if (arenaAvatarPos.y <= 82 && arenaAvatarPos.x >= 35 && arenaAvatarPos.x <= 145) {
-    closePilitusArena();
-    launchPilitusBossMatch('trivia');
-  }
-  // Check Door 2: Spelling Bee (Right Door x: 235..345, y: 20..85)
-  else if (arenaAvatarPos.y <= 82 && arenaAvatarPos.x >= 235 && arenaAvatarPos.x <= 345) {
-    closePilitusArena();
-    launchPilitusBossMatch('spelling');
-  }
+  arenaTargetPos.x = Math.max(28, Math.min(352, arenaTargetPos.x + dx * 1.8));
+  arenaTargetPos.y = Math.max(48, Math.min(205, arenaTargetPos.y + dy * 1.8));
 }
 
 document.addEventListener('keydown', function(e) {
   const modal = document.getElementById('pilitusArenaModal');
   if (!modal || modal.classList.contains('hidden')) return;
-  if (e.key === 'ArrowLeft') moveArenaAvatar(-22, 0);
-  if (e.key === 'ArrowRight') moveArenaAvatar(22, 0);
-  if (e.key === 'ArrowUp') moveArenaAvatar(0, -22);
-  if (e.key === 'ArrowDown') moveArenaAvatar(0, 22);
+  if (e.key === 'ArrowLeft') moveArenaAvatar(-24, 0);
+  if (e.key === 'ArrowRight') moveArenaAvatar(24, 0);
+  if (e.key === 'ArrowUp') moveArenaAvatar(0, -24);
+  if (e.key === 'ArrowDown') moveArenaAvatar(0, 24);
 });
 
 function drawPilitusArena() {
   const c = document.getElementById('pilitusCanvas');
   if (!c) return;
   const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, c.width, c.height);
+  const now = Date.now() * 0.004;
 
-  // Floor grid
-  ctx.strokeStyle = '#1e293b';
+  // Stone dungeon floor gradient
+  const bg = ctx.createRadialGradient(190, 115, 20, 190, 115, 230);
+  bg.addColorStop(0, '#1e293b');
+  bg.addColorStop(1, '#020617');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Subtle stone tile perspective lines
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
   ctx.lineWidth = 1;
-  for (let gx = 0; gx < c.width; gx += 38) {
-    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height); ctx.stroke();
+  for (let gx = 0; gx <= c.width; gx += 38) {
+    ctx.beginPath(); ctx.moveTo(gx, 70); ctx.lineTo(gx, c.height); ctx.stroke();
   }
-  for (let gy = 0; gy < c.height; gy += 38) {
+  for (let gy = 70; gy <= c.height; gy += 32) {
     ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(c.width, gy); ctx.stroke();
   }
 
-  // Door 1: Trivia
-  ctx.fillStyle = '#1e3a8a';
-  ctx.fillRect(40, 16, 100, 66);
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(40, 16, 100, 66);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('🚪 TRIVIA', 90, 46);
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = '10px sans-serif';
-  ctx.fillText('DOOR', 90, 62);
-
-  // Door 2: Spelling Bee
-  ctx.fillStyle = '#422006';
-  ctx.fillRect(240, 16, 100, 66);
-  ctx.strokeStyle = '#facc15';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(240, 16, 100, 66);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('🚪 SPELLING', 290, 46);
-  ctx.fillStyle = '#facc15';
-  ctx.font = '10px sans-serif';
-  ctx.fillText('DOOR', 290, 62);
-
-  // Boss PILITUS Emblem in Center Top
-  ctx.fillStyle = '#f87171';
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('👹 PILITUS AWAITS', 190, 32);
-
-  // Player Avatar Token
+  // Red carpet runners toward both doors
+  ctx.fillStyle = 'rgba(185,28,28,0.28)';
   ctx.beginPath();
-  ctx.arc(arenaAvatarPos.x, arenaAvatarPos.y, 18, 0, Math.PI * 2);
-  ctx.fillStyle = '#22c55e';
+  ctx.moveTo(190, 215); ctx.lineTo(82, 95); ctx.lineTo(105, 95); ctx.lineTo(202, 215);
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = '#ffffff';
-  ctx.stroke();
-  ctx.font = '18px sans-serif';
-  ctx.fillText('🧙', arenaAvatarPos.x, arenaAvatarPos.y + 6);
-}
+  ctx.beginPath();
+  ctx.moveTo(190, 215); ctx.lineTo(275, 95); ctx.lineTo(298, 95); ctx.lineTo(178, 215);
+  ctx.fill();
 
+  // Helper to draw arched glowing portal doors
+  function drawPortalDoor(x, y, w, h, title, colorHex, glowRgba) {
+    ctx.save();
+    ctx.shadowColor = colorHex;
+    ctx.shadowBlur = 14 + Math.sin(now * 2) * 4;
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, [28, 28, 4, 4]);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = colorHex;
+    ctx.stroke();
+
+    // Inner swirling portal energy
+    const pGrad = ctx.createLinearGradient(x, y, x, y + h);
+    pGrad.addColorStop(0, glowRgba);
+    pGrad.addColorStop(1, 'rgba(2,6,23,0.9)');
+    ctx.fillStyle = pGrad;
+    ctx.beginPath();
+    ctx.roundRect(x + 5, y + 5, w - 10, h - 8, [22, 22, 2, 2]);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, x + w / 2, y + 42);
+    ctx.fillStyle = colorHex;
+    ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('ENTER PORTAL', x + w / 2, y + 58);
+  }
+
+  drawPortalDoor(36, 22, 92, 76, '🧠 TRIVIA', '#38bdf8', 'rgba(56,189,248,0.45)');
+  drawPortalDoor(252, 22, 92, 76, '🐝 SPELLING', '#facc15', 'rgba(250,204,21,0.45)');
+
+  // PILITUS Boss Guarding the Center Throne
+  const bossBob = Math.sin(now * 1.5) * 2.5;
+  ctx.save();
+  ctx.shadowColor = '#ef4444';
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = '#7f1d1d';
+  ctx.beginPath();
+  ctx.roundRect(172, 46 + bossBob, 36, 36, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+  ctx.font = '24px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('👹', 190, 72 + bossBob);
+  ctx.fillStyle = '#fca5a5';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('BOSS PILITUS', 190, 22);
+
+  // Full-Body Walkable Player Character
+  const px = arenaAvatarPos.x;
+  const py = arenaAvatarPos.y;
+  const swing = Math.sin(arenaWalkPhase) * 5;
+  const bob = Math.abs(Math.cos(arenaWalkPhase)) * 2.5;
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.beginPath();
+  ctx.ellipse(px, py + 16, 13, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Animated legs
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(px - 4, py + 4 - bob); ctx.lineTo(px - 6, py + 15 + swing); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px + 4, py + 4 - bob); ctx.lineTo(px + 6, py + 15 - swing); ctx.stroke();
+
+  // Hero torso & cape
+  ctx.fillStyle = '#1d4ed8';
+  ctx.beginPath();
+  ctx.roundRect(px - 9, py - 10 - bob, 18, 16, 5);
+  ctx.fill();
+
+  // Animated arms
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(px - 9, py - 7 - bob); ctx.lineTo(px - 14, py + 2 - swing); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px + 9, py - 7 - bob); ctx.lineTo(px + 14, py + 2 + swing); ctx.stroke();
+
+  // Player's actual Sage Avatar portrait as character head
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(px, py - 19 - bob, 12, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.fillStyle = '#0f172a';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#facc15';
+  ctx.stroke();
+  if (arenaAvatarImg) {
+    ctx.clip();
+    ctx.drawImage(arenaAvatarImg, px - 12, py - 31 - bob, 24, 24);
+  } else {
+    ctx.font = '14px sans-serif';
+    ctx.fillText('🧙', px, py - 14 - bob);
+  }
+  ctx.restore();
+}
 function launchPilitusBossMatch(doorStyle) {
   const packs = getAllAvailablePacks();
   const poolKey = (doorStyle === 'spelling') ? 'spelling' : 'naija';
