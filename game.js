@@ -2941,12 +2941,39 @@ function drawPilitusTableStage() {
   ctx.textAlign = 'center';
   ctx.fillText(tableAnimState.bannerText, 190, 18);
 }
-
 function launchPilitusBossMatch(doorStyle) {
-  const packs = getAllAvailablePacks();
-  const poolKey = (doorStyle === 'spelling') ? 'spelling' : 'naija';
-  const rawItems = (packs[poolKey] && packs[poolKey].items) ? packs[poolKey].items.slice() : [];
-  if (!rawItems.length) return;
+  const packs = (typeof getAllAvailablePacks === 'function') ? getAllAvailablePacks() : {};
+  let rawItems = [];
+
+  Object.keys(packs).forEach(function(k) {
+    const p = packs[k];
+    if (!p || !Array.isArray(p.items)) return;
+    const isSpellPack = (p.type === 'spelling') || k.toLowerCase().indexOf('spell') !== -1 || String(p.title || '').toLowerCase().indexOf('spell') !== -1;
+    if (doorStyle === 'spelling' && isSpellPack) {
+      rawItems = rawItems.concat(p.items);
+    } else if (doorStyle !== 'spelling' && !isSpellPack) {
+      rawItems = rawItems.concat(p.items);
+    }
+  });
+
+  // Fallback pool so PILITUS always has sharp questions ready
+  if (!rawItems.length) {
+    rawItems = (doorStyle === 'spelling') ? [
+      { q: 'Spell the word meaning extreme fear of confined spaces', a: 'CLAUSTROPHOBIA' },
+      { q: 'Spell the word for a recurring compulsion to steal', a: 'KLEPTOMANIA' },
+      { q: 'Spell the word for a sharp, rhythmic musical beat', a: 'RHYTHM' },
+      { q: 'Spell the word meaning occurring every two years', a: 'BIENNIAL' },
+      { q: 'Spell the word for an official pardon for political offenses', a: 'AMNESTY' },
+      { q: 'Spell the word meaning able to use both hands equally well', a: 'AMBIDEXTROUS' }
+    ] : [
+      { q: 'Which Nigerian city is known as the Rock City?', a: 'Abeokuta' },
+      { q: 'What is the chemical symbol for Gold?', a: 'Au' },
+      { q: 'Which planet is closest to the Sun?', a: 'Mercury' },
+      { q: 'How many states are in Nigeria?', a: '36' },
+      { q: 'Who wrote the novel Things Fall Apart?', a: 'Chinua Achebe' },
+      { q: 'What is the largest ocean on Earth?', a: 'Pacific Ocean' }
+    ];
+  }
 
   for (let i = rawItems.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -2958,6 +2985,7 @@ function launchPilitusBossMatch(doorStyle) {
     style: doorStyle,
     diff: 'grandmaster',
     items: bossItems,
+    usedIdx: [],
     round: 0,
     totalRounds: bossItems.length,
     userScore: 0,
