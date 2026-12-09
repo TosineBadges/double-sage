@@ -2769,15 +2769,32 @@ function closePilitusArena() {
 
 let pilitusBgImg = null;
 let sageHeroCleanCanvas = null;
-
 (function initPilitusArtAssets() {
-  const bg = new Image();
-  bg.src = '/static/pilitus_lobby_bg.png?v=1';
-  bg.onload = function() { pilitusBgImg = bg; };
+  function tryLoadImage(urls, onReady) {
+    if (!urls.length) return;
+    const img = new Image();
+    img.src = urls[0];
+    img.onload = function() { onReady(img); };
+    img.onerror = function() { tryLoadImage(urls.slice(1), onReady); };
+  }
 
-  const sp = new Image();
-  sp.src = '/static/sage_hero_sprite.png?v=1';
-  sp.onload = function() {
+  tryLoadImage([
+    '/static/pilitus_lobby_bg.jpg?v=3',
+    '/static/pilitus_lobby_bg.jpf?v=3',
+    '/static/pilitus_lobby_bg.jpeg?v=3',
+    '/static/pilitus_lobby_bg.png?v=3',
+    '/static/pilitus_lobby_bg.JPG?v=3',
+    '/static/pilitus_lobby_bg.JPF?v=3'
+  ], function(img) { pilitusBgImg = img; });
+
+  tryLoadImage([
+    '/static/sage_hero_sprite.jpg?v=3',
+    '/static/sage_hero_sprite.jpf?v=3',
+    '/static/sage_hero_sprite.jpeg?v=3',
+    '/static/sage_hero_sprite.png?v=3',
+    '/static/sage_hero_sprite.JPG?v=3',
+    '/static/sage_hero_sprite.JPF?v=3'
+  ], function(sp) {
     const off = document.createElement('canvas');
     off.width = sp.width;
     off.height = sp.height;
@@ -2787,14 +2804,14 @@ let sageHeroCleanCanvas = null;
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
       const r = d[i], g = d[i + 1], b = d[i + 2];
-      // Strip magenta (#FF00FF) chroma-key background
-      if (r > 180 && b > 180 && g < 110) {
+      // Strip magenta chroma-key background (including JPEG compression edges)
+      if (r > 165 && b > 165 && g < 125) {
         d[i + 3] = 0;
       }
     }
     octx.putImageData(imgData, 0, 0);
     sageHeroCleanCanvas = off;
-  };
+  });
 })();
 
 function drawPilitusLobby() {
