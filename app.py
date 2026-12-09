@@ -1206,7 +1206,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 </div>
-<script src="/game.js?v=64" defer></script>
+<script src="/game.js?v=65" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
