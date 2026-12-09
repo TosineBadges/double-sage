@@ -604,7 +604,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="google-site-verification" content="DqbTl5Xqf8ETz3PRIwKS1010gTzP1n3pcM0iDUoSA5c" />
 <title>Double Sage — Online Multiplayer Trivia & Word Game</title>
-<meta name="description" content="Play Double Sage online! Create live multiplayer trivia rooms with friends, battle Sage Bot slo, or iport cstom question packs">
+<meta name="description" content="Play Double Sage online! Create live multiplayer trivia and spelling bee rooms with friends, battle Sage Bot, or import custom question packs">
 <script src="https://jsdelivr.net" defer></script>
 <style>
   :root { --bg:#090d16; --card:#121826; --card2:#1a2234; --accent:#38bdf8; --gold:#facc15; --green:#22c55e; --red:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
