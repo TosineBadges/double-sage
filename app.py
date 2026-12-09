@@ -1107,7 +1107,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <option value="spelling">🐝 Spelling</option>
       </select>
       <button class="btn btn-primary btn-sm" type="button" onclick="createNewPack()">➕ New Pack</button>
-      <button class="btn btn-red btn-sm" type="button" onclick="deleteActivePack()">🗑</button>
+      <button class="btn btn-dark btn-sm" type="button" title="Rename Pack" onclick="renameActivePack()">✏️ Rename</button>
+      <button class="btn btn-dark btn-sm" type="button" title="Download Pack as CSV" onclick="exportActivePackCsv()">📥 Export CSV</button>
+      <button class="btn btn-red btn-sm" type="button" title="Delete Pack" onclick="deleteActivePack()">🗑</button>
     </div>
     <label>Add Question to Current Pack</label>
     <input id="qbQInput" placeholder="Enter question">
@@ -1166,7 +1168,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </div>
 
-<script src="/game.js?v=59" defer></script>
+<script src="/game.js?v=60" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
