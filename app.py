@@ -887,7 +887,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <label>Your Name</label>
             <input id="joinNameInput" placeholder="Enter your name" maxlength="24" oninput="syncPlayerName(this.value)">
           </div>
-          </div>
           <div>
             <label>Room Code</label>
             <input id="joinCodeInput" placeholder="ABCD" maxlength="4" style="text-transform:uppercase;">
