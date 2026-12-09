@@ -2202,7 +2202,7 @@ function runBotTurn() {
     const item = pickUnusedBotItem();
     botState.currentQ = item.q;
     botState.currentA = item.a;
-    const isSpell = (botState.style === 'spelling' || document.getElementById('botPackSelect').value === 'pro:spelling');
+       const isSpell = (botState.style === 'spelling' || (!botState.isBoss && document.getElementById('botPackSelect').value === 'pro:spelling'));
     if (isSpell) {
       document.getElementById('botQuestionText').textContent = '🐝 SPELLING BEE: Listen carefully and spell the word! (' + item.a.length + ' letters)';
       speakSpellingWord(item.q, item.a);
@@ -2980,12 +2980,11 @@ function launchPilitusBossMatch(doorStyle) {
     const tmp = rawItems[i]; rawItems[i] = rawItems[j]; rawItems[j] = tmp;
   }
   const bossItems = rawItems.slice(0, 6);
-
-  botState = {
+    botState = {
     style: doorStyle,
     diff: 'grandmaster',
     items: bossItems,
-    usedIdx: [],
+    used: {},
     round: 0,
     totalRounds: bossItems.length,
     userScore: 0,
