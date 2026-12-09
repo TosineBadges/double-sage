@@ -187,52 +187,57 @@ def generate_from_doc():
     items = []
     used_ai = False
     ai_note = ''
-
     if api_key:
         prompt = (
-            "You are an expert exam question writer for Double Sage, a competitive comprehension quiz game "
-            "where players type exact answers using letter-and-digit count hints.\n"
-            "Read the passage or study notes below and create 15 sharp, thought-provoking comprehension questions "
-            "that test real understanding of the facts, concepts, causes, people, dates, and definitions in the text.\n\n"
+            "You are a senior exam & quiz master for Double Sage, a competitive comprehension game where players "
+            "type exact answers using letter-and-digit count hints.\n"
+            "Carefully read the study material below and write 15 sharp, meaningful comprehension questions "
+            "testing key facts, definitions, cause-and-effect, people, rules, steps, and figures from the text.\n\n"
             "STRICT RULES:\n"
-            "1. Write full, natural exam questions starting with What, Who, Which, Where, When, How, or Name (NEVER write 'Fill in the blank').\n"
-            "2. Every answer MUST be 1 to 3 words maximum (an exact keyword, name, number, year, or concept directly supported by the text).\n"
-            "3. Spread questions evenly across the entire document from start to finish.\n"
-            "4. Return ONLY a valid JSON array of objects with keys \"q\" and \"a\", with no extra text.\n\n"
-            "DOCUMENT TEXT:\n" + doc_text
+            "1. Every question MUST be a clear, natural exam question starting with What, Who, Which, Where, When, How, or Name.\n"
+            "2. NEVER write 'Fill in the blank' or 'Complete this statement'.\n"
+            "3. Every answer MUST be 1 to 3 words maximum (an exact term, name, number, or concept directly from the document).\n"
+            "4. Cover the entire document evenly from beginning to end.\n"
+            "5. Return ONLY a valid JSON array of objects with keys \"q\" and \"a\", with no markdown or extra text.\n\n"
+            "STUDY MATERIAL:\n" + doc_text
         )
         payload = json.dumps({
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.35, "responseMimeType": "application/json"}
         }).encode('utf-8')
         domain = "generativelanguage" + ".googleapis.com"
-        url = "https://" + domain + "/v1beta/models/gemini-2.5-flash:generateContent"
-        req = urllib.request.Request(
-            url,
-            data=payload,
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": api_key
-            }
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=28) as resp:
-                body = json.loads(resp.read().decode('utf-8'))
-                raw_out = body['candidates'][0]['content']['parts'][0]['text'].strip()
-                raw_out = re.sub(r'^```json\s*|\s*```$', '', raw_out, flags=re.IGNORECASE).strip()
-                parsed = json.loads(raw_out)
-                if isinstance(parsed, list):
-                    for row in parsed:
-                        q_txt = str(row.get('q') or '').strip()
-                        a_txt = str(row.get('a') or '').strip()
-                        if q_txt and a_txt and len(a_txt) <= 45:
-                            items.append({'q': q_txt, 'a': a_txt})
-                if items:
-                    used_ai = True
-        except Exception as exc:
-            ai_note = str(exc)[:90]
-            items = []
-
+        for model_name in ("gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.6-flash"):
+            url = "https://" + domain + "/v1beta/models/" + model_name + ":generateContent"
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key
+                }
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=28) as resp:
+                    body = json.loads(resp.read().decode('utf-8'))
+                    raw_out = body['candidates'][0]['content']['parts'][0]['text'].strip()
+                    raw_out = re.sub(r'^```json\s*|\s*```$', '', raw_out, flags=re.IGNORECASE).strip()
+                    parsed = json.loads(raw_out)
+                    if isinstance(parsed, list):
+                        for row in parsed:
+                            q_txt = str(row.get('q') or '').strip()
+                            a_txt = str(row.get('a') or '').strip()
+                            if q_txt and a_txt and len(a_txt) <= 45:
+                                items.append({'q': q_txt, 'a': a_txt})
+                    if items:
+                        used_ai = True
+                        break
+            except urllib.error.HTTPError as he:
+                err_body = he.read().decode('utf-8', errors='ignore')
+                ai_note = f"{model_name} HTTP {he.code}: {err_body[:110]}"
+                items = []
+            except Exception as exc:
+                ai_note = f"{model_name}: {str(exc)[:100]}"
+                items = []
     if not items:
         items = offline_fallback_qa(doc_text, 15)
 
