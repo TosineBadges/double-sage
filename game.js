@@ -2154,7 +2154,17 @@ function exitBotMatch(skipConfirm) {
 }
 function updateBotScores() {
   if (!botState) return;
-  document.getElementById('botRoundBadge').textContent = 'Round ' + botState.round + '/' + botState.totalRounds;
+  document.getElementById('botRoundBadge').textContent = 'ROUND ' + botState.round + ' OF ' + botState.totalRounds;
+  const progWrap = document.getElementById('duelProgBars');
+  if (progWrap) {
+    const total = Math.max(1, botState.totalRounds || 6);
+    const current = Math.max(1, botState.round || 1);
+    let barsHtml = '';
+    for (let r = 1; r <= total; r++) {
+      barsHtml += '<div class="duel-prog-seg' + (r <= current ? ' active' : '') + '"></div>';
+    }
+    progWrap.innerHTML = barsHtml;
+  }
   document.getElementById('botPlayerScore').textContent = botState.userScore + ' pts';
   document.getElementById('botAiScore').textContent = botState.botScore + ' pts';
   const uAv = document.getElementById('botUserAvImg');
