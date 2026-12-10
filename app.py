@@ -2152,6 +2152,25 @@ padding: 18px 18px 28px;
     });
   })();
 </script>
+<!-- MOBILE FIXED BOTTOM NAV BAR -->
+<nav class="mobile-bottom-nav">
+  <button class="m-nav-item active" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <span class="m-nav-icon">🎮</span>
+    <span>Play</span>
+  </button>
+  <button class="m-nav-item" type="button" onclick="openQBModal()">
+    <span class="m-nav-icon">📚</span>
+    <span>Packs</span>
+  </button>
+  <button class="m-nav-item" type="button" onclick="toggleCreatorBar()">
+    <span class="m-nav-icon">🏆</span>
+    <span>Tournaments</span>
+  </button>
+  <button class="m-nav-item" type="button" onclick="openHowToPlay()">
+    <span class="m-nav-icon">❓</span>
+    <span>How to play</span>
+  </button>
+</nav>
 </body>
 </html>
 """
@@ -2159,6 +2178,3 @@ padding: 18px 18px 28px;
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 10000))
     app.run(host='0.0.0.0', port=port)
-
-
-
