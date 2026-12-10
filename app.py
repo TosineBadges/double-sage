@@ -1386,11 +1386,146 @@ border-radius: 22px 22px 0 0;
 padding: 18px 18px 28px;
 }
 }
-/* EXISTING SPLASH, MODALS & VICTORY POSTER STYLES */
-#introOverlay { position:fixed; inset:0; background:#050811; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; }
-#introSlideImg { max-width:92%; max-height:62vh; border-radius:18px; box-shadow:0 12px 40px rgba(56,189,248,0.35); object-fit:contain; pointer-events:none; }
-#introTitle { margin-top:14px; font-size:22px; font-weight:900; color:var(--gold); pointer-events:none; }
-#skipIntroBtn { position:fixed; top:16px; right:16px; z-index:2147483647; cursor:pointer; background:var(--gold); color:#000; border:none; padding:10px 18px; border-radius:999px; font-weight:900; font-size:14px; }
+  /* FULL-BLEED INTRO SPLASH (DESKTOP & PHONE MOCKUP MATCH) */
+  #introOverlay {
+    position: fixed;
+    inset: 0;
+    background: #060913;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36px 20px 28px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .intro-art-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 48%;
+    opacity: 0.92;
+    pointer-events: none;
+  }
+  .intro-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(6, 9, 19, 0.88) 0%,
+      rgba(6, 9, 19, 0.25) 34%,
+      rgba(6, 9, 19, 0.22) 66%,
+      rgba(6, 9, 19, 0.94) 100%
+    );
+    pointer-events: none;
+  }
+  .intro-top-head {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+  }
+  .intro-logo-title {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  .intro-logo-gold {
+    color: #facc15;
+    text-shadow: 0 0 28px rgba(250, 204, 21, 0.45);
+  }
+  .intro-logo-silver {
+    color: #e2e8f0;
+    text-shadow: 0 0 24px rgba(148, 163, 184, 0.35);
+  }
+  .intro-tagline {
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 3.5px;
+    color: #cbd5e1;
+    text-transform: uppercase;
+  }
+  .intro-bottom-dock {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .intro-phone-pills {
+    display: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .intro-mini-pill {
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(8px);
+    color: #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .intro-cta-frame {
+    padding: 6px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(250, 204, 21, 0.38);
+    background: rgba(250, 204, 21, 0.05);
+    width: 100%;
+    max-width: 310px;
+  }
+  .intro-cta-btn {
+    width: 100%;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #eab308, #facc15);
+    color: #140e00;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 8px 26px rgba(250, 204, 21, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.15s;
+  }
+  .intro-cta-btn:hover { transform: scale(1.02); }
+  .intro-sub-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+  @media (max-width: 768px) {
+    #introOverlay { padding: 34px 18px 26px; }
+    .intro-logo-title { font-size: 36px; letter-spacing: 1.2px; }
+    .intro-tagline { font-size: 11px; letter-spacing: 2.2px; margin-top: 8px; }
+    .intro-art-bg { object-fit: contain; object-position: center 42%; }
+    .intro-phone-pills { display: flex; }
+    .intro-desktop-only { display: none; }
+    .intro-cta-frame { max-width: 100%; }
+  }
 .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; display:flex; align-items:center; justify-content:center; padding:16px; }
 .modal-box { background:var(--card); border:1px solid #334155; border-radius:16px; max-width:520px; width:100%; max-height:85vh; overflow-y:auto; padding:18px; }
 .victory-poster { background:radial-gradient(circle at top,#1e293b 0%,#090d16 85%); border:2px solid var(--gold); border-radius:18px; padding:20px 16px; text-align:center; box-shadow:0 0 30px rgba(250,204,21,0.25); margin-bottom:14px; }
@@ -1399,22 +1534,6 @@ padding: 18px 18px 28px;
 .victory-winner { font-size:28px; font-weight:900; color:var(--gold); margin:6px 0; }
 .victory-score-pill { display:inline-block; background:rgba(34,197,94,0.15); border:1px solid var(--green); color:var(--green); font-weight:900; font-size:16px; padding:6px 16px; border-radius:999px; margin:6px 0 12px; }
 .victory-share-box { background:#0b1120; border:1px solid #334155; border-radius:12px; padding:10px; text-align:left; margin-top:10px; }
-@keyframes clashLeft { 0% { opacity: 0; transform: translateX(-55px) scale(0.8); } 75% { opacity: 1; transform: translateX(4px) scale(1.03); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
-@keyframes clashRight { 0% { opacity: 0; transform: translateX(55px) scale(0.8); } 75% { opacity: 1; transform: translateX(-4px) scale(1.03); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
-@keyframes sparkPop { 0%, 40% { opacity: 0; transform: scale(0.3); } 75% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes sageBar { 0% { width: 0%; } 100% { width: 100%; } }
-.splash-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18; filter: blur(2px); pointer-events: none; }
-.splash-card { position: relative; z-index: 2; max-width: 370px; width: 100%; padding: 26px 20px; border-radius: 24px; background: rgba(15, 23, 42, 0.9); border: 2px solid var(--gold); backdrop-filter: blur(8px); }
-.double-emblem-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
-.sage-face-frame { width: 82px; height: 82px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #0f172a; }
-.sage-face-frame img { width: 100%; height: 100%; object-fit: cover; transform: scale(2.15); }
-.sage-face-left { border: 3px solid var(--accent); box-shadow: 0 0 22px rgba(56,189,248,0.55); animation: clashLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.sage-face-left img { object-position: 22% 28%; }
-.sage-face-right { border: 3px solid var(--gold); box-shadow: 0 0 22px rgba(250,204,21,0.55); animation: clashRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.sage-face-right img { object-position: 78% 28%; }
-.clash-bolt { font-size: 28px; animation: sparkPop 1s ease-out forwards; }
-.splash-progress { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 14px 0 16px; }
-.splash-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); animation: sageBar 2.8s linear forwards; }
 @keyframes sageWinBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.08); } }
 @keyframes sageLoseShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
 .mini-avatar { width: 32px; height: 32px; border-radius: 50%; vertical-align: middle; margin-right: 8px; border: 2px solid var(--accent); background: #0f172a; transition: 0.2s; }
@@ -1426,25 +1545,31 @@ padding: 18px 18px 28px;
 </head>
 <body>
 <div id="introOverlay" onclick="closeIntroNow()">
-  <img class="splash-bg" src="/double_sage_battle.jpg" alt="" onerror="this.style.display='none'">
-  <div class="splash-card">
-    <div class="double-emblem-row">
-      <div class="sage-face-frame sage-face-left">
-        <img src="/double_sage_battle.jpg" alt="Left Sage" onerror="this.parentElement.style.display='none'">
-      </div>
-      <div class="clash-bolt">⚔️</div>
-      <div class="sage-face-frame sage-face-right">
-        <img src="/double_sage_battle.jpg" alt="Right Sage" onerror="this.parentElement.style.display='none'">
-      </div>
+  <img class="intro-art-bg" src="/double_sage_battle_2.jpg" alt="Double Sage Clash" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='/double_sage_battle.jpg';}else{this.style.display='none';}">
+  <div class="intro-vignette"></div>
+
+  <div class="intro-top-head">
+    <h1 class="intro-logo-title"><span class="intro-logo-gold">DOUBLE</span> <span class="intro-logo-silver">SAGE</span></h1>
+    <div class="intro-tagline">OUTSMART. OUTGUESS. OUTSCORE.</div>
+  </div>
+
+  <div class="intro-bottom-dock">
+    <div class="intro-phone-pills">
+      <span class="intro-mini-pill">🕒 Beat the clock</span>
+      <span class="intro-mini-pill">👥 1v1 or up to 10</span>
+      <span class="intro-mini-pill">Aa Trivia &amp; spelling</span>
     </div>
-    <div style="font-size:11px;font-weight:800;letter-spacing:2.5px;color:var(--accent);text-transform:uppercase;">TWO MINDS • ONE CROWN</div>
-    <div style="font-size:28px;font-weight:900;color:var(--gold);margin:4px 0;">DOUBLE SAGE</div>
-    <div style="font-size:13px;color:#cbd5e1;">Outsmart Rivals • Beat The Clock • Claim Victory</div>
-    <div class="splash-progress"><div class="splash-fill"></div></div>
-    <button type="button" class="btn btn-gold" style="margin-top:0;font-size:16px;letter-spacing:0.5px;" onclick="closeIntroNow()">⚔️ TAP TO ENTER ARENA</button>
+
+    <div class="intro-cta-frame">
+      <button type="button" class="intro-cta-btn" onclick="closeIntroNow()">⚔️ TAP TO ENTER ARENA</button>
+    </div>
+
+    <div class="intro-sub-row">
+      <span>🔊 Tap to start with sound</span>
+      <span class="intro-desktop-only">Free to play · No sign-up</span>
+    </div>
   </div>
 </div>
-
 <script>
   (function() {
     window.closeIntroNow = function() {
