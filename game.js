@@ -2892,62 +2892,154 @@ function drawPilitusTableStage() {
   const c = document.getElementById('pilitusTableCanvas');
   if (!c) return;
   const ctx = c.getContext('2d');
+  const now = Date.now() * 0.005;
   ctx.clearRect(0, 0, c.width, c.height);
 
-  // Chamber background
-  ctx.fillStyle = '#090d16';
+  // 1. Atmospheric Torchlit Dungeon Chamber Background
+  const bg = ctx.createRadialGradient(190, 75, 16, 190, 75, 220);
+  bg.addColorStop(0, '#271722');
+  bg.addColorStop(0.55, '#111625');
+  bg.addColorStop(1, '#060911');
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // Left & Right Exit Doors
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(4, 24, 26, 96);
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(4, 24, 26, 96);
+  // Subtle stone floor & horizon line
+  ctx.fillStyle = '#0a0e17';
+  ctx.fillRect(0, 108, c.width, 37);
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, 108);
+  ctx.lineTo(c.width, 108);
+  ctx.stroke();
 
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(350, 24, 26, 96);
-  ctx.strokeStyle = '#ef4444';
-  ctx.strokeRect(350, 24, 26, 96);
+  // 2. Arched Left & Right Exit Doors (for Kick-Out Ending)
+  function drawExitArch(x, borderCol) {
+    ctx.fillStyle = '#161e2e';
+    ctx.beginPath();
+    ctx.roundRect(x, 26, 26, 82, [13, 13, 0, 0]);
+    ctx.fill();
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Iron door handle
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(x + 19, 72, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  drawExitArch(6, '#38bdf8');
+  drawExitArch(348, '#ef4444');
 
-  // Compute positions (including dramatic kick-out flight!)
-  let px = 112 + tableAnimState.playerRecoil;
-  let bx = 268 + tableAnimState.bossRecoil;
+  // 3. Flickering Wall Torches
+  function drawWallFlame(fx, fy) {
+    const flick = Math.sin(now * 3 + fx) * 1.5;
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(fx - 2, fy, 4, 12);
+    ctx.save();
+    ctx.shadowColor = '#f97316';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(fx, fy - 3, 4.5 + flick * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  drawWallFlame(46, 44);
+  drawWallFlame(334, 44);
+
+  // 4. Compute Fighter Positions & Kick-Out Arc
+  let px = 110 + tableAnimState.playerRecoil;
+  let bx = 270 + tableAnimState.bossRecoil;
   let py = 86;
   let by = 86;
 
   if (tableAnimState.kickWinner === 'player') {
-    // Player lunges to center, PILITUS flies out the right exit door!
-    px = 112 + Math.min(95, tableAnimState.kickProgress * 140);
-    bx = 268 + tableAnimState.kickProgress * 130;
+    px = 110 + Math.min(95, tableAnimState.kickProgress * 140);
+    bx = 270 + tableAnimState.kickProgress * 130;
     by = 86 - Math.sin(tableAnimState.kickProgress * Math.PI) * 34;
   } else if (tableAnimState.kickWinner === 'boss') {
-    // PILITUS lunges to center, Player flies out the left exit door!
-    bx = 268 - Math.min(95, tableAnimState.kickProgress * 140);
-    px = 112 - tableAnimState.kickProgress * 130;
+    bx = 270 - Math.min(95, tableAnimState.kickProgress * 140);
+    px = 110 - tableAnimState.kickProgress * 130;
     py = 86 - Math.sin(tableAnimState.kickProgress * Math.PI) * 34;
   }
 
-  // Draw Player (Left) & PILITUS (Right) face-to-face
-  drawFullBodyHero(ctx, px, py, 0, true, tableAnimState.playerRecoil, false);
+  // 5. Draw Wizard Hero (Left) & Horned PILITUS Boss (Right)
+  if (typeof sageHeroCleanCanvas !== 'undefined' && sageHeroCleanCanvas) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(px, py + 20, 15, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(sageHeroCleanCanvas, px - 26, py - 30, 52, 52);
+    ctx.restore();
+  } else {
+    drawFullBodyHero(ctx, px, py, 0, true, tableAnimState.playerRecoil, false);
+  }
   drawFullBodyHero(ctx, bx, by, 0, false, tableAnimState.bossRecoil, true);
 
-  // Showdown Table set right between them
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(148, 86, 84, 10);
+  // Impact Shockwave Burst on Hit/Miss
+  if (tableAnimState.bossRecoil > 0 || tableAnimState.playerRecoil < 0) {
+    const hitX = tableAnimState.bossRecoil > 0 ? bx - 14 : px + 14;
+    ctx.save();
+    ctx.strokeStyle = tableAnimState.bossRecoil > 0 ? '#38bdf8' : '#ef4444';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(hitX, 74, 16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 6. Carved Mahogany & Gold-Trimmed Showdown Table
+  const tableGrad = ctx.createLinearGradient(142, 82, 142, 118);
+  tableGrad.addColorStop(0, '#92400e');
+  tableGrad.addColorStop(0.35, '#78350f');
+  tableGrad.addColorStop(1, '#3b1506');
+
+  // Table pedestal legs
+  ctx.fillStyle = '#2d0f04';
+  ctx.fillRect(156, 94, 10, 24);
+  ctx.fillRect(214, 94, 10, 24);
+
+  // Beveled table body
+  ctx.fillStyle = tableGrad;
+  ctx.beginPath();
+  ctx.roundRect(142, 82, 96, 14, 4);
+  ctx.fill();
   ctx.strokeStyle = '#facc15';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(148, 86, 84, 10);
-  // Table legs
-  ctx.fillStyle = '#451a03';
-  ctx.fillRect(158, 96, 8, 24);
-  ctx.fillRect(214, 96, 8, 24);
+  ctx.stroke();
 
-  // Top action banner
+  // Glowing arcane runes etched along front apron
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 8px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('✦ ⚔ ✦', 190, 92);
+
+  // Tabletop Props: Ancient Tome + Flickering Brass Candle
+  ctx.fillStyle = '#1e3a8a';
+  ctx.fillRect(160, 77, 18, 5);
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(160, 77, 18, 5);
+
+  // Brass candle & flame
+  ctx.fillStyle = '#eab308';
+  ctx.fillRect(206, 73, 4, 9);
+  ctx.save();
+  ctx.shadowColor = '#facc15';
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.arc(208, 70, 2.6 + Math.sin(now * 4) * 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 7. Top Action Banner
   ctx.fillStyle = '#facc15';
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(tableAnimState.bannerText, 190, 18);
+  ctx.fillText(tableAnimState.bannerText, 190, 17);
 }
 function launchPilitusBossMatch(doorStyle) {
   const packs = (typeof getAllAvailablePacks === 'function') ? getAllAvailablePacks() : {};
