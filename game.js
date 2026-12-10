@@ -152,7 +152,6 @@ function startThemeAudio() {
     if (p !== undefined) p.catch(function() {});
   }
 }
-
 function syncAudioUi() {
   const mBtn = document.getElementById('btnToggleMusic');
   const sBtn = document.getElementById('btnToggleSfx');
@@ -161,23 +160,22 @@ function syncAudioUi() {
   const lbl = document.getElementById('masterVolumeLabel');
 
   if (mBtn) {
-    mBtn.textContent = audioPrefs.music ? '🎵 Music: ON' : '🔇 Music: OFF';
-    mBtn.style.borderColor = audioPrefs.music ? 'var(--green)' : '#475569';
-    mBtn.style.color = audioPrefs.music ? 'var(--green)' : 'var(--muted)';
+    mBtn.textContent = '';
+    mBtn.classList.toggle('on', !!audioPrefs.music);
   }
   if (sBtn) {
-    sBtn.textContent = audioPrefs.sfx ? '🔔 Game Sounds: ON' : '🔕 Game Sounds: OFF';
-    sBtn.style.borderColor = audioPrefs.sfx ? 'var(--green)' : '#475569';
-    sBtn.style.color = audioPrefs.sfx ? 'var(--green)' : 'var(--muted)';
+    sBtn.textContent = '';
+    sBtn.classList.toggle('on', !!audioPrefs.sfx);
   }
   if (vBtn) {
-    vBtn.textContent = audioPrefs.voice ? '🗣️ Voice: ON' : '🤐 Voice: OFF';
-    vBtn.style.borderColor = audioPrefs.voice ? 'var(--green)' : '#475569';
-    vBtn.style.color = audioPrefs.voice ? 'var(--green)' : 'var(--muted)';
+    vBtn.textContent = '';
+    vBtn.classList.toggle('on', !!audioPrefs.voice);
   }
-  if (slider) slider.value = audioPrefs.vol;
+  if (slider) {
+    slider.value = audioPrefs.vol;
+    slider.style.background = 'linear-gradient(90deg,#38bdf8 0%,#facc15 ' + audioPrefs.vol + '%,#1e293b ' + audioPrefs.vol + '%)';
+  }
   if (lbl) lbl.textContent = audioPrefs.vol + '%';
-
   musicEnabled = audioPrefs.music;
   botVoiceEnabled = audioPrefs.voice;
   masterVol = audioPrefs.vol / 100;
