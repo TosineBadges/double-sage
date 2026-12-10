@@ -3015,3 +3015,11 @@ function launchPilitusBossMatch(doorStyle) {
   drawPilitusTableStage();
   nextBotRound();
 }
+function joinRoomFromHome() {
+  const hostInp = document.getElementById('hostNameInput');
+  const joinInp = document.getElementById('joinNameInput');
+  if (hostInp && joinInp && !joinInp.value.trim()) {
+    joinInp.value = hostInp.value.trim();
+  }
+  if (typeof joinRoom === 'function') joinRoom();
+}
