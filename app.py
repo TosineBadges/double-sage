@@ -489,7 +489,6 @@ def resolve_contest():
     room['updated_at'] = time.time()
     return jsonify({'ok': True, 'room': room})
 
-
 @app.route('/api/next_round', methods=['POST'])
 def next_round():
     data = request.get_json(silent=True) or {}
@@ -611,88 +610,446 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <script src="https://jsdelivr.net" defer></script>
 <style>
-  :root { --bg:#090d16; --card:#121826; --card2:#1a2234; --accent:#38bdf8; --gold:#facc15; --green:#22c55e; --red:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
-  * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  body { margin:0; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:40px; }
-  header { background:#0f172a; border-bottom:1px solid #1e293b; padding:10px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; position:sticky; top:0; z-index:50; }
-  .brand { font-weight:900; font-size:18px; color:var(--gold); letter-spacing:0.5px; }
-  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-  .pill { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:5px 10px; border-radius:999px; font-size:12px; cursor:pointer; font-weight:600; }
-  .container { max-width:640px; margin:14px auto; padding:0 12px; }
-  .card { background:var(--card); border:1px solid #1e293b; border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 10px 25px rgba(0,0,0,0.35); }
-  h2, h3 { margin:0 0 10px 0; }
-  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; font-weight:600; }
-  input, select, textarea { width:100%; background:#0b1120; border:1px solid #334155; color:var(--text); padding:10px 12px; border-radius:10px; font-size:15px; outline:none; }
-  .btn { width:100%; padding:12px; border:none; border-radius:12px; font-size:15px; font-weight:800; cursor:pointer; margin-top:10px; }
-  .btn-primary { background:linear-gradient(135deg,#0284c7,#38bdf8); color:#04101d; }
-  .btn-gold { background:linear-gradient(135deg,#eab308,#facc15); color:#1a1200; }
-  .btn-green { background:var(--green); color:#041f0e; }
-  .btn-red { background:var(--red); color:#fff; }
-  .btn-dark { background:#1e293b; color:#e2e8f0; border:1px solid #334155; }
-  .btn-sm { width:auto; padding:7px 12px; font-size:12px; margin-top:0; border-radius:8px; }
-  .row { display:flex; gap:8px; align-items:center; }
-  .row > * { flex:1; }
-  .badge { display:inline-block; background:#1e293b; color:var(--accent); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
-  .hint-box { background:#0f172a; border:1px dashed var(--gold); color:var(--gold); padding:10px 12px; border-radius:10px; font-weight:700; font-size:14px; margin:10px 0; }
-  .player-item { display:flex; justify-content:space-between; align-items:center; background:var(--card2); padding:10px 12px; border-radius:10px; margin-bottom:8px; }
-  .timer-bar { font-size:22px; font-weight:900; color:var(--gold); text-align:center; background:#0f172a; padding:8px; border-radius:10px; margin-bottom:10px; }
-  .hidden { display:none !important; }
-  #introOverlay { position:fixed; inset:0; background:#050811; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; }
-  #introSlideImg { max-width:92%; max-height:62vh; border-radius:18px; box-shadow:0 12px 40px rgba(56,189,248,0.35); object-fit:contain; pointer-events:none; }
-  #introTitle { margin-top:14px; font-size:22px; font-weight:900; color:var(--gold); pointer-events:none; }
-  #skipIntroBtn { position:fixed; top:16px; right:16px; z-index:2147483647; cursor:pointer; background:var(--gold); color:#000; border:none; padding:10px 18px; border-radius:999px; font-weight:900; font-size:14px; }
-  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; display:flex; align-items:center; justify-content:center; padding:16px; }
-  .modal-box { background:var(--card); border:1px solid #334155; border-radius:16px; max-width:520px; width:100%; max-height:85vh; overflow-y:auto; padding:18px; }
-  .victory-poster { background:radial-gradient(circle at top,#1e293b 0%,#090d16 85%); border:2px solid var(--gold); border-radius:18px; padding:20px 16px; text-align:center; box-shadow:0 0 30px rgba(250,204,21,0.25); margin-bottom:14px; }
-  .victory-trophy { font-size:52px; line-height:1.1; margin-bottom:6px; }
-  .victory-title { font-size:13px; font-weight:800; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
-  .victory-winner { font-size:28px; font-weight:900; color:var(--gold); margin:6px 0; }
-  .victory-score-pill { display:inline-block; background:rgba(34,197,94,0.15); border:1px solid var(--green); color:var(--green); font-weight:900; font-size:16px; padding:6px 16px; border-radius:999px; margin:6px 0 12px; }
-  .victory-share-box { background:#0b1120; border:1px solid #334155; border-radius:12px; padding:10px; text-align:left; margin-top:10px; }
-  .tab-bar { display: flex; gap: 6px; background: #0b1120; padding: 6px; border-radius: 14px; border: 1px solid #1e293b; margin-bottom: 12px; }
-  .tab-btn { flex: 1; background: transparent; color: var(--muted); border: none; padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.15s; }
-  .tab-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d; box-shadow: 0 4px 12px rgba(56,189,248,0.25); }
-  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .hero-btn {
-    padding: 16px 12px; border-radius: 16px; border: 2px solid transparent;
-    font-size: 15px; font-weight: 900; cursor: pointer; text-align: center;
-    display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.15s;
+  :root {
+    --bg: #070b14;
+    --bg-elevated: #0d1424;
+    --card: #101829;
+    --card-solo: linear-gradient(165deg, #0d1b33 0%, #091224 100%);
+    --card-multi: linear-gradient(165deg, #1a1814 0%, #11131c 100%);
+    --card2: #182236;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.25);
+    --gold: #facc15;
+    --gold-glow: rgba(250, 204, 21, 0.22);
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(148, 163, 184, 0.14);
   }
-  .hero-btn-solo { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d; box-shadow: 0 8px 20px rgba(56,189,248,0.28); }
-  .hero-btn-multi { background: linear-gradient(135deg, #eab308, #facc15); color: #1a1200; box-shadow: 0 8px 20px rgba(250,204,21,0.25); }
-  .hero-btn small { font-size: 11px; font-weight: 700; opacity: 0.85; }
-  .audio-popover { background: #0f172a; border-bottom: 1px solid #1e293b; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-  @keyframes clashLeft { 0% { opacity: 0; transform: translateX(-55px) scale(0.8); } 75% { opacity: 1; transform: translateX(4px) scale(1.03); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
-  @keyframes clashRight { 0% { opacity: 0; transform: translateX(55px) scale(0.8); } 75% { opacity: 1; transform: translateX(-4px) scale(1.03); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
-  @keyframes sparkPop { 0%, 40% { opacity: 0; transform: scale(0.3); } 75% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
-  @keyframes sageBar { 0% { width: 0%; } 100% { width: 100%; } }
-  .splash-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18; filter: blur(2px); pointer-events: none; }
-  .splash-card { position: relative; z-index: 2; max-width: 370px; width: 100%; padding: 26px 20px; border-radius: 24px; background: rgba(15, 23, 42, 0.9); border: 2px solid var(--gold); backdrop-filter: blur(8px); }
-  .double-emblem-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
-  .sage-face-frame { width: 82px; height: 82px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #0f172a; }
-  .sage-face-frame img { width: 100%; height: 100%; object-fit: cover; transform: scale(2.15); }
-  .sage-face-left { border: 3px solid var(--accent); box-shadow: 0 0 22px rgba(56,189,248,0.55); animation: clashLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  .sage-face-left img { object-position: 22% 28%; }
-  .sage-face-right { border: 3px solid var(--gold); box-shadow: 0 0 22px rgba(250,204,21,0.55); animation: clashRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  .sage-face-right img { object-position: 78% 28%; }
-  .clash-bolt { font-size: 28px; animation: sparkPop 1s ease-out forwards; }
-  .splash-progress { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 14px 0 16px; }
-  .splash-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); animation: sageBar 2.8s linear forwards; }
-  @keyframes sageWinBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.08); } }
-  @keyframes sageLoseShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
-  .avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 12px; }
-  .avatar-opt { background: #0b1120; border: 2px solid #334155; border-radius: 14px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.15s; color: var(--muted); font-size: 11px; font-weight: 800; }
-  .avatar-opt.selected { border-color: var(--gold); background: #1e293b; color: var(--gold); box-shadow: 0 0 14px rgba(250,204,21,0.35); }
-  .avatar-opt img { width: 52px; height: 52px; border-radius: 50%; display: block; margin: 0 auto 4px; border: 2px solid var(--accent); background: #0f172a; }
-  .mini-avatar { width: 32px; height: 32px; border-radius: 50%; vertical-align: middle; margin-right: 8px; border: 2px solid var(--accent); background: #0f172a; transition: 0.2s; }
-  .av-winning { border-color: var(--gold) !important; box-shadow: 0 0 14px rgba(250,204,21,0.65); animation: sageWinBounce 1.1s infinite ease-in-out; }
-  .av-losing { border-color: var(--red) !important; box-shadow: 0 0 10px rgba(239,68,68,0.45); animation: sageLoseShake 1.4s infinite ease-in-out; }
-  .bot-hud-av { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); display: block; margin: 0 auto 4px; background: #0f172a; }
-  .victory-avatar { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 28px rgba(250,204,21,0.6); margin: 0 auto 8px; display: block; background: #0f172a; animation: sageWinBounce 1.2s infinite ease-in-out; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 50% 0%, #101d38 0%, var(--bg) 58%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 50px;
+  }
+
+  /* DESKTOP & MOBILE HEADER */
+  header {
+    background: rgba(9, 13, 22, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+  }
+  .brand {
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: 0.6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand span { color: var(--gold); }
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0d1424;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .nav-pill {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    background: #1e293b;
+    color: var(--text);
+  }
+  .pill {
+    background: #131c2e;
+    color: #e2e8f0;
+    border: 1px solid #26334d;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: 0.15s;
+  }
+  .pill:hover { border-color: var(--accent); }
+
+  /* MAIN LAYOUT CONTAINER */
+  .container { max-width: 980px; margin: 18px auto; padding: 0 16px; }
+  .gameplay-narrow { max-width: 660px; margin: 0 auto; }
+
+  /* HERO SECTION */
+  .hero-banner { text-align: center; padding: 14px 8px 20px; }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: var(--accent);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .hero-kicker-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .hero-title {
+    font-size: 38px;
+    font-weight: 900;
+    margin: 0;
+    letter-spacing: -0.5px;
+    line-height: 1.12;
+  }
+  .hero-title span { color: var(--gold); }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 8px auto 0;
+    max-width: 520px;
+  }
+
+  /* MOBILE SEGMENTED ARENA SWITCHER (HIDDEN ON DESKTOP) */
+  .mobile-arena-tabs {
+    display: none;
+    background: #0d1424;
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    gap: 6px;
+  }
+  .m-arena-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 11px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .m-arena-tab.active-solo { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d; }
+  .m-arena-tab.active-multi { background: linear-gradient(135deg, #eab308, #facc15); color: #1a1200; }
+
+  /* DUAL DESKTOP GRID */
+  .dual-arena-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  }
+  .arena-card-solo {
+    background: var(--card-solo);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .arena-card-multi {
+    background: var(--card-multi);
+    border: 1px solid rgba(250, 204, 21, 0.28);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .arena-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .arena-card-title { font-size: 19px; font-weight: 900; margin: 0; }
+  .arena-tag-solo {
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .arena-tag-multi {
+    background: rgba(250, 204, 21, 0.14);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* BOSS NOTICE BOX IN SOLO CARD */
+  .boss-notice-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #fca5a5;
+  }
+  .boss-notice-pill b { color: #f87171; }
+
+  /* INLINE JOIN STRIP AT BOTTOM OF MULTIPLAYER CARD */
+  .inline-join-strip {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .inline-join-row { display: flex; gap: 8px; align-items: center; }
+  .inline-join-row input {
+    letter-spacing: 4px;
+    font-weight: 900;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* PICK YOUR SAGE STRIP */
+  .sage-strip-card {
+    background: #0d1424;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 18px;
+    margin-top: 4px;
+  }
+  .sage-strip-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .sage-strip-count { color: var(--accent); }
+  .avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .avatar-opt {
+    background: #090e1a;
+    border: 1.5px solid #1e293b;
+    border-radius: 14px;
+    padding: 10px 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.15s;
+    color: var(--muted);
+  }
+  .avatar-opt.selected {
+    border-color: var(--gold);
+    background: #162036;
+    color: var(--text);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.22);
+  }
+  .avatar-opt img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: #0f172a;
+    flex-shrink: 0;
+  }
+  .avatar-meta { display: flex; flex-direction: column; overflow: hidden; }
+  .avatar-name { font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .avatar-role { font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+  /* FORM ELEMENTS & BUTTONS */
+  h2, h3 { margin: 0 0 10px 0; }
+  label { display: block; font-size: 11px; color: var(--muted); margin: 10px 0 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+  input, select, textarea {
+    width: 100%;
+    background: #080d18;
+    border: 1px solid #26334d;
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.15s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 12px; transition: 0.15s; }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04101d; box-shadow: 0 6px 20px var(--accent-glow); }
+  .btn-gold { background: linear-gradient(135deg, #eab308, #facc15); color: #1a1200; box-shadow: 0 6px 20px var(--gold-glow); }
+  .btn-green { background: var(--green); color: #041f0e; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-dark { background: #182236; color: #e2e8f0; border: 1px solid #2c3b59; }
+  .btn-sm { width: auto; padding: 9px 14px; font-size: 12px; margin-top: 0; border-radius: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .badge { display: inline-block; background: #1e293b; color: var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .hint-box { background: #0f172a; border: 1px dashed var(--gold); color: var(--gold); padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; margin: 10px 0; }
+  .player-item { display: flex; justify-content: space-between; align-items: center; background: var(--card2); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+  .timer-bar { font-size: 22px; font-weight: 900; color: var(--gold); text-align: center; background: #0f172a; padding: 8px; border-radius: 10px; margin-bottom: 10px; }
+  .hidden { display: none !important; }
+
+  /* SEGMENTED TABS INSIDE CARDS */
+  .tab-bar { display: flex; gap: 4px; background: #080d18; padding: 4px; border-radius: 12px; border: 1px solid #1e293b; margin-bottom: 10px; }
+  .tab-btn { flex: 1; background: transparent; color: var(--muted); border: none; padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.15s; }
+  .tab-btn.active { background: #1e293b; color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+
+  /* SOUND SETTINGS DRAWER (DESKTOP POPOVER + MOBILE BOTTOM SHEET) */
+.audio-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 95; }
+.audio-popover {
+position: fixed;
+top: 62px;
+right: 20px;
+width: 340px;
+background: #101829;
+border: 1px solid #2c3b59;
+border-radius: 18px;
+padding: 16px;
+z-index: 100;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+.sound-sheet-head {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 12px;
+font-weight: 900;
+letter-spacing: 1px;
+color: var(--muted);
+margin-bottom: 12px;
+}
+.sound-toggle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.sound-toggle-grid .pill { text-align: center; padding: 9px 4px; border-radius: 10px; font-size: 11px; }
+/* FIXED MOBILE BOTTOM NAV (HIDDEN ON DESKTOP) */
+.mobile-bottom-nav {
+display: none;
+position: fixed;
+bottom: 0;
+left: 0;
+right: 0;
+background: rgba(9, 13, 22, 0.96);
+backdrop-filter: blur(12px);
+border-top: 1px solid var(--border);
+padding: 6px 8px 10px;
+z-index: 80;
+justify-content: space-around;
+}
+.m-nav-item {
+background: transparent;
+border: none;
+color: var(--muted);
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 3px;
+font-size: 11px;
+font-weight: 700;
+cursor: pointer;
+padding: 4px 10px;
+}
+.m-nav-item.active { color: var(--accent); }
+.m-nav-icon { font-size: 17px; }
+/* RESPONSIVE MOBILE BREAKPOINT */
+@media (max-width: 768px) {
+body { padding-bottom: 78px; }
+header { padding: 10px 14px; }
+.desktop-nav { display: none; }
+.hero-title { font-size: 27px; }
+.hero-sub { font-size: 13px; }
+.mobile-home-stack { display: flex; flex-direction: column; }
+.sage-strip-card { order: -2; margin-bottom: 12px; padding: 10px 12px; }
+.avatar-picker { gap: 6px; }
+.avatar-opt { flex-direction: column; text-align: center; padding: 8px 4px; gap: 4px; }
+.avatar-opt img { width: 42px; height: 42px; }
+.avatar-role { display: none; }
+.mobile-arena-tabs { display: flex; order: -1; }
+.dual-arena-grid { grid-template-columns: 1fr; }
+.mobile-hide-card { display: none !important; }
+.mobile-bottom-nav { display: flex; }
+.audio-popover {
+top: auto;
+bottom: 0;
+left: 0;
+right: 0;
+width: 100%;
+border-radius: 22px 22px 0 0;
+padding: 18px 18px 28px;
+}
+}
+/* EXISTING SPLASH, MODALS & VICTORY POSTER STYLES */
+#introOverlay { position:fixed; inset:0; background:#050811; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; }
+#introSlideImg { max-width:92%; max-height:62vh; border-radius:18px; box-shadow:0 12px 40px rgba(56,189,248,0.35); object-fit:contain; pointer-events:none; }
+#introTitle { margin-top:14px; font-size:22px; font-weight:900; color:var(--gold); pointer-events:none; }
+#skipIntroBtn { position:fixed; top:16px; right:16px; z-index:2147483647; cursor:pointer; background:var(--gold); color:#000; border:none; padding:10px 18px; border-radius:999px; font-weight:900; font-size:14px; }
+.modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; display:flex; align-items:center; justify-content:center; padding:16px; }
+.modal-box { background:var(--card); border:1px solid #334155; border-radius:16px; max-width:520px; width:100%; max-height:85vh; overflow-y:auto; padding:18px; }
+.victory-poster { background:radial-gradient(circle at top,#1e293b 0%,#090d16 85%); border:2px solid var(--gold); border-radius:18px; padding:20px 16px; text-align:center; box-shadow:0 0 30px rgba(250,204,21,0.25); margin-bottom:14px; }
+.victory-trophy { font-size:52px; line-height:1.1; margin-bottom:6px; }
+.victory-title { font-size:13px; font-weight:800; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+.victory-winner { font-size:28px; font-weight:900; color:var(--gold); margin:6px 0; }
+.victory-score-pill { display:inline-block; background:rgba(34,197,94,0.15); border:1px solid var(--green); color:var(--green); font-weight:900; font-size:16px; padding:6px 16px; border-radius:999px; margin:6px 0 12px; }
+.victory-share-box { background:#0b1120; border:1px solid #334155; border-radius:12px; padding:10px; text-align:left; margin-top:10px; }
+@keyframes clashLeft { 0% { opacity: 0; transform: translateX(-55px) scale(0.8); } 75% { opacity: 1; transform: translateX(4px) scale(1.03); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes clashRight { 0% { opacity: 0; transform: translateX(55px) scale(0.8); } 75% { opacity: 1; transform: translateX(-4px) scale(1.03); } 100% { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes sparkPop { 0%, 40% { opacity: 0; transform: scale(0.3); } 75% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes sageBar { 0% { width: 0%; } 100% { width: 100%; } }
+.splash-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.18; filter: blur(2px); pointer-events: none; }
+.splash-card { position: relative; z-index: 2; max-width: 370px; width: 100%; padding: 26px 20px; border-radius: 24px; background: rgba(15, 23, 42, 0.9); border: 2px solid var(--gold); backdrop-filter: blur(8px); }
+.double-emblem-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
+.sage-face-frame { width: 82px; height: 82px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #0f172a; }
+.sage-face-frame img { width: 100%; height: 100%; object-fit: cover; transform: scale(2.15); }
+.sage-face-left { border: 3px solid var(--accent); box-shadow: 0 0 22px rgba(56,189,248,0.55); animation: clashLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.sage-face-left img { object-position: 22% 28%; }
+.sage-face-right { border: 3px solid var(--gold); box-shadow: 0 0 22px rgba(250,204,21,0.55); animation: clashRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.sage-face-right img { object-position: 78% 28%; }
+.clash-bolt { font-size: 28px; animation: sparkPop 1s ease-out forwards; }
+.splash-progress { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 14px 0 16px; }
+.splash-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); animation: sageBar 2.8s linear forwards; }
+@keyframes sageWinBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.08); } }
+@keyframes sageLoseShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
+.mini-avatar { width: 32px; height: 32px; border-radius: 50%; vertical-align: middle; margin-right: 8px; border: 2px solid var(--accent); background: #0f172a; transition: 0.2s; }
+.av-winning { border-color: var(--gold) !important; box-shadow: 0 0 14px rgba(250,204,21,0.65); animation: sageWinBounce 1.1s infinite ease-in-out; }
+.av-losing { border-color: var(--red) !important; box-shadow: 0 0 10px rgba(239,68,68,0.45); animation: sageLoseShake 1.4s infinite ease-in-out; }
+.bot-hud-av { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); display: block; margin: 0 auto 4px; background: #0f172a; }
+.victory-avatar { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 28px rgba(250,204,21,0.6); margin: 0 auto 8px; display: block; background: #0f172a; animation: sageWinBounce 1.2s infinite ease-in-out; }
 </style>
 </head>
 <body>
-
 <div id="introOverlay" onclick="closeIntroNow()">
   <img class="splash-bg" src="/double_sage_battle.jpg" alt="" onerror="this.style.display='none'">
   <div class="splash-card">
@@ -712,6 +1069,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <button type="button" class="btn btn-gold" style="margin-top:0;font-size:16px;letter-spacing:0.5px;" onclick="closeIntroNow()">⚔️ TAP TO ENTER ARENA</button>
   </div>
 </div>
+
 <script>
   (function() {
     window.closeIntroNow = function() {
@@ -727,40 +1085,66 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     };
     setTimeout(window.closeIntroNow, 2800);
+
+    window.switchMobileArena = function(mode) {
+      var soloCard = document.getElementById('soloWizardCard');
+      var multiCard = document.getElementById('multiWizardCard');
+      var tabSolo = document.getElementById('mTabSolo');
+      var tabMulti = document.getElementById('mTabMulti');
+      if (mode === 'multi') {
+        if (soloCard) soloCard.classList.add('mobile-hide-card');
+        if (multiCard) { multiCard.classList.remove('hidden'); multiCard.classList.remove('mobile-hide-card'); }
+        if (tabSolo) tabSolo.className = 'm-arena-tab';
+        if (tabMulti) tabMulti.className = 'm-arena-tab active-multi';
+      } else {
+        if (multiCard) multiCard.classList.add('mobile-hide-card');
+        if (soloCard) { soloCard.classList.remove('hidden'); soloCard.classList.remove('mobile-hide-card'); }
+        if (tabSolo) tabSolo.className = 'm-arena-tab active-solo';
+        if (tabMulti) tabMulti.className = 'm-arena-tab';
+      }
+    };
   })();
 </script>
 
 <audio id="bgMusic" src="/theme.mp3" loop preload="metadata"></audio>
+
 <header>
-  <div class="brand">⚔️ DOUBLE SAGE</div>
-  <div class="controls">
-    <button class="pill" type="button" title="My Question Banks" onclick="openQBModal()">📚 QBs</button>
-    <button class="pill" id="musicQuickIcon" type="button" title="Audio & Music Settings" onclick="toggleAudioBar()">🎵 Audio</button>
-    <button class="pill" type="button" title="Creator Hub & Tournaments" onclick="toggleCreatorBar()">🏆 Hub</button>
-    <button class="pill" type="button" title="How to Play" onclick="openHowToPlay()">❓ Rules</button>
-  </div>
+  <div class="brand">⚔️ <span>DOUBLE SAGE</span></div>
+  <nav class="desktop-nav">
+    <button class="nav-pill active" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Play</button>
+    <button class="nav-pill" type="button" onclick="openQBModal()">Question Packs</button>
+    <button class="nav-pill" type="button" onclick="toggleCreatorBar()">Tournaments</button>
+    <button class="nav-pill" type="button" onclick="openHowToPlay()">How to play</button>
+  </nav>
+  <button class="pill" id="musicQuickIcon" type="button" title="Audio & Music Settings" onclick="toggleAudioBar()">🔊 Sound</button>
 </header>
+
 <div id="audioDrawer" class="audio-popover hidden">
-  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+  <div class="sound-sheet-head">
+    <span>SOUND</span>
+    <button class="pill" type="button" style="padding:3px 9px;" onclick="toggleAudioBar()">✕</button>
+  </div>
+  <div class="sound-toggle-grid">
     <button id="btnToggleMusic" class="pill" type="button" onclick="toggleAudioChannel('music')">🎵 Music: ON</button>
-    <button id="btnToggleSfx" class="pill" type="button" onclick="toggleAudioChannel('sfx')">🔔 Game Sounds: ON</button>
+    <button id="btnToggleSfx" class="pill" type="button" onclick="toggleAudioChannel('sfx')">🔔 Game sounds: ON</button>
     <button id="btnToggleVoice" class="pill" type="button" onclick="toggleAudioChannel('voice')">🗣️ Voice: ON</button>
   </div>
   <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
-    <span style="font-size:12px;color:var(--muted);white-space:nowrap;">🔊 Volume</span>
+    <span style="font-size:12px;color:var(--muted);white-space:nowrap;">Volume</span>
     <input id="masterVolumeSlider" type="range" min="0" max="100" value="70" oninput="setMasterVolume(this.value)" style="margin:0;padding:0;accent-color:var(--gold);">
     <span id="masterVolumeLabel" style="font-size:12px;font-weight:800;color:var(--gold);min-width:34px;text-align:right;">70%</span>
   </div>
-  <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
-    <label class="pill" style="margin:0;display:inline-block;">
-      📂 Load Song
+  <div style="display:flex;gap:8px;align-items:center;margin-top:12px;">
+    <label class="pill" style="margin:0;flex:1;text-align:center;text-transform:none;letter-spacing:0;">
+      📂 Load song
       <input type="file" id="songUploadInput" accept="audio/*" style="display:none" onchange="handleSongUpload(this)">
     </label>
     <button class="pill hidden" id="resetThemeBtn" type="button" style="border-color:#38bdf8;color:#38bdf8;" onclick="resetDefaultTheme()">🔄 Default</button>
   </div>
 </div>
+
 <div class="container">
-  <div id="homeView">
+  <div id="homeView" class="mobile-home-stack">
     <div id="rejoinBanner" class="card hidden" style="border:1px solid var(--green);background:#0d1f17;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <div>
@@ -774,139 +1158,150 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- 1. AVATAR PICKER ALWAYS VISIBLE AT THE ONSET -->
-    <div class="card" style="padding:12px;">
-      <label style="margin-top:0;">1. Choose Your Sage Avatar</label>
-      <div class="avatar-picker" style="margin-bottom:0;">
-        <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')"><img data-av-img="white_man" alt="White Man"><span>White Man</span></button>
-        <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')"><img data-av-img="white_woman" alt="White Lady"><span>White Lady</span></button>
-        <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')"><img data-av-img="black_man" alt="Black Man"><span>Black Man</span></button>
-        <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')"><img data-av-img="black_woman" alt="Black Lady"><span>Black Lady</span></button>
-      </div>
+    <!-- HERO BANNER -->
+    <div class="hero-banner">
+      <div class="hero-kicker"><span class="hero-kicker-dot"></span> FREE TO PLAY · NO SIGN-UP</div>
+      <h1 class="hero-title">Two minds. <span>One crown.</span></h1>
+      <p class="hero-sub">Fast-paced trivia and spelling battles against Sage Bot or live rooms of up to 10 friends.</p>
     </div>
 
-    <!-- 2. MAIN ARENA CHOICE -->
-    <div class="hero-actions">
-      <button id="btnArenaSolo" class="hero-btn hero-btn-solo" type="button" onclick="selectMainArena('solo')">
-        <span>🤖 Quick Play vs. Sage Bot</span>
-        <small>Instant Solo Duel</small>
-      </button>
-      <button id="btnArenaMulti" class="hero-btn hero-btn-multi" type="button" onclick="selectMainArena('multi')">
-        <span>⚔️ Create / Join Room</span>
-        <small>Play With Friends (2–10)</small>
-      </button>
+    <!-- MOBILE SEGMENTED SWITCHER -->
+    <div class="mobile-arena-tabs">
+      <button id="mTabSolo" class="m-arena-tab active-solo" type="button" onclick="switchMobileArena('solo')">Solo vs Bot</button>
+      <button id="mTabMulti" class="m-arena-tab" type="button" onclick="switchMobileArena('multi')">With friends</button>
     </div>
 
-    <!-- SOLO ARENA WIZARD -->
-    <div id="soloWizardCard" class="card" style="border:1px solid var(--accent);">
-      <h2 style="color:var(--accent);">🤖 Solo Duel vs. Sage Bot</h2>
-      <label>Your Name (Optional — shown on Victory Card)</label>
-      <input id="soloNameInput" placeholder="Enter your name or leave blank for YOU" maxlength="24" oninput="syncPlayerName(this.value)">
-      <label>Step 1: Choose Category</label>
-      <div class="tab-bar">
-        <button id="soloCatTrivia" class="tab-btn active" type="button" onclick="setSoloCategory('trivia')">🧠 Trivia Mode</button>
-        <button id="soloCatSpell" class="tab-btn" type="button" onclick="setSoloCategory('spelling')">🐝 Spelling Bee Mode</button>
-      </div>
-      <div class="row">
+    <!-- SIDE-BY-SIDE DUAL ARENA CARDS -->
+    <div class="dual-arena-grid">
+      <!-- LEFT CARD: DUEL SAGE BOT -->
+      <div id="soloWizardCard" class="card arena-card-solo">
         <div>
+          <div class="arena-card-head">
+            <h2 class="arena-card-title" style="color:var(--accent);">Duel Sage Bot</h2>
+            <span class="arena-tag-solo">Instant Solo</span>
+          </div>
+          <div class="tab-bar">
+            <button id="soloCatTrivia" class="tab-btn active" type="button" onclick="setSoloCategory('trivia')">Trivia</button>
+            <button id="soloCatSpell" class="tab-btn" type="button" onclick="setSoloCategory('spelling')">Spelling Bee</button>
+          </div>
+          <label>Your Name (Optional)</label>
+          <input id="soloNameInput" placeholder="Enter your name or leave blank for YOU" maxlength="24" oninput="syncPlayerName(this.value)">
           <label>Question / Word Pack</label>
           <select id="botPackSelect"></select>
+          <div class="row">
+            <div>
+              <label>Bot Level</label>
+              <select id="botDiffSelect">
+                <option value="rookie">Rookie</option>
+                <option value="pro" selected>Pro</option>
+                <option value="grandmaster">Grandmaster</option>
+              </select>
+            </div>
+            <div>
+              <label>Rounds</label>
+              <select id="botRoundsSelect">
+                <option value="2">2 rounds</option>
+                <option value="4">4 rounds</option>
+                <option value="6" selected>6 rounds</option>
+                <option value="8">8 rounds</option>
+                <option value="10">10 rounds</option>
+                <option value="12">12 rounds</option>
+                <option value="14">14 rounds</option>
+                <option value="16">16 rounds</option>
+                <option value="18">18 rounds</option>
+                <option value="20">20 rounds</option>
+              </select>
+            </div>
+          </div>
+          <div class="boss-notice-pill">
+            <span>👹 <b>Boss round: Pilitus</b> · 12s blitz</span>
+            <button class="pill" type="button" style="border-color:#ef4444;color:#fca5a5;padding:4px 10px;" onclick="openPilitusArena()">Enter</button>
+          </div>
         </div>
+        <button class="btn btn-primary" type="button" onclick="startBotMatch()">▶ Start duel</button>
+      </div>
+
+      <!-- RIGHT CARD: PLAY WITH FRIENDS -->
+      <div id="multiWizardCard" class="card arena-card-multi mobile-hide-card">
         <div>
-          <label>Bot Level</label>
-          <select id="botDiffSelect">
-            <option value="rookie">Rookie</option>
-            <option value="pro" selected>Pro</option>
-            <option value="grandmaster">Grandmaster</option>
-          </select>
-        </div>
-        <div>
-          <label>Rounds</label>
-          <select id="botRoundsSelect">
-            <option value="2">2</option>
-            <option value="4">4</option>
-            <option value="6" selected>6</option>
-            <option value="8">8</option>
-            <option value="10">10</option>
-            <option value="12">12</option>
-            <option value="14">14</option>
-            <option value="16">16</option>
-            <option value="18">18</option>
-            <option value="20">20</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn btn-primary" type="button" onclick="startBotMatch()">🚀 Start Solo Duel Now</button>
-    </div>
-
-    <!-- MULTIPLAYER ARENA WIZARD -->
-    <div id="multiWizardCard" class="card hidden" style="border:1px solid var(--gold);">
-      <div class="tab-bar">
-        <button id="tabBtnCreate" class="tab-btn active" type="button" onclick="setMultiAction('create')">🎮 Create Room</button>
-        <button id="tabBtnJoin" class="tab-btn" type="button" onclick="setMultiAction('join')">🔗 Join Room</button>
-      </div>
-
-      <!-- CREATE ROOM FLOW -->
-      <div id="tabPanelCreate">
-        <label>Your Name</label>
-        <input id="hostNameInput" placeholder="Enter your name" maxlength="24" oninput="syncPlayerName(this.value)">
-
-
-        <label>Step 1: Choose Category</label>
-        <div class="tab-bar">
-          <button id="mpCatTrivia" class="tab-btn active" type="button" onclick="setMpCategory('trivia')">🧠 Trivia Mode</button>
-          <button id="mpCatSpell" class="tab-btn" type="button" onclick="setMpCategory('spelling')">🐝 Spelling Bee Mode</button>
-        </div>
-
-        <label>Step 2: Choose Room Format</label>
-        <div class="tab-bar">
-          <button id="mpFmtStandard" class="tab-btn active" type="button" onclick="setMpFormat('standard')">⚔️ Standard (1v1)</button>
-          <button id="mpFmtUmpire" class="tab-btn" type="button" onclick="setMpFormat('umpire')">🎙 Umpire (Up to 10)</button>
-        </div>
-
-        <div class="row">
-          <div>
-            <label>Rounds</label>
-            <select id="roundsInput">
-              <option value="2">2</option>
-              <option value="4">4</option>
-              <option value="6" selected>6</option>
-              <option value="8">8</option>
-              <option value="10">10</option>
-              <option value="12">12</option>
-              <option value="14">14</option>
-              <option value="16">16</option>
-              <option value="18">18</option>
-              <option value="20">20</option>
-            </select>
+          <div class="arena-card-head">
+            <h2 class="arena-card-title" style="color:var(--gold);">Play with friends</h2>
+            <span class="arena-tag-multi">2–10 Players</span>
           </div>
-          <div>
-            <label>Time / Round (s)</label>
-            <input id="timerInput" type="number" value="30" min="10" max="120">
+          <div class="tab-bar">
+            <button id="mpCatTrivia" class="tab-btn active" type="button" onclick="setMpCategory('trivia')">Trivia</button>
+            <button id="mpCatSpell" class="tab-btn" type="button" onclick="setMpCategory('spelling')">Spelling Bee</button>
+          </div>
+          <label>Your Name</label>
+          <input id="hostNameInput" placeholder="Enter your name" maxlength="24" oninput="syncPlayerName(this.value)">
+          <label>Format</label>
+          <div class="tab-bar">
+            <button id="mpFmtStandard" class="tab-btn active" type="button" onclick="setMpFormat('standard')">Head to head</button>
+            <button id="mpFmtUmpire" class="tab-btn" type="button" onclick="setMpFormat('umpire')">Umpire (up to 10)</button>
+          </div>
+          <div class="row">
+            <div>
+              <label>Rounds</label>
+              <select id="roundsInput">
+                <option value="2">2 rounds</option>
+                <option value="4">4 rounds</option>
+                <option value="6" selected>6 rounds</option>
+                <option value="8">8 rounds</option>
+                <option value="10">10 rounds</option>
+                <option value="12">12 rounds</option>
+                <option value="14">14 rounds</option>
+                <option value="16">16 rounds</option>
+                <option value="18">18 rounds</option>
+                <option value="20">20 rounds</option>
+              </select>
+            </div>
+            <div>
+              <label>Seconds / Round</label>
+              <input id="timerInput" type="number" value="30" min="10" max="120">
+            </div>
+          </div>
+          <button class="btn btn-gold" type="button" onclick="createRoomWizard()">+ Create room</button>
+        </div>
+
+        <div class="inline-join-strip">
+          <div class="inline-join-row">
+            <input id="joinCodeInput" placeholder="A B C D" maxlength="4" style="max-width:130px;">
+            <button class="btn btn-dark btn-sm" type="button" style="flex:1;padding:11px;font-weight:800;" onclick="joinRoomFromHome()">Join room</button>
           </div>
         </div>
-        <button class="btn btn-primary" type="button" onclick="createRoomWizard()">🚀 Create Room</button>
-      </div>
-
-      <!-- JOIN ROOM FLOW -->
-      <div id="tabPanelJoin" class="hidden">
-        <div class="row">
-          <div>
-            <label>Your Name</label>
-            <input id="joinNameInput" placeholder="Enter your name" maxlength="24" oninput="syncPlayerName(this.value)">
-          </div>
-          <div>
-            <label>Room Code</label>
-            <input id="joinCodeInput" placeholder="ABCD" maxlength="4" style="text-transform:uppercase;">
-          </div>
-        </div>
-        <button class="btn btn-gold" type="button" onclick="joinRoom()">⚡ Join Room</button>
       </div>
     </div>
 
-    <div id="creatorHubCard" class="card hidden" style="border:1px solid var(--gold);">
+    <!-- PICK YOUR SAGE CHARACTER STRIP -->
+    <div class="sage-strip-card">
+      <div class="sage-strip-top">
+        <span>PICK YOUR SAGE</span>
+        <span class="sage-strip-count">300+ built-in questions</span>
+      </div>
+      <div class="avatar-picker">
+        <button type="button" class="avatar-opt selected" data-av="white_man" onclick="pickSageAvatar('white_man')">
+          <img data-av-img="white_man" alt="The Scholar">
+          <div class="avatar-meta"><span class="avatar-name">The Scholar</span><span class="avatar-role">Steady strategist</span></div>
+        </button>
+        <button type="button" class="avatar-opt" data-av="white_woman" onclick="pickSageAvatar('white_woman')">
+          <img data-av-img="white_woman" alt="The Strategist">
+          <div class="avatar-meta"><span class="avatar-name">The Strategist</span><span class="avatar-role">Sharp analyst</span></div>
+        </button>
+        <button type="button" class="avatar-opt" data-av="black_man" onclick="pickSageAvatar('black_man')">
+          <img data-av-img="black_man" alt="The Speedster">
+          <div class="avatar-meta"><span class="avatar-name">The Speedster</span><span class="avatar-role">Quick reflexes</span></div>
+        </button>
+        <button type="button" class="avatar-opt" data-av="black_woman" onclick="pickSageAvatar('black_woman')">
+          <img data-av-img="black_woman" alt="The Wordsmith">
+          <div class="avatar-meta"><span class="avatar-name">The Wordsmith</span><span class="avatar-role">Spelling ace</span></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- CREATOR HUB & TOURNAMENTS -->
+    <div id="creatorHubCard" class="card hidden" style="border:1px solid var(--gold);margin-top:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;color:var(--gold);">🏆 Tournaments & Creator Hub</h3>
+        <h3 style="margin:0;color:var(--gold);">🏆 Tournaments &amp; Creator Hub</h3>
         <button class="pill" type="button" onclick="toggleCreatorBar()">✕</button>
       </div>
       <p style="font-size:13px;color:var(--muted);margin:8px 0 10px;">Buy official Pro QB Packs, enter paid weekend tournaments, or support Double Sage.</p>
@@ -916,107 +1311,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="btn btn-dark btn-sm" type="button" onclick="saveCreatorUrl()">Save Link</button>
       </div>
     </div>
-  </div> 
-  <div id="roomView" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <span class="badge" id="roomCodeBadge" style="font-size:15px;color:var(--gold);border:1px solid var(--gold);">ROOM: ----</span>
-          <span class="badge" id="roomModeBadge">MODE</span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-dark btn-sm" type="button" onclick="copyInviteLink()">🔗 Invite</button>
-          <button class="btn btn-red btn-sm" type="button" onclick="confirmLeaveRoom()">🏠 Home</button>
-        </div>
-      </div>
-      <div id="roundBadge" style="margin-top:8px;font-weight:800;color:var(--accent);">Round 1/6</div>
-      <div id="scoreboardArea" style="margin-top:8px;"></div>
-    </div>
-
-    <div id="lobbyPhase" class="card hidden">
-      <h3>⏳ Waiting in Lobby...</h3>
-      <p style="font-size:13px;color:var(--muted);">Share the room code or invite link with friends (up to 10 players in Umpire Mode).</p>
-      <button id="startMatchBtn" class="btn btn-green hidden" type="button" onclick="startMatch()">🔥 Start Match Now</button>
-    </div>
-
-    <div id="askingPhase" class="card hidden">
-      <div id="askerControls" class="hidden">
-        <h3 id="askerTitle" style="color:var(--gold);">✍️ Your Turn to Set a Question</h3>
-        <div class="row">
-          <div>
-            <label>Pack</label>
-            <select id="livePackSelect" onchange="syncLivePack()"></select>
-          </div>
-          <div>
-            <label>Pick Specific</label>
-            <select id="qbQuickSelect" onchange="pickFromQB()"></select>
-          </div>
-        </div>
-        <button class="btn btn-dark btn-sm" type="button" style="margin:6px 0;" onclick="autoPickNextQuestion(false)">🎲 Auto-Pick Next Question</button>
-        <div id="liveAiStatus" style="font-size:12px;color:var(--accent);margin-bottom:6px;"></div>
-        <label>Question</label>
-        <input id="liveQuestionInput" placeholder="Enter question or auto-pick above">
-        <label>Secret Answer</label>
-        <div class="row">
-          <input id="liveAnswerInput" placeholder="Enter exact answer">
-          <button class="btn btn-dark btn-sm" type="button" onclick="suggestAnswer('liveQuestionInput','liveAnswerInput','liveAiStatus')">✨ AI Suggest</button>
-        </div>
-        <button class="btn btn-green" type="button" onclick="sendQuestion()">🚀 Send Question to Players</button>
-      </div>
-      <div id="waitingAskerBox" class="hidden" style="text-align:center;padding:16px 0;">
-        <div style="font-size:16px;font-weight:800;color:var(--accent);">⏳ Asker is preparing the question...</div>
-        <div style="font-size:13px;color:var(--muted);margin-top:4px;">Get ready to answer fast!</div>
-      </div>
-    </div>
-
-    <div id="answeringPhase" class="card hidden">
-      <div class="timer-bar" id="countdownDisplay">⏱ 30s</div>
-            <div class="q-box" id="activeQuestionText"></div>
-      <button class="pill" type="button" style="margin-bottom:8px;" onclick="if(window.lastRoomData && (window.lastRoomData.mode||'').indexOf('spelling')!==-1){speakSpellingWord(window.lastRoomData.question, window.lastRoomData.answer);}else{speakSageQuestion(document.getElementById('activeQuestionText').textContent.replace('❓ ', ''));}">🔊 Hear Word / Question Again</button>
-      <div class="hint-box" id="activeHintText"></div>
-      <div id="guesserInputBox">
-        <label>Your Answer</label>
-        <div class="row">
-          <input id="playerGuessInput" placeholder="Type or tap 🎤 to speak..." autocomplete="off">
-          <button id="mpMicBtn" class="btn btn-dark" type="button" title="Speak Answer" onclick="startVoiceAnswer('mp')" style="max-width:52px;padding:10px;">🎤</button>
-        </div>
-        <button class="btn btn-green" type="button" onclick="submitGuess()">✅ Submit Answer</button>
-      </div>
-      <div id="submittedWaitBox" class="hidden" style="text-align:center;padding:12px 0;"></div>
-    </div>
-
-    <div id="reviewPhase" class="card hidden">
-      <h3>📊 Round Results</h3>
-      <div style="background:#0b1120;padding:10px;border-radius:10px;margin-bottom:10px;">
-        <span style="color:var(--muted);font-size:12px;">Correct Answer:</span><br>
-        <b id="revealAnswerText" style="color:var(--green);font-size:18px;"></b>
-      </div>
-      <div id="submissionsList"></div>
-      <div id="contestArea" class="hidden" style="margin-top:10px;">
-        <button id="contestBtn" class="btn btn-dark btn-sm" type="button" onclick="contestRuling()">⚖️ Contest Answer (Request Setter Approval)</button>
-        <div id="setterApprovalBox" class="hidden" style="background:#1e1b0d;border:1px solid var(--gold);padding:10px;border-radius:10px;margin-top:8px;">
-          <div style="color:var(--gold);font-weight:800;margin-bottom:6px;">⚖️ Player contested the ruling! Accept their answer?</div>
-          <div class="row">
-            <button class="btn btn-green btn-sm" type="button" onclick="resolveContest(true)">✅ Accept (+5 pts)</button>
-            <button class="btn btn-red btn-sm" type="button" onclick="resolveContest(false)">❌ Reject</button>
-          </div>
-        </div>
-      </div>
-      <button id="nextRoundBtn" class="btn btn-primary hidden" type="button" onclick="nextRound()">➡️ Next Round</button>
-    </div>
-
-    <div id="gameoverPhase" class="card hidden">
-      <div id="mpVictoryPoster" class="victory-poster"></div>
-      <h3 style="margin-top:14px;">🏅 Final Standings</h3>
-      <div id="finalPodium"></div>
-      <button id="mpRematchBtn" class="btn btn-green hidden" type="button" onclick="triggerMultiplayerRematch()">🔄 Play Rematch (Same Room)</button>
-      <button class="btn btn-gold" type="button" onclick="finishAndGoHome()">🏠 Return to Home</button>
-    </div>
-
-    
   </div>
-   
-  <div id="botView" class="hidden">
+  <div class="gameplay-narrow">
+<div id="botView" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="badge" id="botRoundBadge">Round 1/5</span>
