@@ -1114,6 +1114,251 @@ padding: 4px 10px;
 }
 .m-nav-item.active { color: var(--accent); }
 .m-nav-icon { font-size: 17px; }
+  /* LIVE DUEL STAGE (3-COLUMN DESKTOP + COMPACT MOBILE) */
+  .duel-wide-wrap { max-width: 960px; margin: 0 auto; }
+  .duel-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .duel-back-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #131926;
+    border: 1px solid #26334d;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .duel-mode-pill {
+    background: #101726;
+    border: 1px solid #26334d;
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .duel-round-header { text-align: center; margin-bottom: 14px; }
+  .duel-round-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .duel-progress-bars {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+  .duel-prog-seg {
+    height: 5px;
+    flex: 1;
+    border-radius: 999px;
+    background: #1e293b;
+    transition: 0.25s;
+  }
+  .duel-prog-seg.done { background: var(--gold); }
+  .duel-prog-seg.active { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  .duel-3col-grid {
+    display: grid;
+    grid-template-columns: 215px 1fr 215px;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .duel-fighter-card {
+    border-radius: 20px;
+    padding: 20px 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .duel-fighter-you {
+    background: linear-gradient(180deg, #1b1a17 0%, #0e121d 100%);
+    border: 1.5px solid rgba(250, 204, 21, 0.42);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .duel-fighter-bot {
+    background: linear-gradient(180deg, #0d1e29 0%, #0b111c 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.42);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .duel-fighter-av {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #090d16;
+    margin-bottom: 4px;
+  }
+  .duel-fighter-you .duel-fighter-av { border: 3px solid var(--gold); box-shadow: 0 0 22px rgba(250, 204, 21, 0.35); }
+  .duel-fighter-bot .duel-fighter-av { border: 3px solid var(--accent); box-shadow: 0 0 22px rgba(56, 189, 248, 0.35); }
+  .duel-fighter-name { font-size: 16px; font-weight: 900; color: var(--text); }
+  .duel-fighter-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .duel-fighter-pts { font-size: 36px; font-weight: 900; line-height: 1; margin-top: 6px; }
+  .duel-fighter-you .duel-fighter-pts { color: var(--gold); }
+  .duel-fighter-bot .duel-fighter-pts { color: var(--accent); }
+  .duel-pts-cap { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .duel-status-chip {
+    margin-top: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .chip-you { background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); color: var(--gold); }
+  .chip-bot { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--accent); }
+
+  /* CENTER TIMER RING & QUESTION CARD */
+  .duel-center-col { display: flex; flex-direction: column; align-items: center; }
+  .duel-ring-wrap {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .duel-ring-svg { transform: rotate(-90deg); width: 108px; height: 108px; }
+  .duel-ring-bg { fill: none; stroke: #1e293b; stroke-width: 8; }
+  .duel-ring-fg {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 289;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.9s linear, stroke 0.3s;
+  }
+  .duel-ring-text {
+    position: absolute;
+    text-align: center;
+    line-height: 1;
+  }
+  .duel-ring-sec { font-size: 28px; font-weight: 900; color: var(--text); display: block; }
+  .duel-ring-unit { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--muted); }
+
+  .duel-q-card {
+    width: 100%;
+    background: linear-gradient(180deg, #162447 0%, #101829 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 20px;
+    padding: 20px 18px;
+    text-align: center;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    margin-bottom: 12px;
+  }
+  .duel-q-kicker {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .duel-q-text {
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 14px;
+  }
+  .duel-hint-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(250, 204, 21, 0.1);
+    border: 1px solid rgba(250, 204, 21, 0.42);
+    color: var(--gold);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .duel-input-bar {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .duel-answer-inp {
+    flex: 1;
+    background: #070b14;
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    color: var(--text);
+    padding: 13px 14px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .duel-lock-btn {
+    background: linear-gradient(135deg, #eab308, #facc15);
+    color: #1a1200;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(250, 204, 21, 0.3);
+  }
+  .duel-sub-tip {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-align: center;
+  }
+  .duel-boss-footer {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #fca5a5;
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .duel-3col-grid {
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .duel-fighter-card { padding: 10px 6px; border-radius: 14px; }
+    .duel-fighter-av { width: 44px; height: 44px; }
+    .duel-fighter-name { font-size: 12px; }
+    .duel-fighter-sub, .duel-status-chip { display: none; }
+    .duel-fighter-pts { font-size: 22px; margin-top: 2px; }
+    .duel-ring-wrap { width: 76px; height: 76px; margin-bottom: 0; }
+    .duel-ring-svg { width: 76px; height: 76px; }
+    .duel-ring-sec { font-size: 20px; }
+    .duel-center-col { display: contents; }
+    .duel-q-card, #botAnsweringBox, #botAskingBox, #botThinkingBox, #botReviewBox, #botGameoverBox, #pilitusBossHud {
+      grid-column: 1 / -1;
+    }
+    .duel-q-text { font-size: 17px; }
+    .duel-input-bar { flex-wrap: wrap; }
+    .duel-lock-btn { width: 100%; padding: 14px; }
+  }
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
 body { padding-bottom: 78px; }
@@ -1463,30 +1708,34 @@ padding: 18px 18px 28px;
       </div>
     </div>
   </div>
-  <div class="gameplay-narrow">
-<div id="botView" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="badge" id="botRoundBadge">Round 1/5</span>
-        <span class="badge" id="botDiffBadge" style="color:var(--gold);">🤖 PRO BOT</span>
-        <button class="pill" type="button" style="border-color:var(--red);color:#fca5a5;" onclick="exitBotMatch()">🏠 Home</button>
-      </div>
-      <div style="display:flex;justify-content:space-around;text-align:center;margin-top:8px;">
-        <div>
-          <img id="botUserAvImg" class="bot-hud-av" alt="You">
-          <div style="font-size:12px;color:var(--muted);">YOU</div>
-          <div id="botPlayerScore" style="font-size:20px;font-weight:900;color:var(--green);">0 pts</div>
+  <div class="duel-wide-wrap">
+    <div id="botView" class="hidden">
+      <!-- TOP DUEL BAR -->
+      <div class="duel-topbar">
+        <button class="duel-back-btn" type="button" title="Back to Home" onclick="exitBotMatch()">‹</button>
+        <div class="duel-mode-pill">
+          <span>⚔️ Solo vs <b style="color:var(--gold);">Sage Bot</b></span>
+          <span>·</span>
+          <span id="botDiffBadge" style="color:var(--accent);">PRO</span>
         </div>
-        <div>
-          <img id="botAiAvImg" class="bot-hud-av" alt="Sage Bot">
-          <div style="font-size:12px;color:var(--muted);">SAGE BOT</div>
-          <div id="botAiScore" style="font-size:20px;font-weight:900;color:var(--gold);">0 pts</div>
+        <button class="duel-back-btn" type="button" title="Hear Question Again" onclick="replayBotAudio()">🔊</button>
+      </div>
+
+      <!-- ROUND PROGRESS HEADER -->
+      <div class="duel-round-header">
+        <div class="duel-round-label" id="botRoundBadge">ROUND 1 OF 6</div>
+        <div id="duelProgBars" class="duel-progress-bars">
+          <div class="duel-prog-seg active"></div>
+          <div class="duel-prog-seg"></div>
+          <div class="duel-prog-seg"></div>
+          <div class="duel-prog-seg"></div>
+          <div class="duel-prog-seg"></div>
+          <div class="duel-prog-seg"></div>
         </div>
       </div>
-    </div>
-    <div id="botAnsweringBox" class="card hidden">
-      <div class="timer-bar" id="botTimerBar">⏱ 30s</div>
-      <div id="pilitusBossHud" class="hidden" style="background:#1c1917;border:1px solid #ef4444;border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+
+      <!-- PILITUS BOSS STAGE (SHOWN ONLY IN BOSS MODE) -->
+      <div id="pilitusBossHud" class="hidden" style="background:#1c1917;border:1px solid #ef4444;border-radius:14px;padding:10px 12px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#f87171;margin-bottom:4px;">
           <span>👹 BOSS PILITUS (12s BLITZ)</span>
           <span id="pilitusHpText">100% HP</span>
@@ -1496,57 +1745,104 @@ padding: 18px 18px 28px;
         </div>
         <canvas id="pilitusTableCanvas" width="380" height="145" style="width:100%;max-width:380px;background:#090d16;border:1px solid #450a0a;border-radius:8px;display:block;margin:0 auto;"></canvas>
       </div>
-    <div style="font-size:18px;font-weight:800;margin-bottom:8px;" id="botQuestionText"></div>
-      <button class="pill" type="button" style="margin-bottom:8px;" onclick="replayBotAudio()">🔊 Hear Word / Question Again</button>
-      <div class="hint-box" id="botHintText"></div>
-      <label>Your Answer</label>
-      <div class="row">
-        <input id="botUserGuessInput" placeholder="Type or tap 🎤 to speak..." autocomplete="off">
-        <button id="botMicBtn" class="btn btn-dark" type="button" title="Speak Answer" onclick="startVoiceAnswer('bot')" style="max-width:52px;padding:10px;">🎤</button>
-      </div>
-      <button class="btn btn-green" type="button" onclick="submitBotUserGuess()">✅ Submit Answer</button>
-    </div>
-    <div id="botAskingBox" class="card hidden">
-      <h3>✍️ Your Turn to Challenge Sage Bot!</h3>
-      <div class="row" style="margin-bottom:6px;">
-        <button class="btn btn-gold btn-sm" type="button" onclick="botAutoFillQuestion()">🎲 Auto-Pick From Pack</button>
-      </div>
-      <label>Question for Sage Bot</label>
-      <input id="botCustomQInput" placeholder="Type a question or tap Auto-Pick">
-      <label>Secret Answer</label>
-      <div class="row">
-        <input id="botCustomAInput" placeholder="Type secret answer">
-        <button class="btn btn-gold btn-sm" type="button" onclick="suggestAnswer('botCustomQInput','botCustomAInput','botAiSuggestStatus')">✨ Suggest</button>
-      </div>
-      <div id="botAiSuggestStatus" style="font-size:12px;color:var(--accent);margin-top:4px;"></div>
-      <button class="btn btn-primary" type="button" onclick="sendQuestionToBot()">📤 Challenge Sage Bot</button>
-    </div>
 
-    <div id="botThinkingBox" class="card hidden" style="text-align:center;">
-      <h3 style="color:var(--gold);">🤖 Sage Bot is thinking...</h3>
-      <p id="botThinkingHint" style="color:var(--muted);font-size:13px;"></p>
-    </div>
+      <!-- 3-COLUMN DUEL ARENA -->
+      <div class="duel-3col-grid">
+        <!-- LEFT FIGHTER: YOU -->
+        <div class="duel-fighter-card duel-fighter-you">
+          <img id="botUserAvImg" class="duel-fighter-av" alt="You">
+          <div class="duel-fighter-name">You</div>
+          <div class="duel-fighter-sub">Player 1</div>
+          <div id="botPlayerScore" class="duel-fighter-pts">0</div>
+          <div class="duel-pts-cap">POINTS</div>
+          <div class="duel-status-chip chip-you">✍️ Ready</div>
+        </div>
 
-    <div id="botReviewBox" class="card hidden">
-      <h3>📊 Round Summary</h3>
-      <div id="botResultBanner" style="font-size:16px;font-weight:800;margin-bottom:8px;"></div>
-      <div style="background:#0f172a;padding:10px;border-radius:10px;margin-bottom:10px;">
-        <div style="font-size:12px;color:var(--muted);">Secret Answer:</div>
-        <div style="font-size:18px;font-weight:900;color:var(--green);" id="botRevealAnswer"></div>
+        <!-- CENTER STAGE: CIRCULAR TIMER + QUESTION + ANSWER -->
+        <div class="duel-center-col">
+          <div class="duel-ring-wrap">
+            <svg class="duel-ring-svg" viewBox="0 0 108 108">
+              <circle class="duel-ring-bg" cx="54" cy="54" r="46"></circle>
+              <circle id="duelTimerRingFg" class="duel-ring-fg" cx="54" cy="54" r="46"></circle>
+            </svg>
+            <div class="duel-ring-text">
+              <span id="botTimerBar" class="duel-ring-sec">30</span>
+              <span class="duel-ring-unit">SEC</span>
+            </div>
+          </div>
+
+          <!-- ANSWERING PHASE -->
+          <div id="botAnsweringBox" class="hidden" style="width:100%;">
+            <div class="duel-q-card">
+              <div class="duel-q-kicker">ACTIVE CHALLENGE</div>
+              <div id="botQuestionText" class="duel-q-text"></div>
+              <div id="botHintText" class="duel-hint-pill"></div>
+            </div>
+
+            <div class="duel-input-bar">
+              <input id="botUserGuessInput" class="duel-answer-inp" placeholder="Type or tap 🎤..." autocomplete="off" onkeydown="if(event.key==='Enter')submitBotUserGuess()">
+              <button id="botMicBtn" class="btn btn-dark" type="button" title="Speak Answer" onclick="startVoiceAnswer('bot')" style="width:50px;margin:0;padding:13px;">🎤</button>
+              <button class="duel-lock-btn" type="button" onclick="submitBotUserGuess()">Lock in →</button>
+            </div>
+            <div class="duel-sub-tip">Press Enter or tap 🎤 to speak · Faster answers score more</div>
+          </div>
+
+          <!-- ASKING PHASE -->
+          <div id="botAskingBox" class="card hidden" style="width:100%;">
+            <h3 style="color:var(--gold);">✍️ Challenge Sage Bot</h3>
+            <button class="btn btn-gold btn-sm" type="button" style="margin-bottom:8px;" onclick="botAutoFillQuestion()">🎲 Auto-Pick From Pack</button>
+            <label>Question for Sage Bot</label>
+            <input id="botCustomQInput" placeholder="Type a question or tap Auto-Pick">
+            <label>Secret Answer</label>
+            <div class="row">
+              <input id="botCustomAInput" placeholder="Type secret answer">
+              <button class="btn btn-dark btn-sm" type="button" onclick="suggestAnswer('botCustomQInput','botCustomAInput','botAiSuggestStatus')">✨ Suggest</button>
+            </div>
+            <div id="botAiSuggestStatus" style="font-size:12px;color:var(--accent);margin-top:4px;"></div>
+            <button class="btn btn-primary" type="button" onclick="sendQuestionToBot()">📤 Send Challenge</button>
+          </div>
+
+          <!-- THINKING PHASE -->
+          <div id="botThinkingBox" class="card hidden" style="width:100%;text-align:center;">
+            <h3 style="color:var(--accent);">🤖 Sage Bot is thinking...</h3>
+            <p id="botThinkingHint" style="color:var(--muted);font-size:13px;"></p>
+          </div>
+
+          <!-- ROUND REVIEW PHASE -->
+          <div id="botReviewBox" class="card hidden" style="width:100%;">
+            <h3>📊 Round Summary</h3>
+            <div id="botResultBanner" style="font-size:16px;font-weight:800;margin-bottom:8px;"></div>
+            <div style="background:#080d18;padding:10px;border-radius:10px;margin-bottom:10px;border:1px solid #1e293b;">
+              <div style="font-size:11px;color:var(--muted);">CORRECT ANSWER</div>
+              <div style="font-size:18px;font-weight:900;color:var(--green);" id="botRevealAnswer"></div>
+            </div>
+            <button id="botContestBtn" class="btn btn-red hidden" type="button" onclick="contestBotRuling()">⚖️ Contest Ruling (My Answer Was Right!)</button>
+            <button class="btn btn-primary" type="button" onclick="nextBotRound()">➡️ Next Round</button>
+          </div>
+
+          <!-- GAMEOVER PHASE -->
+          <div id="botGameoverBox" class="hidden" style="width:100%;">
+            <div id="botVictoryPoster" class="victory-poster"></div>
+            <button class="btn btn-green" type="button" onclick="startBotMatch()">🔄 Play Rematch vs. Sage Bot</button>
+            <button class="btn btn-gold" type="button" onclick="exitBotMatch()">🏠 Return to Home</button>
+          </div>
+
+          <div class="duel-boss-footer">👹 Boss round after round 6: Pilitus, 12-second blitz</div>
+        </div>
+
+        <!-- RIGHT FIGHTER: SAGE BOT -->
+        <div class="duel-fighter-card duel-fighter-bot">
+          <img id="botAiAvImg" class="duel-fighter-av" alt="Sage Bot">
+          <div class="duel-fighter-name">Sage Bot</div>
+          <div class="duel-fighter-sub">AI Challenger</div>
+          <div id="botAiScore" class="duel-fighter-pts">0</div>
+          <div class="duel-pts-cap">POINTS</div>
+          <div class="duel-status-chip chip-bot">🤖 Ready</div>
+        </div>
       </div>
-      <button id="botContestBtn" class="btn btn-red hidden" type="button" onclick="contestBotRuling()">⚖️ Contest Ruling (My Answer Was Right!)</button>
-      <button class="btn btn-primary" type="button" onclick="nextBotRound()">➡️ Next Round</button>
-    </div>
-    <div id="botGameoverBox" class="hidden">
-      <div id="botVictoryPoster" class="victory-poster"></div>
-      <button class="btn btn-green" type="button" onclick="startBotMatch()">🔄 Play Rematch vs. Sage Bot</button>
-      <button class="btn btn-gold" type="button" onclick="exitBotMatch()">🏠 Return to Home</button>
-    </div>
-
     </div>
   </div>
 </div>
-
 <div id="howToPlayModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1658,7 +1954,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=71" defer></script>
+<script src="/game.js?v=72" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
