@@ -928,33 +928,163 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .tab-bar { display: flex; gap: 4px; background: #080d18; padding: 4px; border-radius: 12px; border: 1px solid #1e293b; margin-bottom: 10px; }
   .tab-btn { flex: 1; background: transparent; color: var(--muted); border: none; padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.15s; }
   .tab-btn.active { background: #1e293b; color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
-
-  /* SOUND SETTINGS DRAWER (DESKTOP POPOVER + MOBILE BOTTOM SHEET) */
-.audio-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 95; }
-.audio-popover {
-position: fixed;
-top: 62px;
-right: 20px;
-width: 340px;
-background: #101829;
-border: 1px solid #2c3b59;
-border-radius: 18px;
-padding: 16px;
-z-index: 100;
-box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-}
-.sound-sheet-head {
-display: flex;
-justify-content: space-between;
-align-items: center;
-font-size: 12px;
-font-weight: 900;
-letter-spacing: 1px;
-color: var(--muted);
-margin-bottom: 12px;
-}
-.sound-toggle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-.sound-toggle-grid .pill { text-align: center; padding: 9px 4px; border-radius: 10px; font-size: 11px; }
+  /* SOUND SETTINGS DRAWER (EXACT MOCKUP MATCH) */
+  .sound-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #141923;
+    border: 1.5px solid rgba(250, 204, 21, 0.55);
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.15);
+    transition: 0.15s;
+  }
+  .sound-icon-btn:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.3);
+  }
+  .audio-popover {
+    position: fixed;
+    top: 66px;
+    right: 20px;
+    width: 315px;
+    background: #131926;
+    border: 1px solid rgba(250, 204, 21, 0.32);
+    border-radius: 18px;
+    padding: 16px;
+    z-index: 100;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.78);
+  }
+  .audio-popover::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    right: 14px;
+    width: 12px;
+    height: 12px;
+    background: #131926;
+    border-left: 1px solid rgba(250, 204, 21, 0.32);
+    border-top: 1px solid rgba(250, 204, 21, 0.32);
+    transform: rotate(45deg);
+  }
+  .sound-sheet-head {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .sound-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+  }
+  .sound-row-info { display: flex; flex-direction: column; gap: 2px; }
+  .sound-row-title { font-size: 13px; font-weight: 800; color: var(--text); }
+  .sound-row-sub { font-size: 11px; color: var(--muted); }
+  .sage-switch {
+    width: 44px;
+    height: 24px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: 0.2s;
+    padding: 0;
+  }
+  .sage-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: 0.2s;
+  }
+  .sage-switch.on {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+  }
+  .sage-switch.on::after {
+    left: 22px;
+    background: #ffffff;
+  }
+  .sound-divider {
+    height: 1px;
+    background: rgba(148, 163, 184, 0.14);
+    margin: 10px 0 12px;
+  }
+  .sound-vol-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .sound-vol-head span:last-child { color: var(--text); font-size: 12px; }
+  .sage-vol-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #facc15 70%, #1e293b 70%);
+    outline: none;
+    border: none;
+    padding: 0;
+    margin: 0 0 14px;
+  }
+  .sage-vol-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #facc15;
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.6);
+    cursor: pointer;
+  }
+  .sound-btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sound-action-btn {
+    background: #0d131f;
+    border: 1px solid #26334d;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    transition: 0.15s;
+  }
+  .sound-action-btn:hover { border-color: var(--accent); }
 /* FIXED MOBILE BOTTOM NAV (HIDDEN ON DESKTOP) */
 .mobile-bottom-nav {
 display: none;
@@ -1116,33 +1246,54 @@ padding: 18px 18px 28px;
     <button class="nav-pill" type="button" onclick="toggleCreatorBar()">Tournaments</button>
     <button class="nav-pill" type="button" onclick="openHowToPlay()">How to play</button>
   </nav>
-  <button class="pill" id="musicQuickIcon" type="button" title="Audio & Music Settings" onclick="toggleAudioBar()">🔊 Sound</button>
+    <button class="sound-icon-btn" id="musicQuickIcon" type="button" title="Sound Settings" onclick="toggleAudioBar()">🔊</button>
 </header>
 
 <div id="audioDrawer" class="audio-popover hidden">
-  <div class="sound-sheet-head">
-    <span>SOUND</span>
-    <button class="pill" type="button" style="padding:3px 9px;" onclick="toggleAudioBar()">✕</button>
+  <div class="sound-sheet-head">SOUND</div>
+
+  <div class="sound-row">
+    <div class="sound-row-info">
+      <span class="sound-row-title">Music</span>
+      <span class="sound-row-sub">Theme song in the arena</span>
+    </div>
+    <button id="btnToggleMusic" class="sage-switch on" type="button" aria-label="Toggle Music" onclick="toggleAudioChannel('music')"></button>
   </div>
-  <div class="sound-toggle-grid">
-    <button id="btnToggleMusic" class="pill" type="button" onclick="toggleAudioChannel('music')">🎵 Music: ON</button>
-    <button id="btnToggleSfx" class="pill" type="button" onclick="toggleAudioChannel('sfx')">🔔 Game sounds: ON</button>
-    <button id="btnToggleVoice" class="pill" type="button" onclick="toggleAudioChannel('voice')">🗣️ Voice: ON</button>
+
+  <div class="sound-row">
+    <div class="sound-row-info">
+      <span class="sound-row-title">Game sounds</span>
+      <span class="sound-row-sub">Correct, wrong and timer cues</span>
+    </div>
+    <button id="btnToggleSfx" class="sage-switch on" type="button" aria-label="Toggle Game Sounds" onclick="toggleAudioChannel('sfx')"></button>
   </div>
-  <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
-    <span style="font-size:12px;color:var(--muted);white-space:nowrap;">Volume</span>
-    <input id="masterVolumeSlider" type="range" min="0" max="100" value="70" oninput="setMasterVolume(this.value)" style="margin:0;padding:0;accent-color:var(--gold);">
-    <span id="masterVolumeLabel" style="font-size:12px;font-weight:800;color:var(--gold);min-width:34px;text-align:right;">70%</span>
+
+  <div class="sound-row">
+    <div class="sound-row-info">
+      <span class="sound-row-title">Voice</span>
+      <span class="sound-row-sub">Reads words and questions aloud</span>
+    </div>
+    <button id="btnToggleVoice" class="sage-switch on" type="button" aria-label="Toggle Voice" onclick="toggleAudioChannel('voice')"></button>
   </div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:12px;">
-    <label class="pill" style="margin:0;flex:1;text-align:center;text-transform:none;letter-spacing:0;">
-      📂 Load song
+
+  <div class="sound-divider"></div>
+
+  <div class="sound-vol-head">
+    <span>VOLUME</span>
+    <span id="masterVolumeLabel">70%</span>
+  </div>
+  <input id="masterVolumeSlider" class="sage-vol-range" type="range" min="0" max="100" value="70" oninput="setMasterVolume(this.value); this.style.background='linear-gradient(90deg,#38bdf8 0%,#facc15 '+this.value+'%,#1e293b '+this.value+'%)';">
+
+  <div class="sound-btn-grid">
+    <label class="sound-action-btn">
+      <span>📁</span> <span>Load song</span>
       <input type="file" id="songUploadInput" accept="audio/*" style="display:none" onchange="handleSongUpload(this)">
     </label>
-    <button class="pill hidden" id="resetThemeBtn" type="button" style="border-color:#38bdf8;color:#38bdf8;" onclick="resetDefaultTheme()">🔄 Default</button>
+    <button class="sound-action-btn" id="resetThemeBtn" type="button" onclick="resetDefaultTheme()">
+      <span>↻</span> <span>Default</span>
+    </button>
   </div>
 </div>
-
 <div class="container">
   <div id="homeView" class="mobile-home-stack">
     <div id="rejoinBanner" class="card hidden" style="border:1px solid var(--green);background:#0d1f17;">
