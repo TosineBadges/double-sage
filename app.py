@@ -1359,6 +1359,176 @@ padding: 4px 10px;
     .duel-input-bar { flex-wrap: wrap; }
     .duel-lock-btn { width: 100%; padding: 14px; }
   }
+  /* QUESTION PACKS STUDIO (DESKTOP 2-COL + MOBILE ACCORDION) */
+  .qb-studio-box {
+    background: #0b101d;
+    border: 1px solid #1e293b;
+    border-radius: 22px;
+    max-width: 1020px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+  }
+  .qb-studio-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .qb-studio-title { font-size: 28px; font-weight: 900; margin: 0; letter-spacing: -0.4px; }
+  .qb-studio-title span { color: var(--gold); }
+  .qb-studio-sub { font-size: 13px; color: var(--muted); margin: 3px 0 0; }
+  .qb-top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .qb-workspace-grid {
+    display: grid;
+    grid-template-columns: 255px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .qb-sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .qb-side-panel {
+    background: #101726;
+    border: 1px solid #1e293b;
+    border-radius: 18px;
+    padding: 14px;
+  }
+  .qb-side-label {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .qb-mystery-card {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(56, 189, 248, 0.08));
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .qb-mystery-card:hover { border-color: #a78bfa; transform: translateY(-1px); }
+
+  .qb-main-col { display: flex; flex-direction: column; gap: 14px; }
+  .qb-active-card {
+    background: #101726;
+    border: 1px solid #1e293b;
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .qb-active-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    margin-bottom: 12px;
+  }
+  .qb-pack-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .qb-act-btn {
+    background: #161f33;
+    border: 1px solid #26334d;
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .qb-act-btn:hover { border-color: var(--accent); }
+  .qb-act-del {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+
+  .qb-add-inline {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .qb-lock-strip {
+    margin-top: 12px;
+    background: #0b101d;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* BOTTOM 3 TOOL CARDS */
+  .qb-tools-3grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .qb-tool-card {
+    background: #101726;
+    border: 1px solid #1e293b;
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .qb-tool-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+  .qb-tool-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+  .qb-tool-desc { font-size: 11px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
+  .qb-tpl-links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11px;
+  }
+  .qb-tpl-links button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+  }
+
+  /* MOBILE QUESTION PACKS ADAPTATION */
+  @media (max-width: 820px) {
+    .qb-studio-box { padding: 14px; border-radius: 18px; }
+    .qb-studio-title { font-size: 22px; }
+    .qb-workspace-grid { grid-template-columns: 1fr; }
+    .qb-add-inline { grid-template-columns: 1fr; }
+    .qb-tools-3grid { grid-template-columns: 1fr; }
+  }  
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
 body { padding-bottom: 78px; }
@@ -1981,76 +2151,156 @@ padding: 18px 18px 28px;
 </div>
 
 <div id="qbModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <h2 style="color:var(--accent);margin:0;">📚 My QBs — Pro Pack Studio</h2>
-      <button class="pill" type="button" onclick="document.getElementById('qbModal').classList.add('hidden')">✕</button>
-    </div>
-    <label>Active Question Pack</label>
-    <div class="row">
-      <select id="activePackSelect" onchange="switchActivePack(this.value)"></select>
-      <select id="newPackTypeSelect" style="max-width:125px;">
-        <option value="trivia" selected>🧠 Trivia</option>
-        <option value="spelling">🐝 Spelling</option>
-      </select>
-      <button class="btn btn-primary btn-sm" type="button" onclick="createNewPack()">➕ New Pack</button>
-      <button class="btn btn-dark btn-sm" type="button" title="Rename Pack" onclick="renameActivePack()">✏️ Rename</button>
-      <button class="btn btn-dark btn-sm" type="button" title="Download Pack as CSV" onclick="exportActivePackCsv()">📥 Export CSV</button>
-      <button class="btn btn-red btn-sm" type="button" title="Delete Pack" onclick="deleteActivePack()">🗑</button>
-    </div>
-    <label>Add Question to Current Pack</label>
-    <input id="qbQInput" placeholder="Enter question">
-    <div class="row" style="margin-top:6px;">
-      <input id="qbAInput" placeholder="Enter answer">
-      <button class="btn btn-gold btn-sm" type="button" onclick="suggestAnswer('qbQInput','qbAInput','qbAiStatus')">✨ Suggest</button>
-    </div>
-    <div id="qbAiStatus" style="font-size:12px;color:var(--accent);margin-top:4px;"></div>
-    <button class="btn btn-primary btn-sm" type="button" style="margin-top:8px;" onclick="addQBItem()">➕ Save Question</button>
-
-    <label>📊 Import Excel (.xlsx) or CSV (.csv) into Current Pack</label>
-        <div class="row" style="margin-top:4px;">
-      <label class="btn btn-primary btn-sm" style="text-align:center;margin:0;cursor:pointer;">
-        📂 Upload Excel / CSV
-        <input type="file" id="qbFileImport" accept=".csv,.xlsx,.xls" style="display:none" onchange="importQBSpreadsheet(this)">
-      </label>
-      <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCsv('spelling')">📥 Spelling CSV</button>
-      <button class="btn btn-dark btn-sm" type="button" onclick="downloadSampleCsv('trivia')">📥 Trivia CSV</button>
-    </div>
-    <div style="font-size:11px;color:var(--muted);margin-top:4px;">💡 Tip: Select <b>🐝 Spelling</b> when creating a new pack so it automatically appears under Spelling Bee Mode!</div>
-
-    <div style="margin-top:8px;padding:10px;border:1px dashed var(--accent);border-radius:10px;background:#0b1120;">
-      <div style="font-size:12px;font-weight:800;color:var(--accent);margin-bottom:6px;">🧠 Sage AI Study Studio — Turn Word Notes into a Quiz</div>
-      <label id="docAiUploadLabel" class="btn btn-primary btn-sm" style="display:block;text-align:center;cursor:pointer;margin:0;">
-        📄 Upload MS Word (.docx) Study Material
-        <input type="file" id="qbDocxImport" accept=".docx" style="display:none" onchange="importWordStudyDoc(this)">
-      </label>
-      <div id="docAiStatus" style="font-size:11px;color:var(--muted);margin-top:5px;">Upload lecture notes or a passage (.docx) and Sage Bot will formulate 15 Q&amp;As automatically.</div>
-    </div>
-    <div id="importStatusMsg" style="font-size:12px;color:var(--green);margin-top:4px;"></div>
-
-    <label>🎟️ Unlock Pro QB Pack (NAIJA2026, FOOTYPRO, PARTYVIP, or DSPACK:...)</label>
-    <div class="row">
-      <input id="packCodeInput" placeholder="Paste pack code here">
-      <button class="btn btn-green btn-sm" type="button" onclick="redeemPack()">Unlock</button>
+  <div class="qb-studio-box">
+    <!-- TOP HEADER -->
+    <div class="qb-studio-top">
+      <div>
+        <h2 class="qb-studio-title">Question <span>Packs</span></h2>
+        <p class="qb-studio-sub">Build, import and manage the questions you play with.</p>
+      </div>
+      <div class="qb-top-controls">
+        <button class="pill" type="button" style="border-color:rgba(250,204,21,0.4);color:var(--gold);" onclick="document.getElementById('qbModal').classList.add('hidden'); toggleCreatorBar();">🛒 Browse Pro Packs</button>
+        <button class="pill" type="button" onclick="document.getElementById('qbModal').classList.add('hidden')">✕ Close</button>
+      </div>
     </div>
 
-    <div id="exportSectionBox" style="margin-top:10px;background:#0b1120;padding:10px;border-radius:10px;border:1px solid #1e293b;">
-      <label style="margin-top:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
-        <input type="checkbox" id="lockPackCheckbox" style="width:auto;">
-        <span>🔒 Lock Pack from Buyer Re-Export (Commercial Protection)</span>
-      </label>
-      <button class="btn btn-gold btn-sm" type="button" style="margin-top:6px;" onclick="exportSellablePack()">📤 Export Sellable DSPACK Code</button>
-      <textarea id="exportedPackBox" class="hidden" rows="2" style="margin-top:6px;font-size:11px;" readonly></textarea>
-    </div>
-    <div id="lockedPackNotice" class="hidden" style="margin-top:10px;font-size:12px;color:var(--gold);background:#1e293b;padding:8px 10px;border-radius:8px;">
-      🔒 Commercial Pro Pack — Licensed for gameplay (Re-export disabled by creator).
-    </div>
+    <!-- 2-COLUMN STUDIO WORKSPACE -->
+    <div class="qb-workspace-grid">
+      <!-- LEFT SIDEBAR: PACK SELECTOR + NEW PACK + MYSTERY QB BOX -->
+      <div class="qb-sidebar">
+        <div class="qb-side-panel">
+          <div class="qb-side-label">YOUR PACKS</div>
+          <select id="activePackSelect" onchange="switchActivePack(this.value)" style="margin-bottom:10px;font-weight:800;"></select>
 
-    <div class="row" style="margin-top:12px;">
-      <input id="qbSearchInput" placeholder="🔍 Search questions in this pack..." oninput="renderQB()">
-      <button class="btn btn-dark btn-sm" type="button" onclick="clearCurrentPack()">🧹 Clear Pack</button>
+          <div class="qb-side-label" style="margin-top:6px;">CREATE NEW PACK</div>
+          <div class="row">
+            <select id="newPackTypeSelect">
+              <option value="trivia" selected>🧠 Trivia</option>
+              <option value="spelling">🐝 Spelling</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="button" style="white-space:nowrap;" onclick="createNewPack()">+ New pack</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.35;">Select <b>🐝 Spelling</b> when creating a new pack so it appears in Spelling Bee Mode.</div>
+        </div>
+
+        <div class="qb-mystery-card" onclick="document.getElementById('qbModal').classList.add('hidden'); openPilitusArena();">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🎁</div>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--text);">Mystery QB Box</div>
+            <div style="font-size:11px;color:#c4b5fd;">Open for a boss challenge</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT MAIN WORKSPACE -->
+      <div class="qb-main-col">
+        <!-- ACTIVE PACK EDITOR CARD -->
+        <div class="qb-active-card">
+          <div class="qb-active-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:18px;">📚</span>
+              <div>
+                <div style="font-size:15px;font-weight:900;color:var(--text);">Active Question Bank</div>
+                <div style="font-size:11px;color:var(--green);font-weight:700;">Active for play</div>
+              </div>
+            </div>
+            <div class="qb-pack-actions">
+              <button class="qb-act-btn" type="button" onclick="renameActivePack()">✏️ Rename</button>
+              <button class="qb-act-btn" type="button" onclick="exportActivePackCsv()">📥 Export CSV</button>
+              <button class="qb-act-btn" type="button" onclick="clearCurrentPack()">🧹 Clear</button>
+              <button class="qb-act-btn qb-act-del" type="button" onclick="deleteActivePack()">🗑 Delete</button>
+            </div>
+          </div>
+
+          <!-- SEARCH & QUESTION LIST -->
+          <div style="margin-bottom:10px;">
+            <input id="qbSearchInput" placeholder="🔍 Search questions in this pack..." oninput="renderQB()">
+          </div>
+          <div id="qbListContainer" style="max-height:220px;overflow-y:auto;margin-bottom:12px;"></div>
+
+          <!-- ADD QUESTION INLINE BAR -->
+          <div class="qb-side-label" style="margin-bottom:4px;">ADD QUESTION TO THIS PACK</div>
+          <div class="qb-add-inline">
+            <input id="qbQInput" placeholder="Type your question">
+            <input id="qbAInput" placeholder="Secret answer">
+            <button class="btn btn-dark btn-sm" type="button" onclick="suggestAnswer('qbQInput','qbAInput','qbAiStatus')">✨ Suggest</button>
+            <button class="btn btn-gold btn-sm" type="button" onclick="addQBItem()">+ Save question</button>
+          </div>
+          <div id="qbAiStatus" style="font-size:11px;color:var(--accent);margin-top:4px;"></div>
+
+          <!-- COMMERCIAL LOCK & DSPACK EXPORT BAR -->
+          <div id="exportSectionBox" class="qb-lock-strip">
+            <label style="margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;">
+              <input type="checkbox" id="lockPackCheckbox" style="width:16px;height:16px;accent-color:#8b5cf6;">
+              <span>
+                <b style="color:var(--text);font-size:12px;display:block;">🔒 Lock pack from buyer re-export</b>
+                <span style="font-size:11px;color:var(--muted);font-weight:500;">Buyers can play it but never download its questions</span>
+              </span>
+            </label>
+            <button class="qb-act-btn" type="button" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;" onclick="exportSellablePack()">🎟️ Export sellable DSPACK code</button>
+            <textarea id="exportedPackBox" class="hidden" rows="2" style="width:100%;margin-top:6px;font-size:11px;" readonly></textarea>
+          </div>
+          <div id="lockedPackNotice" class="hidden" style="margin-top:10px;font-size:12px;color:var(--gold);background:#1e293b;padding:8px 12px;border-radius:10px;">
+            🔒 Commercial Pro Pack — Licensed for gameplay (Re-export disabled by creator).
+          </div>
+        </div>
+
+        <!-- BOTTOM 3 STUDIO CARDS: EXCEL/CSV | SAGE AI STUDY STUDIO | UNLOCK PRO PACK -->
+        <div class="qb-tools-3grid">
+          <!-- CARD 1: IMPORT EXCEL OR CSV -->
+          <div class="qb-tool-card">
+            <div>
+              <div class="qb-tool-icon" style="background:rgba(56,189,248,0.15);color:var(--accent);">📊</div>
+              <div class="qb-tool-title">Import Excel or CSV</div>
+              <div class="qb-tool-desc">Add many questions at once to the current pack.</div>
+            </div>
+            <div>
+              <label class="btn btn-dark btn-sm" style="width:100%;text-align:center;cursor:pointer;display:block;margin:0;text-transform:none;letter-spacing:0;">
+                ⬆️ Upload .xlsx / .csv
+                <input type="file" id="qbFileImport" accept=".csv,.xlsx,.xls" style="display:none" onchange="importQBSpreadsheet(this)">
+              </label>
+              <div class="qb-tpl-links">
+                <button type="button" onclick="downloadSampleCsv('trivia')">Trivia template</button>
+                <button type="button" onclick="downloadSampleCsv('spelling')">Spelling template</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: SAGE AI STUDY STUDIO -->
+          <div class="qb-tool-card">
+            <div>
+              <div class="qb-tool-icon" style="background:rgba(167,139,250,0.18);color:#c4b5fd;">✨</div>
+              <div class="qb-tool-title">Sage AI Study Studio</div>
+              <div class="qb-tool-desc">Upload lecture notes. Sage Bot writes 15 questions and answers.</div>
+            </div>
+            <div>
+              <label id="docAiUploadLabel" class="btn btn-dark btn-sm" style="width:100%;text-align:center;cursor:pointer;display:block;margin:0;border-color:rgba(167,139,250,0.45);color:#ddd6fe;text-transform:none;letter-spacing:0;">
+                📄 Upload Word (.docx)
+                <input type="file" id="qbDocxImport" accept=".docx" style="display:none" onchange="importWordStudyDoc(this)">
+              </label>
+              <div id="docAiStatus" style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.3;">Notes in, 15 questions out.</div>
+              <div id="importStatusMsg" style="font-size:11px;color:var(--green);margin-top:4px;"></div>
+            </div>
+          </div>
+
+          <!-- CARD 3: UNLOCK A PRO PACK -->
+          <div class="qb-tool-card">
+            <div>
+              <div class="qb-tool-icon" style="background:rgba(250,204,21,0.15);color:var(--gold);">🎟️</div>
+              <div class="qb-tool-title">Unlock a Pro pack</div>
+              <div class="qb-tool-desc">Have a code from a purchase or a creator? Enter it here.</div>
+            </div>
+            <div>
+              <div class="row">
+                <input id="packCodeInput" placeholder="DSPACK:..." style="padding:8px 10px;font-size:12px;">
+                <button class="btn btn-gold btn-sm" type="button" onclick="redeemPack()">Unlock</button>
+              </div>
+              <div style="font-size:10px;color:var(--muted);margin-top:7px;">🔒 Checked securely on redeem.</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div id="qbListContainer" style="margin-top:10px;"></div>
   </div>
 </div>
 <!-- IDLE MYSTERY QB BOX -->
