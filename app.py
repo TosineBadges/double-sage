@@ -11,6 +11,8 @@ from flask import Flask, request, jsonify, send_from_directory, render_template_
 app = Flask(__name__, static_folder='.', static_url_path='')
 
 ROOMS = {}
+TOURNAMENT_ROSTER = []  # Max 20 free pass-code competitors
+TOURNAMENT_HOST_PIN = '2026'
 ROOM_TTL = 7200
 MAX_ROOMS = 250
 
@@ -347,26 +349,50 @@ def join_room():
     cleanup_rooms()
     data = request.get_json(silent=True) or {}
     code = str(data.get('code') or '').strip().upper()
-    name = str(data.get('name') or 'Player').strip()[:24]
+    name = str(data.get('name') or 'Player').strip()[:24] or 'Player'
     room = ROOMS.get(code)
     if not room:
         return jsonify({'ok': False, 'error': 'Room not found'}), 404
-    competing = [p for p in room['players'] if not p.get('is_umpire')]
-    if len(competing) >= 10:
-        return jsonify({'ok': False, 'error': 'Room full (max 10 players)'}), 400
+
     old_pid = str(data.get('old_player_id') or '').strip()
     if old_pid:
-        room['players'] = [p for p in room['players'] if p['id'] != old_pid]
+        existing = next((p for p in room['players'] if p['id'] == old_pid), None)
+        if existing:
+            return jsonify({'ok': True, 'room': room, 'player_id': old_pid})
+
+    is_spectator = bool(data.get('spectator'))
+    pass_code = str(data.get('pass_code') or '').strip().upper()
+
+    if room.get('is_special_event') and not is_spectator:
+        if not pass_code:
+            return jsonify({'ok': False, 'error': 'Special Event requires a valid Pass Code (or join as Spectator).'}), 403
+        reg = next((r for r in TOURNAMENT_ROSTER if r['pass_code'] == pass_code), None)
+        if not reg:
+            return jsonify({'ok': False, 'error': 'Invalid Pass Code. Check your registration or watch as Spectator.'}), 403
+        if pass_code in room.setdefault('used_passes', []):
+            return jsonify({'ok': False, 'error': 'This Pass Code has already entered the arena!'}), 403
+        name = reg['name']
+        room['used_passes'].append(pass_code)
+
+    max_cap = 20 if room.get('is_special_event') else 10
+    competing = [p for p in room['players'] if not p.get('is_umpire') and not p.get('is_spectator')]
+    if not is_spectator and len(competing) >= max_cap:
+        return jsonify({'ok': False, 'error': f'Room full (max {max_cap} players). Join as a Live Spectator instead!'}), 400
 
     pid = 'p_' + ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
     room['players'].append({
-        'id': pid, 'name': name, 'avatar': str(data.get('avatar') or 'white_woman'), 'score': 0, 'total_time': 0.0, 'is_umpire': False
+        'id': pid,
+        'name': name,
+        'avatar': str(data.get('avatar') or 'white_woman'),
+        'score': 0,
+        'total_time': 0.0,
+        'is_umpire': False,
+        'is_spectator': is_spectator
     })
-    if not any(p['id'] == room['host_id'] for p in room['players']):
+    if not is_spectator and not any(p['id'] == room['host_id'] for p in room['players']):
         room['host_id'] = pid
     room['updated_at'] = time.time()
     return jsonify({'ok': True, 'room': room, 'player_id': pid})
-
 @app.route('/api/leave', methods=['POST'])
 def leave_room():
     data = request.get_json(silent=True) or {}
@@ -381,10 +407,80 @@ def leave_room():
     else:
         if room['host_id'] == pid:
             room['host_id'] = room['players'][0]['id']
-        if room['asker_index'] >= len(room['players']):
+                if room['asker_index'] >= len(room['players']):
             room['asker_index'] = 0
         room['updated_at'] = time.time()
     return jsonify({'ok': True})
+
+@app.route('/api/tourney/status', methods=['GET'])
+def tourney_status():
+    return jsonify({'ok': True, 'count': len(TOURNAMENT_ROSTER), 'max': 20})
+
+@app.route('/api/tourney/register', methods=['POST'])
+def tourney_register():
+    data = request.get_json(silent=True) or {}
+    name = str(data.get('name') or '').strip()[:24]
+    phone = re.sub(r'[^0-9+]', '', str(data.get('phone') or '').strip())[:16]
+    if not name or len(phone) < 7:
+        return jsonify({'ok': False, 'error': 'Enter both your Player Name and valid WhatsApp number.'}), 400
+
+    existing = next((r for r in TOURNAMENT_ROSTER if r['phone'] == phone), None)
+    if existing:
+        return jsonify({'ok': True, 'entry': existing, 'count': len(TOURNAMENT_ROSTER), 'already': True})
+
+    if len(TOURNAMENT_ROSTER) >= 20:
+        return jsonify({'ok': False, 'error': 'All 20 free competitor spots are full! You can still watch live as a Spectator.'}), 400
+
+    code = 'SAGE-' + str(random.randint(1000, 9999))
+    while any(r['pass_code'] == code for r in TOURNAMENT_ROSTER):
+        code = 'SAGE-' + str(random.randint(1000, 9999))
+
+    entry = {'name': name, 'phone': phone, 'pass_code': code}
+    TOURNAMENT_ROSTER.append(entry)
+    return jsonify({'ok': True, 'entry': entry, 'count': len(TOURNAMENT_ROSTER)})
+
+@app.route('/api/tourney/lookup', methods=['POST'])
+def tourney_lookup():
+    data = request.get_json(silent=True) or {}
+    phone = re.sub(r'[^0-9+]', '', str(data.get('phone') or '').strip())[:16]
+    entry = next((r for r in TOURNAMENT_ROSTER if r['phone'] == phone), None)
+    if not entry:
+        return jsonify({'ok': False, 'error': 'No registration found for that WhatsApp number.'}), 404
+    return jsonify({'ok': True, 'entry': entry})
+
+@app.route('/api/tourney/host_roster', methods=['POST'])
+def tourney_host_roster():
+    data = request.get_json(silent=True) or {}
+    if str(data.get('pin') or '').strip() != TOURNAMENT_HOST_PIN:
+        return jsonify({'ok': False, 'error': 'Incorrect Host PIN.'}), 403
+    return jsonify({'ok': True, 'roster': TOURNAMENT_ROSTER})
+
+@app.route('/api/react', methods=['POST'])
+def room_react():
+    data = request.get_json(silent=True) or {}
+    room = ROOMS.get(str(data.get('code') or '').upper())
+    emoji = str(data.get('emoji') or '🔥')[:4]
+    if not room:
+        return jsonify({'ok': False}), 404
+    room.setdefault('reactions', []).append({'id': uuid.uuid4().hex[:8], 'emoji': emoji, 'ts': time.time()})
+    room['reactions'] = room['reactions'][-25:]
+    return jsonify({'ok': True})
+
+@app.route('/api/chat', methods=['POST'])
+def room_chat():
+    data = request.get_json(silent=True) or {}
+    room = ROOMS.get(str(data.get('code') or '').upper())
+    pid = data.get('player_id')
+    msg = str(data.get('text') or '').strip()[:80]
+    if not room or not msg:
+        return jsonify({'ok': False}), 400
+    if room.get('phase') == 'answering':
+        return jsonify({'ok': False, 'error': 'Chat opens between rounds! Use emoji reactions while the clock is ticking.'}), 403
+    player = next((p for p in room['players'] if p['id'] == pid), None)
+    sender = player['name'] if player else 'Spectator'
+    room.setdefault('chat_messages', []).append({'sender': sender, 'text': msg})
+    room['chat_messages'] = room['chat_messages'][-30:]
+    return jsonify({'ok': True, 'room': room})
 
 @app.route('/api/state/<code>')
 def get_state(code):
@@ -461,7 +557,7 @@ def guess():
         if correct:
             player['score'] += 5
             player['total_time'] = round(player['total_time'] + elapsed, 2)
-        competing = [p for p in room['players'] if not p.get('is_umpire')]
+        competing = [p for p in room['players'] if not p.get('is_umpire') and not p.get('is_spectator')]
         if len(room['submissions']) >= len(competing):
             room['phase'] = 'review'
     else:
@@ -2647,6 +2743,66 @@ padding: 18px 18px 28px;
     });
   })();
 </script>
+<!-- TOURNAMENT REGISTRATION & HOST ROSTER MODAL -->
+<div id="tourneyRegModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-box" style="border:1.5px solid var(--gold);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="color:var(--gold);margin:0;">🎟️ Saturday Night Showdown</h2>
+      <button class="pill" type="button" onclick="document.getElementById('tourneyRegModal').classList.add('hidden')">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Sat 19 Dec 2026 · 7:00 PM WAT · Free Entry · 20 Competitor Pass Codes</p>
+
+    <div id="tourneyRegFormBox">
+      <label>Player Name</label>
+      <input id="tRegName" placeholder="Enter your display name" maxlength="24">
+      <label>WhatsApp Number (for Pass Code recovery &amp; room invite)</label>
+      <input id="tRegPhone" placeholder="e.g. 08012345678" maxlength="16">
+      <button class="btn btn-gold" type="button" onclick="submitTourneyRegistration()">🎟️ Claim Free Competitor Pass</button>
+
+      <div style="border-top:1px solid #1e293b;margin-top:14px;padding-top:10px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Already registered? Enter your WhatsApp number to retrieve your Pass Code:</div>
+        <div class="row">
+          <input id="tLookupPhone" placeholder="WhatsApp number">
+          <button class="btn btn-dark btn-sm" type="button" onclick="lookupTourneyPass()">Find Pass</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tourneyPassResultBox" class="hidden" style="background:#080d18;border:1.5px solid var(--green);border-radius:14px;padding:14px;text-align:center;margin-top:10px;">
+      <div style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:1px;">YOUR PERSONAL ENTRY PASS CODE</div>
+      <div id="tIssuedPassCode" style="font-size:28px;font-weight:900;color:var(--gold);letter-spacing:3px;margin:6px 0;">SAGE-0000</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-bottom:10px;">Keep this private! Only 1 device can enter the arena with this code on Saturday, Dec 19 at 7:00 PM WAT.</div>
+      <button class="btn btn-primary btn-sm" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('tIssuedPassCode').textContent); alert('Pass Code copied!');">📋 Copy Pass Code</button>
+    </div>
+
+    <!-- UMPIRE HOST PANEL (PIN: 2026) -->
+    <div style="border-top:1px solid #1e293b;margin-top:16px;padding-top:12px;">
+      <div class="row">
+        <input id="tHostPinInput" type="password" placeholder="Umpire Host PIN" maxlength="8">
+        <button class="btn btn-dark btn-sm" type="button" onclick="unlockHostRoster()">🎙 Host Panel</button>
+      </div>
+      <div id="tHostRosterPanel" class="hidden" style="margin-top:10px;">
+        <button class="btn btn-gold" type="button" style="margin-bottom:10px;" onclick="launchSpecialEventRoom()">🚀 Launch 21-Seat Special Event Room (Umpire + 20)</button>
+        <div id="tHostRosterList" style="max-height:180px;overflow-y:auto;font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SPECIAL EVENT JOIN PROMPT (PASS CODE OR LIVE SPECTATOR) -->
+<div id="specialJoinModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-box" style="border:1.5px solid var(--accent);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="color:var(--accent);margin:0;">🏟️ Special Event Arena</h2>
+      <button class="pill" type="button" onclick="document.getElementById('specialJoinModal').classList.add('hidden')">✕</button>
+    </div>
+    <p style="font-size:12px;color:#cbd5e1;">Have one of the <b>20 Competitor Pass Codes</b>? Enter it below to play—or tap <b>Watch Live as Spectator</b> to cheer and chat between rounds!</p>
+    <label>Personal Pass Code (Competitors Only)</label>
+    <input id="specialPassInput" placeholder="e.g. SAGE-4821" style="text-transform:uppercase;letter-spacing:2px;font-weight:800;">
+    <button class="btn btn-gold" type="button" onclick="confirmSpecialJoin(false)">⚔️ Enter as Competitor</button>
+    <button class="btn btn-dark" type="button" onclick="confirmSpecialJoin(true)">👀 Watch Live as Spectator (No Pass Needed)</button>
+  </div>
+</div>
 <!-- MOBILE FIXED BOTTOM NAV BAR -->
 <nav class="mobile-bottom-nav">
   <button class="m-nav-item active" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">
