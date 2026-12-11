@@ -1529,6 +1529,146 @@ padding: 4px 10px;
     .qb-add-inline { grid-template-columns: 1fr; }
     .qb-tools-3grid { grid-template-columns: 1fr; }
   }  
+    /* POST-MATCH RESULTS DASHBOARD (VICTORY / DEFEAT / DRAW) */
+  .res-board {
+    border-radius: 22px;
+    padding: 22px 18px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+  .res-board-win {
+    background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.16) 0%, #0d1322 65%);
+    border: 1.5px solid rgba(250, 204, 21, 0.45);
+  }
+  .res-board-loss {
+    background: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.18) 0%, #0d1322 65%);
+    border: 1.5px solid rgba(239, 68, 68, 0.45);
+  }
+  .res-board-tie {
+    background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16) 0%, #0d1322 65%);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+  }
+  .res-kicker {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .res-headline {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.05;
+    margin: 0;
+  }
+  .res-headline-win { color: var(--gold); text-shadow: 0 0 28px rgba(250, 204, 21, 0.4); }
+  .res-headline-loss { color: #f87171; text-shadow: 0 0 28px rgba(239, 68, 68, 0.4); }
+  .res-headline-tie { color: var(--accent); text-shadow: 0 0 28px rgba(56, 189, 248, 0.4); }
+  .res-subline { font-size: 13px; color: #cbd5e1; margin: 8px 0 18px; }
+
+  .res-vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .res-fighter-box {
+    position: relative;
+    background: #101726;
+    border: 1.5px solid #26334d;
+    border-radius: 18px;
+    padding: 16px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .res-fighter-winner {
+    border-color: rgba(250, 204, 21, 0.55);
+    background: linear-gradient(180deg, rgba(250, 204, 21, 0.08) 0%, #101726 100%);
+  }
+  .res-winner-tag {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    background: var(--gold);
+    color: #140e00;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+  .res-av {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--gold);
+    background: #070b14;
+    flex-shrink: 0;
+  }
+  .res-vs-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #131b2e;
+    border: 1px solid #26334d;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .res-stats-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .res-stat-card {
+    background: #101726;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 12px 8px;
+  }
+  .res-stat-val { font-size: 20px; font-weight: 900; color: var(--text); }
+  .res-stat-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: var(--muted); margin-top: 3px; }
+
+  .res-rounds-box {
+    background: #101726;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    margin-bottom: 12px;
+  }
+  .res-round-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    font-size: 12px;
+  }
+  .res-round-row:last-child { border-bottom: none; }
+
+  @media (max-width: 768px) {
+    .res-headline { font-size: 30px; }
+    .res-vs-grid { grid-template-columns: 1fr 1fr; }
+    .res-vs-badge { display: none; }
+    .res-fighter-box { flex-direction: column; text-align: center; padding: 14px 8px; gap: 6px; }
+    .res-winner-tag { left: 50%; transform: translateX(-50%); }
+    .res-stats-4 { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .res-stat-val { font-size: 16px; }
+  }
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
 body { padding-bottom: 78px; }
