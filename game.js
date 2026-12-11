@@ -2303,7 +2303,68 @@ function computeSmartHint(ans) {
   if (digits > 0) parts.push(digits + (digits === 1 ? ' digit' : ' digits'));
   return parts.join(', ');
 }
-function normBotText(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); }
+function wordsToDigitsInText(str) {
+  const ones = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+    ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+    seventeen: 17, eighteen: 18, nineteen: 19
+  };
+  const tens = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  const ordinals = {
+    first: '1st', second: '2nd', third: '3rd', fourth: '4th', fifth: '5th',
+    sixth: '6th', seventh: '7th', eighth: '8th', ninth: '9th', tenth: '10th',
+    eleventh: '11th', twelfth: '12th', twentieth: '20th', thirtieth: '30th'
+  };
+
+  let tokens = str.replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+  tokens = tokens.map(function(t) { return ordinals[t] || t; });
+
+  // Handle spoken 4-digit years like "nineteen sixty three" -> "1963"
+  if (tokens.length >= 2 && tokens.length <= 4 && ones[tokens[0]] >= 11 && ones[tokens[0]] <= 19 && tens[tokens[1]]) {
+    const century = ones[tokens[0]] * 100;
+    const dec = tens[tokens[1]];
+    const unit = (tokens[2] && ones[tokens[2]] !== undefined && ones[tokens[2]] < 10) ? ones[tokens[2]] : 0;
+    if (tokens.length === 2 || (tokens.length === 3 && unit > 0)) {
+      return String(century + dec + unit);
+    }
+  }
+
+  // General number-word sequence parser (e.g. "thirty six" -> "36", "two thousand twenty six" -> "2026")
+  const out = [];
+  let total = 0, current = 0, inNum = false;
+  for (let i = 0; i < tokens.length; i++) {
+    const w = tokens[i];
+    if (w === 'and' && inNum) continue;
+    if (ones[w] !== undefined) {
+      current += ones[w];
+      inNum = true;
+    } else if (tens[w] !== undefined) {
+      current += tens[w];
+      inNum = true;
+    } else if (w === 'hundred' && inNum) {
+      current = (current || 1) * 100;
+    } else if (w === 'thousand' && inNum) {
+      total += (current || 1) * 1000;
+      current = 0;
+    } else if (w === 'million' && inNum) {
+      total += (current || 1) * 1000000;
+      current = 0;
+    } else {
+      if (inNum) {
+        out.push(String(total + current));
+        total = 0; current = 0; inNum = false;
+      }
+      out.push(w);
+    }
+  }
+  if (inNum) out.push(String(total + current));
+  return out.join(' ');
+}
+
+function normBotText(s) {
+  const cleaned = String(s || '').toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, ' ').trim();
+  return wordsToDigitsInText(cleaned);
+}
 function getBotPackItems(packVal) {
   if (!packVal) return [];
   const packs = getAllAvailablePacks();
