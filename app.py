@@ -407,10 +407,11 @@ def leave_room():
     else:
         if room['host_id'] == pid:
             room['host_id'] = room['players'][0]['id']
-                if room['asker_index'] >= len(room['players']):
+        if room['asker_index'] >= len(room['players']):
             room['asker_index'] = 0
         room['updated_at'] = time.time()
     return jsonify({'ok': True})
+
 
 @app.route('/api/tourney/status', methods=['GET'])
 def tourney_status():
