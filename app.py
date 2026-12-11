@@ -1859,6 +1859,190 @@ padding: 4px 10px;
     text-align: left;
   }
   .miss-add-btn:hover { text-decoration: underline; }
+  /* TOURNAMENTS HUB (DESKTOP 2-COL + PHONE RESPONSIVE) */
+  .tourney-hub-wrap {
+    background: linear-gradient(180deg, #0d1424 0%, #090d16 100%);
+    border: 1px solid rgba(250, 204, 21, 0.28);
+    border-radius: 22px;
+    padding: 22px;
+    margin-top: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  .tourney-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .tourney-title { font-size: 28px; font-weight: 900; color: var(--gold); margin: 0; letter-spacing: -0.4px; }
+  .tourney-sub { font-size: 13px; color: var(--muted); margin: 3px 0 0; }
+  .tourney-tabs {
+    display: inline-flex;
+    background: #070b14;
+    border: 1px solid #1e293b;
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  .tourney-tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tourney-tab-btn.active {
+    background: linear-gradient(135deg, #eab308, #facc15);
+    color: #140e00;
+  }
+  .tourney-main-grid {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 16px;
+    align-items: start;
+  }
+  .tourney-featured-card {
+    background: radial-gradient(circle at 20% 0%, rgba(250, 204, 21, 0.14) 0%, #101726 65%);
+    border: 1.5px solid rgba(250, 204, 21, 0.42);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .tourney-kicker {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .tourney-feat-title { font-size: 24px; font-weight: 900; color: var(--text); margin: 0 0 10px; }
+  .tourney-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tourney-chip {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #26334d;
+    color: #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .tourney-metrics-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tourney-metric-box {
+    background: rgba(7, 11, 20, 0.72);
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .tourney-metric-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: var(--muted); text-transform: uppercase; }
+  .tourney-metric-val { font-size: 19px; font-weight: 900; color: var(--text); margin-top: 4px; }
+  .tourney-prog-track {
+    width: 100%;
+    height: 5px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .tourney-prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    border-radius: 999px;
+    transition: width 0.3s;
+  }
+  .tourney-feat-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tourney-countdown { display: flex; align-items: center; gap: 8px; }
+  .tourney-cd-box {
+    background: #070b14;
+    border: 1px solid #26334d;
+    border-radius: 10px;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 48px;
+  }
+  .tourney-cd-num { font-size: 16px; font-weight: 900; color: var(--text); display: block; line-height: 1.1; }
+  .tourney-cd-unit { font-size: 9px; font-weight: 800; color: var(--muted); }
+  .tourney-more-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .tourney-mini-card {
+    background: #101726;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tourney-free-badge {
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .tourney-side-col { display: flex; flex-direction: column; gap: 12px; }
+  .tourney-lb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    font-size: 13px;
+  }
+  .tourney-lb-row:last-child { border-bottom: none; }
+  .tourney-rank {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1e293b;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+  }
+  .tourney-rank-1 { background: var(--gold); color: #140e00; }
+  .tourney-entries-empty {
+    border: 1px dashed #26334d;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  @media (max-width: 820px) {
+    .tourney-hub-wrap { padding: 14px; }
+    .tourney-main-grid { grid-template-columns: 1fr; }
+    .tourney-metrics-3 { gap: 6px; }
+    .tourney-metric-val { font-size: 14px; }
+    .tourney-more-grid { grid-template-columns: 1fr; }
+    .tourney-feat-footer { flex-direction: column; align-items: stretch; }
+  }
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
 body { padding-bottom: 78px; }
@@ -2318,18 +2502,152 @@ padding: 18px 18px 28px;
         </button>
       </div>
     </div>
-
-    <!-- CREATOR HUB & TOURNAMENTS -->
-    <div id="creatorHubCard" class="card hidden" style="border:1px solid var(--gold);margin-top:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;color:var(--gold);">🏆 Tournaments &amp; Creator Hub</h3>
-        <button class="pill" type="button" onclick="toggleCreatorBar()">✕</button>
+    <!-- TOURNAMENTS & CREATOR HUB -->
+    <div id="creatorHubCard" class="tourney-hub-wrap hidden">
+      <div class="tourney-top-bar">
+        <div>
+          <h2 class="tourney-title">Tournaments</h2>
+          <p class="tourney-sub">Free weekly events. Climb the board, claim the crown.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="tourney-tabs">
+            <button id="tTabEvents" class="tourney-tab-btn active" type="button" onclick="switchTourneyTab('events')">Tournaments</button>
+            <button id="tTabPacks" class="tourney-tab-btn" type="button" onclick="switchTourneyTab('packs')">Pro Packs</button>
+            <button id="tTabSupport" class="tourney-tab-btn" type="button" onclick="switchTourneyTab('support')">Support the game</button>
+          </div>
+          <button class="pill" type="button" onclick="toggleCreatorBar()">✕</button>
+        </div>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin:8px 0 10px;">Buy official Pro QB Packs, enter paid weekend tournaments, or support Double Sage.</p>
-      <div id="creatorLinkDisplay" style="margin-bottom:8px;"></div>
-      <div class="row">
-        <input id="creatorUrlInput" placeholder="Paste Paystack / Selar / Flutterwave URL">
-        <button class="btn btn-dark btn-sm" type="button" onclick="saveCreatorUrl()">Save Link</button>
+
+      <!-- TAB 1: TOURNAMENTS -->
+      <div id="tourneyPanelEvents" class="tourney-main-grid">
+        <div>
+          <div class="tourney-featured-card">
+            <div class="tourney-kicker">FEATURED · WEEKEND SHOWDOWN</div>
+            <h3 class="tourney-feat-title">Saturday Night Showdown</h3>
+            <div class="tourney-chips">
+              <span class="tourney-chip">💡 Trivia</span>
+              <span class="tourney-chip">👥 Umpire format</span>
+              <span class="tourney-chip">🕒 10 rounds · 30s each</span>
+              <span class="tourney-chip">📅 Sat 19 Dec 2026 · 7:00 PM WAT</span>
+            </div>
+
+            <div class="tourney-metrics-3">
+              <div class="tourney-metric-box">
+                <div class="tourney-metric-lbl">REWARD</div>
+                <div class="tourney-metric-val" style="color:var(--gold);font-size:14px;line-height:1.25;">Weekly Crown (Sponsored Cash Soon)</div>
+              </div>
+              <div class="tourney-metric-box">
+                <div class="tourney-metric-lbl">ENTRY</div>
+                <div class="tourney-metric-val" style="color:var(--green);">Free</div>
+              </div>
+              <div class="tourney-metric-box">
+                <div class="tourney-metric-lbl">PLAYERS</div>
+                <div class="tourney-metric-val"><span id="featTourneyCount">0</span> <span style="font-size:13px;color:var(--muted);">/ 20</span></div>
+                <div class="tourney-prog-track"><div id="featTourneyBar" class="tourney-prog-fill" style="width:0%;"></div></div>
+              </div>
+            </div>
+
+            <div class="tourney-feat-footer">
+              <div class="tourney-countdown">
+                <span style="font-size:11px;color:var(--muted);font-weight:700;">Starts in</span>
+                <div class="tourney-cd-box"><span id="tCdDays" class="tourney-cd-num">07</span><span class="tourney-cd-unit">DAYS</span></div>
+                <div class="tourney-cd-box"><span id="tCdHrs" class="tourney-cd-num">21</span><span class="tourney-cd-unit">HRS</span></div>
+                <div class="tourney-cd-box"><span id="tCdMins" class="tourney-cd-num">44</span><span class="tourney-cd-unit">MIN</span></div>
+              </div>
+
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button class="btn btn-dark btn-sm" type="button" onclick="openHowToPlay()">View rules</button>
+                <button id="btnEnterFeatTourney" class="btn btn-gold btn-sm" type="button" style="padding:10px 18px;font-size:13px;" onclick="enterFreeTournament('Saturday Night Showdown', 'Sat 19 Dec 2026 · 7:00 PM WAT', true)">Enter for Free</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;">MORE THIS WEEK · ALL FREE ENTRY</div>
+          <div class="tourney-more-grid">
+            <div class="tourney-mini-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:16px;">🐝</span>
+                  <span class="tourney-free-badge">FREE ENTRY</span>
+                </div>
+                <div style="font-size:15px;font-weight:800;color:var(--text);">Spelling Bee Sprint</div>
+                <div style="font-size:11px;color:var(--muted);margin:3px 0 10px;">Sun 20 Dec · 5:00 PM · 20 spots</div>
+              </div>
+              <div>
+                <div style="font-size:15px;font-weight:900;color:var(--green);margin-bottom:8px;">Free</div>
+                <button class="btn btn-dark btn-sm" type="button" style="width:100%;" onclick="enterFreeTournament('Spelling Bee Sprint', 'Sun 20 Dec 2026 · 5:00 PM WAT', false)">Enter</button>
+              </div>
+            </div>
+
+            <div class="tourney-mini-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:16px;">💡</span>
+                  <span class="tourney-free-badge">FREE ENTRY</span>
+                </div>
+                <div style="font-size:15px;font-weight:800;color:var(--text);">Naija Culture Night</div>
+                <div style="font-size:11px;color:var(--muted);margin:3px 0 10px;">Fri 25 Dec · 8:00 PM · 20 spots</div>
+              </div>
+              <div>
+                <div style="font-size:15px;font-weight:900;color:var(--green);margin-bottom:8px;">Free</div>
+                <button class="btn btn-dark btn-sm" type="button" style="width:100%;" onclick="enterFreeTournament('Naija Culture Night', 'Fri 25 Dec 2026 · 8:00 PM WAT', false)">Enter</button>
+              </div>
+            </div>
+
+            <div class="tourney-mini-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:16px;">⚽</span>
+                  <span class="tourney-free-badge">FREE ENTRY</span>
+                </div>
+                <div style="font-size:15px;font-weight:800;color:var(--text);">Football Frenzy</div>
+                <div style="font-size:11px;color:var(--muted);margin:3px 0 10px;">Sat 26 Dec · 7:00 PM · 20 spots</div>
+              </div>
+              <div>
+                <div style="font-size:15px;font-weight:900;color:var(--green);margin-bottom:8px;">Free</div>
+                <button class="btn btn-dark btn-sm" type="button" style="width:100%;" onclick="enterFreeTournament('Football Frenzy', 'Sat 26 Dec 2026 · 7:00 PM WAT', false)">Enter</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="tourney-side-col">
+          <div class="qb-side-panel">
+            <div class="qb-side-label">WEEKLY LEADERBOARD</div>
+            <div class="tourney-lb-row"><span><span class="tourney-rank tourney-rank-1">1</span><b>SageKing</b></span><b style="color:var(--gold);">1,240</b></div>
+            <div class="tourney-lb-row"><span><span class="tourney-rank">2</span>Ada_Quiz</span><span style="color:var(--muted);font-weight:700;">1,185</span></div>
+            <div class="tourney-lb-row"><span><span class="tourney-rank">3</span>Bolu77</span><span style="color:var(--muted);font-weight:700;">1,090</span></div>
+            <div class="tourney-lb-row"><span><span class="tourney-rank">4</span>TriviaTunde</span><span style="color:var(--muted);font-weight:700;">965</span></div>
+            <div class="tourney-lb-row"><span><span class="tourney-rank">5</span>Chi_Wins</span><span style="color:var(--muted);font-weight:700;">940</span></div>
+          </div>
+
+          <div class="qb-side-panel">
+            <div class="qb-side-label">YOUR ENTRIES</div>
+            <div id="myTourneyEntriesList" class="tourney-entries-empty">
+              No entries yet. Enter any free tournament and it will show up here with its start time.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PRO PACKS -->
+      <div id="tourneyPanelPacks" class="hidden" style="background:#101726;border:1px solid #1e293b;border-radius:16px;padding:16px;">
+        <h3 style="color:var(--accent);margin-bottom:6px;">📚 Official Pro Question Packs</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Unlock themed packs inside <b>Question Packs</b> using promo codes (`NAIJA2026`, `FOOTYPRO`, `PARTYVIP`, `SPELLPRO`) or creator `DSPACK` codes.</p>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toggleCreatorBar(); openQBModal();">Open Question Packs Studio →</button>
+      </div>
+
+      <!-- TAB 3: SUPPORT THE GAME -->
+      <div id="tourneyPanelSupport" class="hidden" style="background:#101726;border:1px solid #1e293b;border-radius:16px;padding:16px;">
+        <h3 style="color:var(--gold);margin-bottom:6px;">💛 Support Double Sage</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">Set or open your official Paystack / Selar / Flutterwave link to sponsor future community prize pools.</p>
+        <div id="creatorLinkDisplay" style="margin-bottom:8px;"></div>
+        <div class="row">
+          <input id="creatorUrlInput" placeholder="Paste Paystack / Selar / Flutterwave URL">
+          <button class="btn btn-dark btn-sm" type="button" onclick="saveCreatorUrl()">Save Link</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2670,7 +2988,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=82" defer></script>
+<script src="/game.js?v=84" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
