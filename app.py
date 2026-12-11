@@ -1669,6 +1669,63 @@ padding: 4px 10px;
     .res-stats-4 { grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .res-stat-val { font-size: 16px; }
   }
+    /* REVIEW MISSES & PRACTICE MODE */
+  .misses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+    text-align: left;
+  }
+  .miss-card {
+    background: #101726;
+    border: 1px solid #26334d;
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .miss-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .miss-round-tag { font-size: 10px; font-weight: 900; letter-spacing: 1.2px; color: var(--muted); }
+  .miss-badge {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #f87171;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .miss-q-text { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 12px; line-height: 1.35; }
+  .miss-ans-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .miss-you-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+  .miss-right-box { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; }
+  .miss-add-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px 0 0;
+    text-align: left;
+  }
+  .miss-add-btn:hover { text-decoration: underline; }
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
 body { padding-bottom: 78px; }
@@ -2254,7 +2311,6 @@ padding: 18px 18px 28px;
             <button id="botContestBtn" class="btn btn-red hidden" type="button" onclick="contestBotRuling()">⚖️ Contest Ruling (My Answer Was Right!)</button>
             <button class="btn btn-primary" type="button" onclick="nextBotRound()">➡️ Next Round</button>
           </div>
-
           <!-- GAMEOVER PHASE -->
           <div id="botGameoverBox" class="hidden" style="width:100%;">
             <div id="botVictoryPoster" class="victory-poster"></div>
@@ -2262,6 +2318,18 @@ padding: 18px 18px 28px;
             <button class="btn btn-gold" type="button" onclick="exitBotMatch()">🏠 Return to Home</button>
           </div>
 
+          <!-- REVIEW MISSES SCREEN -->
+          <div id="botReviewMissesBox" class="hidden" style="width:100%;text-align:center;">
+            <h2 style="font-size:30px;font-weight:900;margin:0 0 4px;">Review misses</h2>
+            <p id="reviewMissesSub" style="font-size:13px;color:var(--muted);margin:0;">Questions to learn. Get them right next time and the rematch is yours.</p>
+            <div id="reviewMissesGrid" class="misses-grid"></div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px;">
+              <button id="btnPracticeMisses" class="duel-lock-btn" type="button" onclick="startPracticeMissesMatch()">Practice these →</button>
+              <button class="btn btn-dark btn-sm" type="button" style="padding:12px 18px;" onclick="startBotMatch()">Rematch</button>
+              <button class="btn btn-dark btn-sm" type="button" style="padding:12px 18px;" onclick="exitBotMatch(true)">Home</button>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:10px;">Practice mode has no bot and no timer pressure. Answers you get right are removed from the list.</div>
+          </div>
           <div class="duel-boss-footer">👹 Boss round after round 6: Pilitus, 12-second blitz</div>
         </div>
 
@@ -2469,7 +2537,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=76" defer></script>
+<script src="/game.js?v=77" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
