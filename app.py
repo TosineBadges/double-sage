@@ -32,9 +32,46 @@ def make_code():
         if code not in ROOMS:
             return code
 
+def _words_to_digits(text):
+    ones = {
+        'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9,
+        'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16,
+        'seventeen': 17, 'eighteen': 18, 'nineteen': 19
+    }
+    tens = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
+    ordinals = {
+        'first': '1st', 'second': '2nd', 'third': '3rd', 'fourth': '4th', 'fifth': '5th',
+        'sixth': '6th', 'seventh': '7th', 'eighth': '8th', 'ninth': '9th', 'tenth': '10th'
+    }
+    tokens = [ordinals.get(t, t) for t in text.replace('-', ' ').split() if t]
+    if len(tokens) in (2, 3) and ones.get(tokens[0], 0) >= 11 and ones.get(tokens[0], 0) <= 19 and tokens[1] in tens:
+        unit = ones.get(tokens[2], 0) if len(tokens) == 3 else 0
+        if len(tokens) == 2 or (len(tokens) == 3 and tokens[2] in ones and unit < 10):
+            return str(ones[tokens[0]] * 100 + tens[tokens[1]] + unit)
+    out, total, current, in_num = [], 0, 0, False
+    for w in tokens:
+        if w == 'and' and in_num:
+            continue
+        if w in ones:
+            current += ones[w]; in_num = True
+        elif w in tens:
+            current += tens[w]; in_num = True
+        elif w == 'hundred' and in_num:
+            current = (current or 1) * 100
+        elif w == 'thousand' and in_num:
+            total += (current or 1) * 1000; current = 0
+        else:
+            if in_num:
+                out.append(str(total + current))
+                total, current, in_num = 0, 0, False
+            out.append(w)
+    if in_num:
+        out.append(str(total + current))
+    return ' '.join(out)
 
-def normalize(text):
-    return re.sub(r'\s+', ' ', re.sub(r'[^\w\s]', '', str(text or '').strip().lower())).strip()
+def normalize(s):
+    cleaned = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9\s-]', '', str(s or '').lower())).strip()
+    return _words_to_digits(cleaned)
 
 
 def build_hint(answer):
@@ -2537,7 +2574,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=79" defer></script>
+<script src="/game.js?v=80" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
