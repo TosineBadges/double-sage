@@ -2843,18 +2843,48 @@ function startVoiceAnswer(arena) {
       fullTranscript += event.results[i][0].transcript + ' ';
     }
     let spoken = fullTranscript.replace(/[.!?]+$/g, '').trim();
-
     if (isSpellingRound) {
-      spoken = spoken.replace(/[\s\-.,]+/g, '');
-      inp.value = spoken;
-      if (spellSubmitTimer) clearTimeout(spellSubmitTimer);
-      if (spoken) {
-        spellSubmitTimer = setTimeout(function() {
-          try { rec.stop(); } catch (e) {}
-          if (isBot && typeof submitBotUserGuess === 'function') submitBotUserGuess();
-          else if (!isBot && typeof submitGuess === 'function') submitGuess();
-        }, 2500);
+      const letterMap = {
+        ay: 'a', bee: 'b', see: 'c', cee: 'c', dee: 'd', ee: 'e', ef: 'f', eff: 'f',
+        gee: 'g', aitch: 'h', eye: 'i', jay: 'j', kay: 'k', el: 'l', em: 'm', en: 'n',
+        oh: 'o', pee: 'p', cue: 'q', queue: 'q', ar: 'r', are: 'r', ess: 's', tee: 't',
+        tea: 't', you: 'u', vee: 'v', doubleu: 'w', ex: 'x', why: 'y', zee: 'z', zed: 'z'
+      };
+      const rawTokens = spoken.toLowerCase().replace(/[.,!?]+/g, ' ').split(/[\s\-]+/).filter(Boolean);
+      const parsedLetters = [];
+      let usedWholeWord = false;
+
+      for (let t = 0; t < rawTokens.length; t++) {
+        const tok = rawTokens[t];
+        if (tok === 'double' && rawTokens[t + 1] && (rawTokens[t + 1].length === 1 || letterMap[rawTokens[t + 1]])) {
+          const ch = rawTokens[t + 1].length === 1 ? rawTokens[t + 1] : letterMap[rawTokens[t + 1]];
+          parsedLetters.push(ch + ch);
+          t++;
+        } else if (/^[a-z]$/.test(tok)) {
+          parsedLetters.push(tok);
+        } else if (letterMap[tok]) {
+          parsedLetters.push(letterMap[tok]);
+        } else {
+          usedWholeWord = true;
+          break;
+        }
       }
+
+      if (usedWholeWord || parsedLetters.join('').length < 2) {
+        if (spellSubmitTimer) clearTimeout(spellSubmitTimer);
+        inp.value = '';
+        inp.placeholder = '⚠️ Spell letter-by-letter (e.g. F - I - R - E), do not say the whole word!';
+        return;
+      }
+
+      const assembled = parsedLetters.join('').toUpperCase();
+      inp.value = assembled;
+      if (spellSubmitTimer) clearTimeout(spellSubmitTimer);
+      spellSubmitTimer = setTimeout(function() {
+        try { rec.stop(); } catch (e) {}
+        if (isBot && typeof submitBotUserGuess === 'function') submitBotUserGuess();
+        else if (!isBot && typeof submitGuess === 'function') submitGuess();
+      }, 2500);
     } else {
       inp.value = spoken;
       if (spoken) {
