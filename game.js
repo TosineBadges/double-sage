@@ -1562,74 +1562,154 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   const poster = document.getElementById(containerId);
   if (!poster) return;
   poster.innerHTML = '';
-  const isTie = (mood === 'tie');
   const officialLink = location.origin;
+  const isSoloBoard = (containerId === 'botVictoryPoster' && botState);
+
+  let outcome = 'win'; // 'win' | 'loss' | 'tie'
+  let youName = 'You';
+  let oppName = 'Sage Bot';
+  let youScore = 0;
+  let oppScore = 0;
+  let youAv = getSelectedAvatar();
+  let oppAv = 'black_man';
+  let correctCount = 0;
+  let totalRounds = 6;
+  let avgTime = '—';
+  let bestStreak = 0;
+  let fastestTime = '—';
+  let historyRows = [];
+
+  if (isSoloBoard) {
+    const customSoloName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || '').trim();
+    youName = customSoloName || 'You';
+    oppName = botState.isBoss ? 'Boss Pilitus' : 'Sage Bot';
+    youScore = botState.userScore || 0;
+    oppScore = botState.botScore || 0;
+    outcome = youScore > oppScore ? 'win' : (oppScore > youScore ? 'loss' : 'tie');
+    historyRows = botState.history || [];
+    totalRounds = botState.totalRounds || historyRows.length || 6;
+    correctCount = historyRows.filter(function(h) { return h.youPts > 0; }).length;
+    bestStreak = botState.bestStreak || correctCount;
+    if (botState.times && botState.times.length) {
+      const sum = botState.times.reduce(function(a, b) { return a + b; }, 0);
+      avgTime = (sum / botState.times.length).toFixed(1) + 's';
+      fastestTime = Math.min.apply(null, botState.times).toFixed(1) + 's';
+    }
+  } else if (window.lastRoomData && Array.isArray(window.lastRoomData.players)) {
+    const ranked = window.lastRoomData.players.filter(function(p) { return !p.is_umpire; })
+      .sort(function(a, b) { return (b.score - a.score) || (a.total_time - b.total_time); });
+    const meP = ranked.find(function(p) { return p.id === myPlayerId; }) || ranked[0];
+    const otherP = ranked.find(function(p) { return meP && p.id !== meP.id; }) || ranked[1];
+    if (meP) {
+      youName = meP.name;
+      youScore = meP.score;
+      youAv = meP.avatar;
+      totalRounds = window.lastRoomData.total_rounds || 6;
+      correctCount = Math.round(youScore / 5);
+      avgTime = meP.total_time ? (meP.total_time / Math.max(1, totalRounds)).toFixed(1) + 's' : '—';
+      fastestTime = meP.total_time ? meP.total_time + 's' : '—';
+      bestStreak = correctCount;
+    }
+    if (otherP) {
+      oppName = otherP.name;
+      oppScore = otherP.score;
+      oppAv = otherP.avatar;
+    }
+    if (mood === 'tie') outcome = 'tie';
+    else if (meP && ranked[0] && ranked[0].id !== meP.id) outcome = 'loss';
+    else outcome = 'win';
+  }
+
+  poster.className = 'res-board ' + (outcome === 'win' ? 'res-board-win' : (outcome === 'loss' ? 'res-board-loss' : 'res-board-tie'));
+
+  const kickerText = isSoloBoard
+    ? ((botState.isBoss ? 'HOUSE OF PILITUS' : 'SOLO VS SAGE BOT') + ' · ' + String(botState.style || 'TRIVIA').toUpperCase())
+    : String(subtitleText || 'MULTIPLAYER ARENA').toUpperCase();
+  const mainHeading = outcome === 'win' ? 'VICTORY' : (outcome === 'loss' ? 'DEFEAT' : 'DRAW MATCH');
+  const headClass = outcome === 'win' ? 'res-headline-win' : (outcome === 'loss' ? 'res-headline-loss' : 'res-headline-tie');
+  const margin = Math.abs(youScore - oppScore);
+  const summaryLine = outcome === 'win'
+    ? ('You defeated ' + oppName + ' by ' + margin + ' points!')
+    : (outcome === 'loss'
+      ? (oppName + ' defeated you by ' + margin + ' points. Ready for a rematch?')
+      : ('Dead heat! You and ' + oppName + ' tied at ' + youScore + ' points.'));
 
   const avImg = document.createElement('img');
-  avImg.className = 'victory-avatar';
-  avImg.src = getAvatarSrc(avatarKey, isTie ? 'neutral' : 'champion');
-  if (isTie) {
-    avImg.style.borderColor = 'var(--accent)';
-    avImg.style.boxShadow = '0 0 20px rgba(56,189,248,0.45)';
+  avImg.src = getAvatarSrc(outcome === 'loss' ? oppAv : youAv, outcome === 'tie' ? 'neutral' : 'champion');
+
+  let roundsHtml = '';
+  if (historyRows.length) {
+    roundsHtml = '<div class="res-rounds-box"><div class="res-kicker" style="margin-bottom:6px;">ROUND BY ROUND</div>' +
+      historyRows.map(function(row) {
+        return '<div class="res-round-row">' +
+          '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;"><b style="color:var(--muted);margin-right:8px;">R' + row.r + '</b><span style="color:var(--text);">' + row.q + '</span></div>' +
+          '<div style="display:flex;gap:12px;font-weight:900;flex-shrink:0;">' +
+            '<span style="color:' + (row.youPts > 0 ? 'var(--gold)' : 'var(--muted)') + ';">+' + row.youPts + '</span>' +
+            '<span style="color:' + (row.oppPts > 0 ? 'var(--accent)' : 'var(--muted)') + ';">+' + row.oppPts + '</span>' +
+          '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>';
   }
-  avImg.alt = winnerName;
 
-  const trophy = document.createElement('div');
-  trophy.className = 'victory-trophy';
-  trophy.textContent = isTie ? '🤝⚔️🤝' : '🏆👑🏆';
+  poster.innerHTML =
+    '<div class="res-kicker">' + kickerText + '</div>' +
+    '<h2 class="res-headline ' + headClass + '">' + mainHeading + '</h2>' +
+    '<div class="res-subline">' + summaryLine + '</div>' +
+    '<div class="res-vs-grid">' +
+      '<div class="res-fighter-box ' + (outcome === 'win' ? 'res-fighter-winner' : '') + '">' +
+        (outcome === 'win' ? '<span class="res-winner-tag">WINNER</span>' : '') +
+        '<img class="res-av" src="' + getAvatarSrc(youAv, outcome === 'win' ? 'winning' : (outcome === 'loss' ? 'losing' : 'neutral')) + '" alt="' + youName + '">' +
+        '<div>' +
+          '<div style="font-size:13px;font-weight:800;color:var(--text);">' + youName + '</div>' +
+          '<div style="font-size:30px;font-weight:900;color:var(--gold);line-height:1.1;">' + youScore + '</div>' +
+          '<div style="font-size:10px;font-weight:800;color:var(--muted);">POINTS</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="res-vs-badge">VS</div>' +
+      '<div class="res-fighter-box ' + (outcome === 'loss' ? 'res-fighter-winner' : '') + '">' +
+        (outcome === 'loss' ? '<span class="res-winner-tag">WINNER</span>' : '') +
+        '<img class="res-av" style="border-color:var(--accent);" src="' + getAvatarSrc(oppAv, outcome === 'loss' ? 'winning' : 'neutral') + '" alt="' + oppName + '">' +
+        '<div>' +
+          '<div style="font-size:13px;font-weight:800;color:var(--text);">' + oppName + '</div>' +
+          '<div style="font-size:30px;font-weight:900;color:var(--accent);line-height:1.1;">' + oppScore + '</div>' +
+          '<div style="font-size:10px;font-weight:800;color:var(--muted);">POINTS</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="res-stats-4">' +
+      '<div class="res-stat-card"><div class="res-stat-val">' + correctCount + '/' + totalRounds + '</div><div class="res-stat-lbl">CORRECT</div></div>' +
+      '<div class="res-stat-card"><div class="res-stat-val">' + avgTime + '</div><div class="res-stat-lbl">AVG ANSWER</div></div>' +
+      '<div class="res-stat-card"><div class="res-stat-val">' + bestStreak + '</div><div class="res-stat-lbl">BEST STREAK</div></div>' +
+      '<div class="res-stat-card"><div class="res-stat-val">' + fastestTime + '</div><div class="res-stat-lbl">FASTEST</div></div>' +
+    '</div>' +
+    roundsHtml;
 
-  const title = document.createElement('div');
-  title.className = 'victory-title';
-  title.textContent = isTie ? 'EVENLY MATCHED — DRAW!' : 'DOUBLE SAGE GRAND CHAMPION';
-
-  const winner = document.createElement('div');
-  winner.className = 'victory-winner';
-  winner.textContent = winnerName;
-
-  const pill = document.createElement('div');
-  pill.className = 'victory-score-pill';
-  pill.textContent = '⚡ ' + pointsText;
-
-  const sub = document.createElement('div');
-  sub.style.fontSize = '12px';
-  sub.style.color = '#cbd5e1';
-  sub.textContent = subtitleText;
-
+  // Keep Official Link & Downloadable PNG Share Card Bar
   const shareBox = document.createElement('div');
   shareBox.className = 'victory-share-box';
-
-  const lbl = document.createElement('label');
-  lbl.style.margin = '0 0 4px';
-  lbl.style.fontSize = '11px';
-  lbl.style.color = 'var(--gold)';
-  lbl.textContent = '🔗 Official Game Link (Locked):';
-
   const row = document.createElement('div');
   row.className = 'row';
-
   const inp = document.createElement('input');
   inp.id = 'victoryShareUrlInput';
   inp.value = officialLink;
   inp.readOnly = true;
   inp.style.fontSize = '12px';
-  inp.style.padding = '7px 9px';
-  inp.style.opacity = '0.85';
-  inp.style.cursor = 'default';
-
+  inp.style.padding = '8px 10px';
   const btn = document.createElement('button');
   btn.className = 'btn btn-gold btn-sm';
   btn.type = 'button';
-  btn.textContent = '📤 Share Card & Link';
+  btn.textContent = '📤 Share result';
   btn.onclick = function() {
-    const msg = (isTie ? '🤝 DOUBLE SAGE DRAW!\n' : '🏆 DOUBLE SAGE CHAMPION!\n')
-      + '👑 Result: ' + winnerName + '\n⚡ Score: ' + pointsText
+    const shareTitle = outcome === 'win' ? youName : (outcome === 'loss' ? oppName : 'DRAW MATCH');
+    const msg = (outcome === 'win' ? '🏆 DOUBLE SAGE VICTORY!\n' : (outcome === 'loss' ? '⚔️ DOUBLE SAGE REMATCH NEEDED!\n' : '🤝 DOUBLE SAGE DRAW!\n'))
+      + '👑 Result: ' + youName + ' (' + youScore + ') vs ' + oppName + ' (' + oppScore + ')'
       + '\n\nThink you can beat me? Play Double Sage here:\n' + officialLink;
-
-    buildVictoryCardBlob(avImg, isTie, winnerName, pointsText, subtitleText, officialLink, function(blob) {
+    buildVictoryCardBlob(avImg, outcome === 'tie', shareTitle, Math.max(youScore, oppScore) + ' pts', subtitleText, officialLink, function(blob) {
       if (blob && navigator.share && navigator.canShare) {
-        const file = new File([blob], 'DoubleSage_Victory.png', { type: 'image/png' });
+        const file = new File([blob], 'DoubleSage_Result.png', { type: 'image/png' });
         if (navigator.canShare({ files: [file] })) {
-          navigator.share({ title: 'Double Sage Victory Card', text: msg, url: officialLink, files: [file] }).catch(function() {});
+          navigator.share({ title: 'Double Sage Match Result', text: msg, url: officialLink, files: [file] }).catch(function() {});
           return;
         }
       }
@@ -1637,32 +1717,19 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
         const dlUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = dlUrl;
-        a.download = 'DoubleSage_Victory.png';
+        a.download = 'DoubleSage_Result.png';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(dlUrl);
       }
-      if (navigator.share) {
-        navigator.share({ title: 'Double Sage Victory!', text: msg, url: officialLink }).catch(function() {});
-      } else {
-        if (navigator.clipboard) navigator.clipboard.writeText(msg);
-        alert('Victory Card image downloaded & invite link copied!\n\n' + msg);
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(msg);
+      alert('Result Card downloaded & invite link copied!\n\n' + msg);
     });
   };
-
   row.appendChild(inp);
   row.appendChild(btn);
-  shareBox.appendChild(lbl);
   shareBox.appendChild(row);
-
-  poster.appendChild(avImg);
-  poster.appendChild(trophy);
-  poster.appendChild(title);
-  poster.appendChild(winner);
-  poster.appendChild(pill);
-  poster.appendChild(sub);
   poster.appendChild(shareBox);
 }
 function saveActiveRoomSession(code, pid) {
@@ -2136,7 +2203,7 @@ function startBotMatch() {
   const chosenRounds = roundsEl ? parseInt(roundsEl.value, 10) : 6;
   const items = getBotPackItems(packVal);
   if (!items.length) { alert('Select a pack with questions!'); return; }
-  botState = { items: items, used: {}, diff: diff, style: style, round: 1, totalRounds: chosenRounds, userScore: 0, botScore: 0, currentQ: '', currentA: '', lastUserMissed: false };
+  botState = { items: items, used: {}, diff: diff, style: style, round: 1, totalRounds: chosenRounds, userScore: 0, botScore: 0, currentQ: '', currentA: '', lastUserMissed: false, history: [], streak: 0, bestStreak: 0, times: [], roundStartMs: Date.now() };
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('botView').classList.remove('hidden');
   document.getElementById('botDiffBadge').textContent = '🤖 ' + diff.toUpperCase() + ' BOT';
@@ -2221,6 +2288,7 @@ function runBotTurn() {
     document.getElementById('botHintText').textContent = '💡 Hint: ' + computeSmartHint(item.a);
     document.getElementById('botUserGuessInput').value = '';
     document.getElementById('botAnsweringBox').classList.remove('hidden');
+    botState.roundStartMs = Date.now();
     let sec = (botState && botState.isBoss) ? 12 : 30;
     document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's'; 
    if (sec > 0 && sec <= 5) playSfx('tick');
@@ -2275,13 +2343,28 @@ function finishBotUserAnswer(guess) {
     banner.style.color = 'var(--red)';
     banner.textContent = botState.isBoss ? '🔥 BOSS PILITUS strikes back! +5 pts!' : '❌ Missed. Sage Bot gets +5 pts!';
   }
+  const elapsed = Math.max(0.8, Math.round(((Date.now() - (botState.roundStartMs || Date.now())) / 100)) / 10);
+  if (isRight) {
+    botState.streak = (botState.streak || 0) + 1;
+    botState.bestStreak = Math.max(botState.bestStreak || 0, botState.streak);
+    if (!botState.times) botState.times = [];
+    botState.times.push(elapsed);
+  } else {
+    botState.streak = 0;
+  }
+  if (!botState.history) botState.history = [];
+  botState.history.push({
+    r: botState.round,
+    q: botState.currentQ || 'Round ' + botState.round,
+    youPts: isRight ? 5 : 0,
+    oppPts: isRight ? 0 : 5
+  });
 
   document.getElementById('botRevealAnswer').textContent = botState.currentA;
   document.getElementById('botContestBtn').classList.toggle('hidden', isRight);
   updateBotScores();
   document.getElementById('botReviewBox').classList.remove('hidden');
 }
-
 function contestBotRuling() {
   if (!botState || !botState.lastUserMissed) return;
   botState.lastUserMissed = false;
@@ -3080,7 +3163,7 @@ function launchPilitusBossMatch(doorStyle) {
     const tmp = rawItems[i]; rawItems[i] = rawItems[j]; rawItems[j] = tmp;
   }
   const bossItems = rawItems.slice(0, 6);
-    botState = {
+      botState = {
     style: doorStyle,
     diff: 'grandmaster',
     items: bossItems,
@@ -3090,9 +3173,13 @@ function launchPilitusBossMatch(doorStyle) {
     userScore: 0,
     botScore: 0,
     isBoss: true,
-    bossHp: 100
+    bossHp: 100,
+    history: [],
+    streak: 0,
+    bestStreak: 0,
+    times: [],
+    roundStartMs: Date.now()
   };
-
   tableAnimState = {
     active: true,
     playerX: 112,
