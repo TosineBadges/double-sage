@@ -1619,7 +1619,6 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
     else if (meP && ranked[0] && ranked[0].id !== meP.id) outcome = 'loss';
     else outcome = 'win';
   }
-
   poster.className = 'res-board ' + (outcome === 'win' ? 'res-board-win' : (outcome === 'loss' ? 'res-board-loss' : 'res-board-tie'));
 
   const kickerText = isSoloBoard
@@ -1677,13 +1676,30 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
         '</div>' +
       '</div>' +
     '</div>' +
-    '<div class="res-stats-4">' +
+       '<div class="res-stats-4">' +
       '<div class="res-stat-card"><div class="res-stat-val">' + correctCount + '/' + totalRounds + '</div><div class="res-stat-lbl">CORRECT</div></div>' +
       '<div class="res-stat-card"><div class="res-stat-val">' + avgTime + '</div><div class="res-stat-lbl">AVG ANSWER</div></div>' +
       '<div class="res-stat-card"><div class="res-stat-val">' + bestStreak + '</div><div class="res-stat-lbl">BEST STREAK</div></div>' +
       '<div class="res-stat-card"><div class="res-stat-val">' + fastestTime + '</div><div class="res-stat-lbl">FASTEST</div></div>' +
     '</div>' +
     roundsHtml;
+
+  const missedList = isSoloBoard ? historyRows.filter(function(h) { return h.youPts === 0; }) : [];
+  if (missedList.length) {
+    window._lastMissedQuestions = missedList;
+    const revRow = document.createElement('div');
+    revRow.style.marginBottom = '10px';
+    const revBtn = document.createElement('button');
+    revBtn.className = 'btn btn-dark btn-sm';
+    revBtn.type = 'button';
+    revBtn.style.borderColor = 'var(--accent)';
+    revBtn.style.color = 'var(--accent)';
+    revBtn.style.padding = '10px 18px';
+    revBtn.textContent = '📖 Review misses (' + missedList.length + ')';
+    revBtn.onclick = function() { openReviewMisses(); };
+    revRow.appendChild(revBtn);
+    poster.appendChild(revRow);
+  }
 
   // Keep Official Link & Downloadable PNG Share Card Bar
   const shareBox = document.createElement('div');
@@ -2251,11 +2267,11 @@ function updateBotScores() {
 
 
 function hideAllBotBoxes() {
-  ['botAnsweringBox', 'botAskingBox', 'botThinkingBox', 'botReviewBox', 'botGameoverBox'].forEach(function(id) {
-    document.getElementById(id).classList.add('hidden');
+  ['botAnsweringBox', 'botAskingBox', 'botThinkingBox', 'botReviewBox', 'botGameoverBox', 'botReviewMissesBox'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
   });
 }
-
 function pickUnusedBotItem() {
   const avail = [];
   botState.items.forEach(function(item, i) {
@@ -2356,10 +2372,12 @@ function finishBotUserAnswer(guess) {
   botState.history.push({
     r: botState.round,
     q: botState.currentQ || 'Round ' + botState.round,
+    a: botState.currentA || '',
+    userGuess: guess || 'No answer',
+    isBoss: !!botState.isBoss,
     youPts: isRight ? 5 : 0,
     oppPts: isRight ? 0 : 5
   });
-
   document.getElementById('botRevealAnswer').textContent = botState.currentA;
   document.getElementById('botContestBtn').classList.toggle('hidden', isRight);
   updateBotScores();
@@ -3209,4 +3227,84 @@ function joinRoomFromHome() {
     joinInp.value = hostInp.value.trim();
   }
   if (typeof joinRoom === 'function') joinRoom();
+}
+// --- REVIEW MISSES & ZERO-PRESSURE PRACTICE MODE ---
+function openReviewMisses() {
+  const misses = window._lastMissedQuestions || [];
+  if (!misses.length) {
+    alert('No missed questions to review—you got them all right!');
+    return;
+  }
+  hideAllBotBoxes();
+  const sub = document.getElementById('reviewMissesSub');
+  if (sub) sub.textContent = misses.length + ' question' + (misses.length === 1 ? '' : 's') + ' to learn. Get them right next time and the rematch is yours.';
+  const grid = document.getElementById('reviewMissesGrid');
+  if (grid) {
+    grid.innerHTML = misses.map(function(m, idx) {
+      return '<div class="miss-card">' +
+        '<div>' +
+          '<div class="miss-card-top">' +
+            '<span class="miss-round-tag">ROUND ' + m.r + (m.isBoss ? ' · BOSS' : '') + '</span>' +
+            '<span class="miss-badge">MISSED</span>' +
+          '</div>' +
+          '<div class="miss-q-text">' + m.q + '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="miss-ans-row miss-you-box"><span>YOU</span><span>' + m.userGuess + '</span></div>' +
+          '<div class="miss-ans-row miss-right-box"><span>ANSWER</span><span>' + m.a + '</span></div>' +
+          '<button class="miss-add-btn" type="button" onclick="addMissToPracticePack(' + idx + ', this)">+ Add to my practice list</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  const btn = document.getElementById('btnPracticeMisses');
+  if (btn) btn.textContent = 'Practice these ' + misses.length + ' →';
+  document.getElementById('botReviewMissesBox').classList.remove('hidden');
+}
+
+function addMissToPracticePack(idx, btnEl) {
+  const misses = window._lastMissedQuestions || [];
+  const item = misses[idx];
+  if (!item || typeof getPackStore !== 'function') return;
+  const store = getPackStore();
+  if (!store.packs['my_practice']) {
+    store.packs['my_practice'] = { title: '📖 My Practice List', type: 'trivia', items: [] };
+  }
+  const exists = store.packs['my_practice'].items.some(function(x) { return x.q === item.q; });
+  if (!exists) {
+    store.packs['my_practice'].items.push({ q: item.q, a: item.a });
+    savePackStore(store);
+    if (typeof refreshModePackFilters === 'function') refreshModePackFilters();
+  }
+  if (btnEl) {
+    btnEl.textContent = '✅ Added to My Practice List';
+    btnEl.style.color = 'var(--green)';
+  }
+}
+
+function startPracticeMissesMatch() {
+  const misses = (window._lastMissedQuestions || []).map(function(m) { return { q: m.q, a: m.a }; });
+  if (!misses.length) return;
+  botState = {
+    items: misses,
+    used: {},
+    diff: 'practice',
+    style: (botState && botState.style) || 'trivia',
+    round: 1,
+    totalRounds: misses.length,
+    userScore: 0,
+    botScore: 0,
+    currentQ: '',
+    currentA: '',
+    lastUserMissed: false,
+    isPractice: true,
+    history: [],
+    streak: 0,
+    bestStreak: 0,
+    times: [],
+    roundStartMs: Date.now()
+  };
+  document.getElementById('botDiffBadge').textContent = '📖 PRACTICE MODE (NO TIMER)';
+  updateBotScores();
+  runBotTurn();
 }
