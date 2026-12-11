@@ -1953,13 +1953,47 @@ async function createRoom() {
   if (res.ok) enterRoom(res.room, res.player_id);
   else alert(res.error || 'Failed to create room');
 }
-async function joinRoom() {
-  const name = document.getElementById('joinNameInput').value.trim() || 'Player';
-  const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+async function joinRoom(opts) {
+  const joinInp = document.getElementById('joinNameInput');
+  const hostInp = document.getElementById('hostNameInput');
+  const name = (joinInp && joinInp.value.trim()) || (hostInp && hostInp.value.trim()) || 'Player';
+  const code = ((document.getElementById('joinCodeInput') || {}).value || '').trim().toUpperCase();
   if (!code) { alert('Enter a 4-letter room code'); return; }
-  const res = await apiPost('/api/join', { code: code, name: name, avatar: getSelectedAvatar(), old_player_id: myPlayerId });
+
+  if (!opts) {
+    try {
+      const st = await fetch('/api/state/' + code).then(function(r) { return r.json(); });
+      if (st.ok && st.room && st.room.is_special_event) {
+        const savedPass = localStorage.getItem('ds_my_tourney_pass') || '';
+        const passInp = document.getElementById('specialPassInput');
+        if (passInp && savedPass) passInp.value = savedPass;
+        document.getElementById('specialJoinModal').classList.remove('hidden');
+        return;
+      }
+    } catch (e) {}
+  }
+
+  const payload = {
+    code: code,
+    name: name,
+    avatar: getSelectedAvatar(),
+    old_player_id: myPlayerId,
+    pass_code: (opts && opts.pass_code) || '',
+    spectator: Boolean(opts && opts.spectator)
+  };
+  const res = await apiPost('/api/join', payload);
   if (res.ok) enterRoom(res.room, res.player_id);
   else alert(res.error || 'Could not join room');
+}
+
+function confirmSpecialJoin(asSpectator) {
+  const passVal = ((document.getElementById('specialPassInput') || {}).value || '').trim().toUpperCase();
+  if (!asSpectator && !passVal) {
+    alert('Enter your Pass Code (e.g. SAGE-1234) or tap Watch Live as Spectator.');
+    return;
+  }
+  document.getElementById('specialJoinModal').classList.add('hidden');
+  joinRoom({ pass_code: passVal, spectator: asSpectator });
 }
 function enterRoom(room, pid) {
   currentCode = room.code;
@@ -3527,4 +3561,117 @@ function startPracticeMissesMatch() {
   document.getElementById('botDiffBadge').textContent = '📖 PRACTICE MODE (NO TIMER)';
   updateBotScores();
   runBotTurn();
+}
+// --- 20-PASS TOURNAMENT & LIVE SPECTATOR CONTROLLER ---
+function enterFreeTournament(name, timeStr, isFeatured) {
+  if (isFeatured) {
+    const regModal = document.getElementById('tourneyRegModal');
+    if (regModal) {
+      const savedName = localStorage.getItem('ds_player_name') || '';
+      const nInp = document.getElementById('tRegName');
+      if (nInp && savedName && !nInp.value) nInp.value = savedName;
+      regModal.classList.remove('hidden');
+      return;
+    }
+  }
+  alert('🎉 Free Spot Reserved for ' + name + ' (' + timeStr + ')!');
+}
+
+async function submitTourneyRegistration() {
+  const name = ((document.getElementById('tRegName') || {}).value || '').trim();
+  const phone = ((document.getElementById('tRegPhone') || {}).value || '').trim();
+  const res = await apiPost('/api/tourney/register', { name: name, phone: phone });
+  if (!res.ok) { alert(res.error || 'Registration failed.'); return; }
+  localStorage.setItem('ds_player_name', res.entry.name);
+  localStorage.setItem('ds_my_tourney_pass', res.entry.pass_code);
+  document.getElementById('tIssuedPassCode').textContent = res.entry.pass_code;
+  document.getElementById('tourneyPassResultBox').classList.remove('hidden');
+  refreshTourneySeatCount();
+}
+
+async function lookupTourneyPass() {
+  const phone = ((document.getElementById('tLookupPhone') || {}).value || '').trim();
+  const res = await apiPost('/api/tourney/lookup', { phone: phone });
+  if (!res.ok) { alert(res.error || 'Pass not found.'); return; }
+  localStorage.setItem('ds_my_tourney_pass', res.entry.pass_code);
+  document.getElementById('tIssuedPassCode').textContent = res.entry.pass_code;
+  document.getElementById('tourneyPassResultBox').classList.remove('hidden');
+}
+
+async function unlockHostRoster() {
+  const pin = ((document.getElementById('tHostPinInput') || {}).value || '').trim();
+  const res = await apiPost('/api/tourney/host_roster', { pin: pin });
+  if (!res.ok) { alert(res.error || 'Wrong Host PIN'); return; }
+  document.getElementById('tHostRosterPanel').classList.remove('hidden');
+  const listEl = document.getElementById('tHostRosterList');
+  if (!res.roster.length) {
+    listEl.innerHTML = '<div style="color:var(--muted);">No players registered yet (0/20).</div>';
+  } else {
+    listEl.innerHTML = res.roster.map(function(r, idx) {
+      return '<div style="display:flex;justify-content:space-between;padding:6px 8px;background:#070b14;border-radius:8px;margin-bottom:4px;">' +
+        '<span><b>#' + (idx + 1) + ' ' + r.name + '</b> (' + r.phone + ')</span>' +
+        '<span style="color:var(--gold);font-weight:900;">' + r.pass_code + '</span>' +
+      '</div>';
+    }).join('');
+  }
+}
+
+async function launchSpecialEventRoom() {
+  const res = await apiPost('/api/create', {
+    name: 'Umpire Host',
+    avatar: getSelectedAvatar(),
+    mode: 'umpire',
+    rounds: 10,
+    timer: 30,
+    is_special_event: true
+  });
+  if (res.ok) {
+    document.getElementById('tourneyRegModal').classList.add('hidden');
+    toggleCreatorBar();
+    enterRoom(res.room, res.player_id);
+  }
+}
+
+async function refreshTourneySeatCount() {
+  try {
+    const res = await fetch('/api/tourney/status').then(function(r) { return r.json(); });
+    if (res.ok) {
+      const cEl = document.getElementById('featTourneyCount');
+      const bEl = document.getElementById('featTourneyBar');
+      if (cEl) cEl.textContent = String(res.count);
+      if (bEl) bEl.style.width = Math.min(100, Math.round((res.count / 20) * 100)) + '%';
+    }
+  } catch (e) {}
+}
+refreshTourneySeatCount();
+
+function sendRoomReaction(emoji) {
+  if (!currentCode) return;
+  spawnFloatingEmoji(emoji);
+  apiPost('/api/react', { code: currentCode, emoji: emoji });
+}
+
+function spawnFloatingEmoji(emoji) {
+  const el = document.createElement('div');
+  el.textContent = emoji;
+  el.style.cssText = 'position:fixed;bottom:85px;right:' + (24 + Math.floor(Math.random() * 70)) + 'px;font-size:30px;z-index:9999;pointer-events:none;transition:transform 1.6s ease-out,opacity 1.6s ease-out;';
+  document.body.appendChild(el);
+  requestAnimationFrame(function() {
+    el.style.transform = 'translateY(-190px) scale(1.25)';
+    el.style.opacity = '0';
+  });
+  setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 1650);
+}
+
+async function sendSpectatorChat() {
+  const inp = document.getElementById('specChatInput');
+  const txt = (inp ? inp.value : '').trim();
+  if (!txt || !currentCode) return;
+  const res = await apiPost('/api/chat', { code: currentCode, player_id: myPlayerId, text: txt });
+  if (!res.ok) {
+    alert(res.error || 'Chat is paused while the clock is ticking! Tap an emoji reaction instead.');
+    return;
+  }
+  inp.value = '';
+  if (res.room) renderRoom(res.room);
 }
