@@ -2818,40 +2818,51 @@ function startVoiceAnswer(arena) {
 
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
+  const isSpellingRound = isBot
+    ? (botState && (botState.style === 'spelling' || (!botState.isBoss && (document.getElementById('botPackSelect') || {}).value === 'pro:spelling')))
+    : (window.lastRoomData && String(window.lastRoomData.mode || '').indexOf('spelling') !== -1);
+
   const rec = new SpeechRec();
   activeSpeechRec = rec;
   rec.lang = 'en-US';
-  rec.interimResults = false;
+  rec.continuous = !!isSpellingRound;
+  rec.interimResults = !!isSpellingRound;
   rec.maxAlternatives = 1;
 
   if (btn) {
     btn.textContent = '🔴';
     btn.style.borderColor = '#ef4444';
   }
-  inp.placeholder = '🎙️ Listening... speak your answer now!';
+  inp.placeholder = isSpellingRound ? '🎙️ Spell the word letter by letter...' : '🎙️ Listening... speak your answer now!';
+
+  let spellSubmitTimer = null;
 
   rec.onresult = function(event) {
-    let spoken = (event.results[0][0].transcript || '').trim();
-    spoken = spoken.replace(/[.!?]+$/, '').trim();
-
-    const isSpellingRound = isBot
-      ? (botState && botState.style === 'spelling')
-      : (lastRoomState && String(lastRoomState.mode || '').indexOf('spelling') !== -1);
+    let fullTranscript = '';
+    for (let i = 0; i < event.results.length; i++) {
+      fullTranscript += event.results[i][0].transcript + ' ';
+    }
+    let spoken = fullTranscript.replace(/[.!?]+$/g, '').trim();
 
     if (isSpellingRound) {
       spoken = spoken.replace(/[\s\-.,]+/g, '');
-    }
-
-    inp.value = spoken;
-    if (spoken) {
-      if (isBot && typeof submitBotUserGuess === 'function') {
-        submitBotUserGuess();
-      } else if (!isBot && typeof submitGuess === 'function') {
-        submitGuess();
+      inp.value = spoken;
+      if (spellSubmitTimer) clearTimeout(spellSubmitTimer);
+      if (spoken) {
+        spellSubmitTimer = setTimeout(function() {
+          try { rec.stop(); } catch (e) {}
+          if (isBot && typeof submitBotUserGuess === 'function') submitBotUserGuess();
+          else if (!isBot && typeof submitGuess === 'function') submitGuess();
+        }, 2500);
+      }
+    } else {
+      inp.value = spoken;
+      if (spoken) {
+        if (isBot && typeof submitBotUserGuess === 'function') submitBotUserGuess();
+        else if (!isBot && typeof submitGuess === 'function') submitGuess();
       }
     }
   };
-
   rec.onerror = function(event) {
     if (event.error === 'not-allowed') {
       alert('Microphone permission denied. Please allow mic access in your browser settings.');
