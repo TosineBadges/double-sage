@@ -1587,7 +1587,7 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
     oppScore = botState.botScore || 0;
     outcome = youScore > oppScore ? 'win' : (oppScore > youScore ? 'loss' : 'tie');
     historyRows = botState.history || [];
-    totalRounds = botState.totalRounds || historyRows.length || 6;
+    totalRounds = historyRows.length || botState.totalRounds || 6;
     correctCount = historyRows.filter(function(h) { return h.youPts > 0; }).length;
     bestStreak = botState.bestStreak || correctCount;
     if (botState.times && botState.times.length) {
