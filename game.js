@@ -2289,7 +2289,7 @@ function pickUnusedBotItem() {
 function runBotTurn() {
   hideAllBotBoxes();
   updateBotScores();
-  if (botState.isBoss || botState.round % 2 === 1) {
+  if (botState.isBoss || botState.isPractice || botState.round % 2 === 1) {
     const item = pickUnusedBotItem();
     botState.currentQ = item.q;
     botState.currentA = item.a;
@@ -2305,18 +2305,22 @@ function runBotTurn() {
     document.getElementById('botUserGuessInput').value = '';
     document.getElementById('botAnsweringBox').classList.remove('hidden');
     botState.roundStartMs = Date.now();
-    let sec = (botState && botState.isBoss) ? 12 : 30;
-    document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's'; 
-   if (sec > 0 && sec <= 5) playSfx('tick');
-    if (botTimerInterval) clearInterval(botTimerInterval);
-    botTimerInterval = setInterval(function() {
-      sec--;
+      if (botTimerInterval) clearInterval(botTimerInterval);
+    if (botState.isPractice) {
+      document.getElementById('botTimerBar').textContent = '∞';
+    } else {
+      let sec = (botState && botState.isBoss) ? 12 : 30;
       document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
-      if (sec <= 0) {
-        clearInterval(botTimerInterval);
-        finishBotUserAnswer('');
-      }
-    }, 1000);
+      botTimerInterval = setInterval(function() {
+        sec--;
+        document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
+        if (sec > 0 && sec <= 5) playSfx('tick');
+        if (sec <= 0) {
+          clearInterval(botTimerInterval);
+          finishBotUserAnswer('');
+        }
+      }, 1000);
+    }
   } else {
     document.getElementById('botCustomQInput').value = '';
     document.getElementById('botCustomAInput').value = '';
