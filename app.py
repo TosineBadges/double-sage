@@ -465,7 +465,6 @@ def room_react():
     room.setdefault('reactions', []).append({'id': uuid.uuid4().hex[:8], 'emoji': emoji, 'ts': time.time()})
     room['reactions'] = room['reactions'][-25:]
     return jsonify({'ok': True})
-
 @app.route('/api/chat', methods=['POST'])
 def room_chat():
     data = request.get_json(silent=True) or {}
