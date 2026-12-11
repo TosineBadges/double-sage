@@ -1478,86 +1478,184 @@ function openHowToPlay() {
 
 // --- VICTORY POSTER & REJOIN ---
 function saveShareLink(val) { localStorage.setItem('ds_custom_share_link', val); }
-function buildVictoryCardBlob(avImg, isTie, winnerName, pointsText, subtitleText, link, callback) {
-  const c = document.createElement('canvas');
-  c.width = 600;
-  c.height = 760;
-  const ctx = c.getContext('2d');
+function buildVictoryCardBlob(data, onDone) {
+  try {
+    const W = 900, H = 640;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
 
-  // Background gradient
-  const grad = ctx.createLinearGradient(0, 0, 0, 760);
-  grad.addColorStop(0, '#0f172a');
-  grad.addColorStop(1, '#1e293b');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 600, 760);
+    const isWin = data.outcome === 'win';
+    const isLoss = data.outcome === 'loss';
+    const accentGlow = isWin ? '#facc15' : (isLoss ? '#ef4444' : '#38bdf8');
+    const accentSoft = isWin ? 'rgba(250,204,21,0.18)' : (isLoss ? 'rgba(239,68,68,0.18)' : 'rgba(56,189,248,0.18)');
 
-  // Gold / Cyan border
-  ctx.strokeStyle = isTie ? '#38bdf8' : '#facc15';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(20, 20, 560, 720);
+    // 1. Dark Arena Card Background + Radial Glow
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, W, H);
+    const rad = ctx.createRadialGradient(W / 2, 40, 20, W / 2, 160, 480);
+    rad.addColorStop(0, accentSoft);
+    rad.addColorStop(1, '#090d16');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
 
-  // Header brand
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 24px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('⚡ DOUBLE SAGE ARENA ⚡', 300, 75);
+    // Outer Border
+    ctx.strokeStyle = accentGlow;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(16, 16, W - 32, H - 32, 28);
+    ctx.stroke();
 
-  // Draw circular avatar
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(300, 205, 88, 0, Math.PI * 2);
-  ctx.closePath();
-  ctx.clip();
-  ctx.drawImage(avImg, 212, 117, 176, 176);
-  ctx.restore();
+    // 2. Top Kicker, Main Heading & Margin Summary
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(data.kicker, W / 2, 66);
 
-  ctx.beginPath();
-  ctx.arc(300, 205, 88, 0, Math.PI * 2);
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = isTie ? '#38bdf8' : '#facc15';
-  ctx.stroke();
+    ctx.fillStyle = accentGlow;
+    ctx.font = '900 56px sans-serif';
+    ctx.fillText(data.heading, W / 2, 128);
 
-  // Trophy & Title
-  ctx.font = '38px sans-serif';
-  ctx.fillText(isTie ? '🤝⚔️🤝' : '🏆👑🏆', 300, 355);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 20px sans-serif';
+    ctx.fillText(data.summary, W / 2, 166);
 
-  ctx.fillStyle = isTie ? '#38bdf8' : '#facc15';
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText(isTie ? 'EVENLY MATCHED — DRAW!' : 'DOUBLE SAGE GRAND CHAMPION', 300, 410);
+    // Load both fighter avatars cleanly before final export
+    function loadAv(src) {
+      return new Promise(function(resolve) {
+        if (!src) return resolve(null);
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = function() { resolve(im); };
+        im.onerror = function() { resolve(null); };
+        im.src = src;
+      });
+    }
 
-  // Winner Name
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 42px sans-serif';
-  ctx.fillText(String(winnerName || '').slice(0, 22), 300, 475);
+    Promise.all([loadAv(data.youAvSrc), loadAv(data.oppAvSrc)]).then(function(imgs) {
+      const youImg = imgs[0], oppImg = imgs[1];
 
-  // Score Pill
-  ctx.fillStyle = '#0b1120';
-  ctx.fillRect(120, 505, 360, 54);
-  ctx.strokeStyle = '#22c55e';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(120, 505, 360, 54);
-  ctx.fillStyle = '#22c55e';
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('⚡ ' + pointsText, 300, 541);
+      function drawFighterCard(x, y, w, h, name, score, img, isWinner, borderCol) {
+        ctx.fillStyle = isWinner ? 'rgba(250,204,21,0.08)' : '#101726';
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 20);
+        ctx.fill();
+        ctx.strokeStyle = isWinner ? '#facc15' : '#26334d';
+        ctx.lineWidth = isWinner ? 3 : 2;
+        ctx.stroke();
 
-  // Subtitle
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = '22px sans-serif';
-  ctx.fillText(subtitleText, 300, 605);
+        if (isWinner) {
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.roundRect(x + 20, y - 13, 86, 24, 8);
+          ctx.fill();
+          ctx.fillStyle = '#140e00';
+          ctx.font = '900 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('WINNER', x + 63, y + 3);
+        }
 
-  // Uneditable Official Game Link Footer
-  ctx.fillStyle = '#0b1120';
-  ctx.fillRect(45, 640, 510, 74);
-  ctx.fillStyle = '#facc15';
-  ctx.font = 'bold 16px sans-serif';
-  ctx.fillText('PLAY DOUBLE SAGE AT:', 300, 668);
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText(link, 300, 698);
+        // Avatar circle
+        const cx = x + 64, cy = y + h / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.fillStyle = '#070b14';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = borderCol;
+        ctx.stroke();
+        if (img) {
+          ctx.clip();
+          ctx.drawImage(img, cx - 38, cy - 38, 76, 76);
+        }
+        ctx.restore();
 
-  c.toBlob(function(blob) { callback(blob); }, 'image/png');
+        // Name & Points
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 20px sans-serif';
+        ctx.fillText(String(name).slice(0, 15), x + 118, y + 48);
+
+        ctx.fillStyle = borderCol;
+        ctx.font = '900 42px sans-serif';
+        ctx.fillText(String(score), x + 118, y + 96);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 12px sans-serif';
+        ctx.fillText('POINTS', x + 118, y + 118);
+      }
+
+      // 3. Side-by-Side Fighter Cards + VS Circle
+      drawFighterCard(56, 200, 355, 140, data.youName, data.youScore, youImg, isWin, '#facc15');
+      drawFighterCard(489, 200, 355, 140, data.oppName, data.oppScore, oppImg, isLoss, '#38bdf8');
+
+      ctx.fillStyle = '#131b2e';
+      ctx.beginPath();
+      ctx.arc(W / 2, 270, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#26334d';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '900 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('VS', W / 2, 275);
+
+      // 4. 4-Stat Strip (CORRECT | AVG ANSWER | BEST STREAK | FASTEST)
+      const stats = [
+        { val: data.correct, lbl: 'CORRECT' },
+        { val: data.avgTime, lbl: 'AVG ANSWER' },
+        { val: data.bestStreak, lbl: 'BEST STREAK' },
+        { val: data.fastest, lbl: 'FASTEST' }
+      ];
+      const boxW = 186, gap = 14, startX = 56;
+      stats.forEach(function(st, i) {
+        const bx = startX + i * (boxW + gap);
+        ctx.fillStyle = '#101726';
+        ctx.beginPath();
+        ctx.roundRect(bx, 372, boxW, 104, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '900 28px sans-serif';
+        ctx.fillText(st.val, bx + boxW / 2, 424);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 12px sans-serif';
+        ctx.fillText(st.lbl, bx + boxW / 2, 452);
+      });
+
+      // 5. Locked Official Brand & Game Link Footer
+      ctx.fillStyle = '#101726';
+      ctx.beginPath();
+      ctx.roundRect(56, 506, W - 112, 82, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250,204,21,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 18px sans-serif';
+      ctx.fillText('⚔️ DOUBLE SAGE — TWO MINDS • ONE CROWN', W / 2, 540);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 16px sans-serif';
+      ctx.fillText('Play free now: ' + data.link, W / 2, 568);
+
+      canvas.toBlob(function(blob) { onDone(blob); }, 'image/png');
+    });
+  } catch (e) {
+    onDone(null);
+  }
 }
-
 function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, avatarKey, mood) {
   const poster = document.getElementById(containerId);
   if (!poster) return;
@@ -1717,15 +1815,31 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   btn.type = 'button';
   btn.textContent = '📤 Share result';
   btn.onclick = function() {
-    const shareTitle = outcome === 'win' ? youName : (outcome === 'loss' ? oppName : 'DRAW MATCH');
-    const msg = (outcome === 'win' ? '🏆 DOUBLE SAGE VICTORY!\n' : (outcome === 'loss' ? '⚔️ DOUBLE SAGE REMATCH NEEDED!\n' : '🤝 DOUBLE SAGE DRAW!\n'))
-      + '👑 Result: ' + youName + ' (' + youScore + ') vs ' + oppName + ' (' + oppScore + ')'
+      const msg = (outcome === 'win' ? '🏆 DOUBLE SAGE VICTORY!\n' : (outcome === 'loss' ? '⚔️ DOUBLE SAGE REMATCH NEEDED!\n' : '🤝 DOUBLE SAGE DRAW!\n'))
+      + '👑 ' + summaryLine + ' (' + youScore + ' vs ' + oppScore + ')'
       + '\n\nThink you can beat me? Play Double Sage here:\n' + officialLink;
-    buildVictoryCardBlob(avImg, outcome === 'tie', shareTitle, Math.max(youScore, oppScore) + ' pts', subtitleText, officialLink, function(blob) {
+    const cardPayload = {
+      outcome: outcome,
+      kicker: kickerText,
+      heading: mainHeading,
+      summary: summaryLine,
+      youName: youName,
+      oppName: oppName,
+      youScore: youScore,
+      oppScore: oppScore,
+      youAvSrc: getAvatarSrc(youAv, outcome === 'win' ? 'winning' : (outcome === 'loss' ? 'losing' : 'neutral')),
+      oppAvSrc: getAvatarSrc(oppAv, outcome === 'loss' ? 'winning' : 'neutral'),
+      correct: correctCount + '/' + totalRounds,
+      avgTime: avgTime,
+      bestStreak: String(bestStreak),
+      fastest: fastestTime,
+      link: officialLink
+    };
+    buildVictoryCardBlob(cardPayload, function(blob) {
       if (blob && navigator.share && navigator.canShare) {
-        const file = new File([blob], 'DoubleSage_Result.png', { type: 'image/png' });
+        const file = new File([blob], 'DoubleSage_' + mainHeading.replace(/\s+/g, '_') + '.png', { type: 'image/png' });
         if (navigator.canShare({ files: [file] })) {
-          navigator.share({ title: 'Double Sage Match Result', text: msg, url: officialLink, files: [file] }).catch(function() {});
+          navigator.share({ title: 'Double Sage — ' + mainHeading, text: msg, url: officialLink, files: [file] }).catch(function() {});
           return;
         }
       }
@@ -1733,14 +1847,14 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
         const dlUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = dlUrl;
-        a.download = 'DoubleSage_Result.png';
+        a.download = 'DoubleSage_' + mainHeading.replace(/\s+/g, '_') + '.png';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(dlUrl);
       }
       if (navigator.clipboard) navigator.clipboard.writeText(msg);
-      alert('Result Card downloaded & invite link copied!\n\n' + msg);
+      alert(mainHeading + ' Card downloaded & invite link copied!\n\n' + msg);
     });
   };
   row.appendChild(inp);
