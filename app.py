@@ -14,6 +14,7 @@ ROOMS = {}
 TOURNAMENT_ROSTER = []  # Max 20 free pass-code competitors
 TOURNAMENT_HOST_PIN = '2026'
 WEEKLY_LEADERBOARD = {}  # { player_key: { 'name': ..., 'pts': int, 'wins': int } }
+LIVE_TOURNEY_MATCHES = {}  # { match_id: { 'id', 'event', 'player', 'avatar', 'round', 'total_rounds', 'score', 'bot_score', 'question', 'last_outcome', 'updated_at' } }
 ROOM_TTL = 7200
 MAX_ROOMS = 250
 
@@ -435,6 +436,38 @@ def tourney_score():
         entry['wins'] += 1
     ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], -x['wins'], x['name']))[:10]
     return jsonify({'ok': True, 'leaders': ranked})
+@app.route('/api/tourney/live', methods=['GET'])
+def tourney_live_list():
+    now = time.time()
+    # Prune matches inactive for > 45 seconds
+    stale = [k for k, v in LIVE_TOURNEY_MATCHES.items() if now - v.get('updated_at', 0) > 45]
+    for k in stale:
+        LIVE_TOURNEY_MATCHES.pop(k, None)
+    return jsonify({'ok': True, 'matches': list(LIVE_TOURNEY_MATCHES.values())})
+
+@app.route('/api/tourney/live_update', methods=['POST'])
+def tourney_live_update():
+    data = request.get_json(silent=True) or {}
+    mid = str(data.get('match_id') or '').strip()
+    if not mid:
+        return jsonify({'ok': False}), 400
+    if data.get('ended'):
+        LIVE_TOURNEY_MATCHES.pop(mid, None)
+        return jsonify({'ok': True})
+    LIVE_TOURNEY_MATCHES[mid] = {
+        'id': mid,
+        'event': str(data.get('event') or 'Daily Tournament')[:32],
+        'player': str(data.get('player') or 'Player')[:24],
+        'avatar': str(data.get('avatar') or 'white_man'),
+        'round': int(data.get('round') or 1),
+        'total_rounds': int(data.get('total_rounds') or 6),
+        'score': int(data.get('score') or 0),
+        'bot_score': int(data.get('bot_score') or 0),
+        'question': str(data.get('question') or '')[:160],
+        'last_outcome': str(data.get('last_outcome') or 'answering'),  # 'answering' | 'hit' | 'miss'
+        'updated_at': time.time()
+    }
+    return jsonify({'ok': True})
 @app.route('/api/tourney/register', methods=['POST'])
 def tourney_register():
     data = request.get_json(silent=True) or {}
@@ -2588,7 +2621,7 @@ padding: 18px 18px 28px;
               <span style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;">SAGE BOT UMPIRE EVENTS · FREE &amp; OPEN UNTIL 11:59 PM WAT</span>
               <button class="pill" type="button" style="font-size:11px;padding:3px 9px;" onclick="openTourneyRules('daily')">📖 Daily Rules</button>
             </div>
-            <div class="tourney-more-grid">
+                    <div class="tourney-more-grid">
               <div class="tourney-mini-card">
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -2599,8 +2632,8 @@ padding: 18px 18px 28px;
                   <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Sun 20 Dec · Closes 11:59 PM WAT</div>
                 </div>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Spelling Bee Sprint', 'spelling', '2026-12-20T23:59:59+01:00', false)">⚔️ Play</button>
-                  <button class="btn btn-dark btn-sm" type="button" title="Watch Live Simulation" onclick="startBotUmpireTourney('Spelling Bee Sprint', 'spelling', '2026-12-20T23:59:59+01:00', true)">👀 Watch</button>
+                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Spelling Bee Sprint', 'spelling', '2026-12-20T23:59:59+01:00')">⚔️ Play</button>
+                  <button class="btn btn-dark btn-sm" type="button" onclick="openLiveSpectatorPicker('Spelling Bee Sprint')">👀 Watch</button>
                 </div>
               </div>
 
@@ -2614,8 +2647,8 @@ padding: 18px 18px 28px;
                   <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Fri 25 Dec · Closes 11:59 PM WAT</div>
                 </div>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Naija Culture Night', 'naija', '2026-12-25T23:59:59+01:00', false)">⚔️ Play</button>
-                  <button class="btn btn-dark btn-sm" type="button" title="Watch Live Simulation" onclick="startBotUmpireTourney('Naija Culture Night', 'naija', '2026-12-25T23:59:59+01:00', true)">👀 Watch</button>
+                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Naija Culture Night', 'naija', '2026-12-25T23:59:59+01:00')">⚔️ Play</button>
+                  <button class="btn btn-dark btn-sm" type="button" onclick="openLiveSpectatorPicker('Naija Culture Night')">👀 Watch</button>
                 </div>
               </div>
 
@@ -2629,8 +2662,8 @@ padding: 18px 18px 28px;
                   <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Sat 26 Dec · Closes 11:59 PM WAT</div>
                 </div>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Football Frenzy', 'football', '2026-12-26T23:59:59+01:00', false)">⚔️ Play</button>
-                  <button class="btn btn-dark btn-sm" type="button" title="Watch Live Simulation" onclick="startBotUmpireTourney('Football Frenzy', 'football', '2026-12-26T23:59:59+01:00', true)">👀 Watch</button>
+                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Football Frenzy', 'football', '2026-12-26T23:59:59+01:00')">⚔️ Play</button>
+                  <button class="btn btn-dark btn-sm" type="button" onclick="openLiveSpectatorPicker('Football Frenzy')">👀 Watch</button>
                 </div>
               </div>
             </div>
@@ -3021,7 +3054,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=86" defer></script>
+<script src="/game.js?v=87" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -3162,6 +3195,57 @@ padding: 18px 18px 28px;
       <button class="pill" type="button" onclick="document.getElementById('tourneyRulesModal').classList.add('hidden')">✕</button>
     </div>
     <div id="tRulesBody" style="font-size:13px;color:#e2e8f0;line-height:1.6;"></div>
+  </div>
+</div>
+<!-- LIVE TOURNAMENT SPECTATOR MODAL (NO ANSWERS / NO CORRECTIONS SHOWN) -->
+<div id="liveWatchModal" class="modal-bg hidden" onclick="if(event.target===this)closeLiveWatchModal()">
+  <div class="modal-box" style="border:1.5px solid var(--accent);max-width:520px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 id="liveWatchTitle" style="color:var(--accent);margin:0;">👀 Live Tournament Broadcast</h2>
+      <button class="pill" type="button" onclick="closeLiveWatchModal()">✕</button>
+    </div>
+
+    <!-- ACTIVE PLAYERS PICKER -->
+    <div id="livePlayerPickerWrap" style="margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">SELECT AN ACTIVE PLAYER TO WATCH:</div>
+      <div id="livePlayerChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+
+    <!-- SPOILER-FREE LIVE FEED -->
+    <div id="liveFeedStage" style="background:#080d18;border:1px solid #1e293b;border-radius:16px;padding:16px;text-align:center;">
+      <div id="liveFeedEmpty" style="color:var(--muted);font-size:13px;padding:16px 0;">No players are currently playing this tournament live. Be the first to tap <b>⚔️ Play</b>!</div>
+
+      <div id="liveFeedActive" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="badge" id="liveFeedRound">ROUND 1 OF 6</span>
+          <span class="badge" style="color:var(--green);">● LIVE FEED</span>
+        </div>
+
+        <div style="display:flex;justify-content:space-around;align-items:center;margin:12px 0;">
+          <div>
+            <img id="liveFeedAv" class="bot-hud-av" alt="Player">
+            <div id="liveFeedPlayerName" style="font-size:14px;font-weight:900;color:var(--gold);margin-top:4px;">Player</div>
+            <div id="liveFeedPlayerPts" style="font-size:24px;font-weight:900;color:var(--green);">0 pts</div>
+          </div>
+          <div style="font-size:12px;font-weight:900;color:var(--muted);">VS</div>
+          <div>
+            <div style="font-size:28px;">🤖</div>
+            <div style="font-size:13px;font-weight:800;color:var(--accent);margin-top:4px;">Sage Bot</div>
+            <div id="liveFeedBotPts" style="font-size:24px;font-weight:900;color:var(--accent);">0 pts</div>
+          </div>
+        </div>
+
+        <div style="background:#101726;border:1px solid #26334d;border-radius:12px;padding:12px;margin:10px 0;">
+          <div style="font-size:10px;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:4px;">CURRENT QUESTION</div>
+          <div id="liveFeedQuestion" style="font-size:15px;font-weight:800;color:var(--text);">Waiting for question...</div>
+        </div>
+
+        <div id="liveFeedStatusBanner" style="padding:10px;border-radius:10px;font-size:13px;font-weight:900;background:#1e293b;color:var(--gold);">
+          ⏳ Player is answering...
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">🔒 Answers and Sage Bot corrections are hidden during live broadcasts.</div>
+      </div>
+    </div>
   </div>
 </div>
 <!-- MOBILE FIXED BOTTOM NAV BAR -->
