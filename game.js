@@ -3132,16 +3132,39 @@ function launchPilitusBossMatch(doorStyle) {
 
   const isSpell = (doorStyle === 'spelling');
   let bossItems = [];
-  if (isSpell) {
-    bossItems = getBotPackItems('pro:spelling');
-  } else {
-    ['pro:naija', 'pro:football', 'pro:party'].forEach(function(pk) {
-      bossItems = bossItems.concat(getBotPackItems(pk));
+
+  if (typeof getAllAvailablePacks === 'function') {
+    const allPacks = getAllAvailablePacks() || {};
+    Object.keys(allPacks).forEach(function(k) {
+      const p = allPacks[k];
+      if (!p || !Array.isArray(p.items)) return;
+      const pType = String(p.type || (k === 'spelling' ? 'spelling' : 'trivia')).toLowerCase();
+      if (isSpell && pType === 'spelling') {
+        bossItems = bossItems.concat(p.items);
+      } else if (!isSpell && pType !== 'spelling') {
+        bossItems = bossItems.concat(p.items);
+      }
     });
   }
-  if (!bossItems.length) bossItems = getBotPackItems('pro:naija');
 
-  // Pick 6 random boss challenges
+  if (!bossItems.length) {
+    bossItems = isSpell ? [
+      { q: 'Spell the word for a fear of confined spaces', a: 'claustrophobia' },
+      { q: 'Spell the word for an extraordinary phenomenon', a: 'phenomenon' },
+      { q: 'Spell the word for a government by the people', a: 'democracy' },
+      { q: 'Spell the word for occurring once every year', a: 'annual' },
+      { q: 'Spell the word for a person who writes plays', a: 'playwright' },
+      { q: 'Spell the word for genuine or real', a: 'authentic' }
+    ] : [
+      { q: 'What is the capital city of Nigeria?', a: 'Abuja' },
+      { q: 'Which planet is known as the Red Planet?', a: 'Mars' },
+      { q: 'In what year did Nigeria gain independence?', a: '1960' },
+      { q: 'What is the largest ocean on Earth?', a: 'Pacific Ocean' },
+      { q: 'Who painted the Mona Lisa?', a: 'Leonardo da Vinci' },
+      { q: 'How many continents are there on Earth?', a: '7' }
+    ];
+  }
+
   bossItems = bossItems.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 6);
 
   botState = {
@@ -3178,84 +3201,6 @@ function launchPilitusBossMatch(doorStyle) {
 
   updateBotScores();
   runBotTurn();
-}
-function launchPilitusBossMatch(doorStyle) {
-  const packs = (typeof getAllAvailablePacks === 'function') ? getAllAvailablePacks() : {};
-  let rawItems = [];
-
-  Object.keys(packs).forEach(function(k) {
-    const p = packs[k];
-    if (!p || !Array.isArray(p.items)) return;
-    const isSpellPack = (p.type === 'spelling') || k.toLowerCase().indexOf('spell') !== -1 || String(p.title || '').toLowerCase().indexOf('spell') !== -1;
-    if (doorStyle === 'spelling' && isSpellPack) {
-      rawItems = rawItems.concat(p.items);
-    } else if (doorStyle !== 'spelling' && !isSpellPack) {
-      rawItems = rawItems.concat(p.items);
-    }
-  });
-
-  // Fallback pool so PILITUS always has sharp questions ready
-  if (!rawItems.length) {
-    rawItems = (doorStyle === 'spelling') ? [
-      { q: 'Spell the word meaning extreme fear of confined spaces', a: 'CLAUSTROPHOBIA' },
-      { q: 'Spell the word for a recurring compulsion to steal', a: 'KLEPTOMANIA' },
-      { q: 'Spell the word for a sharp, rhythmic musical beat', a: 'RHYTHM' },
-      { q: 'Spell the word meaning occurring every two years', a: 'BIENNIAL' },
-      { q: 'Spell the word for an official pardon for political offenses', a: 'AMNESTY' },
-      { q: 'Spell the word meaning able to use both hands equally well', a: 'AMBIDEXTROUS' }
-    ] : [
-      { q: 'Which Nigerian city is known as the Rock City?', a: 'Abeokuta' },
-      { q: 'What is the chemical symbol for Gold?', a: 'Au' },
-      { q: 'Which planet is closest to the Sun?', a: 'Mercury' },
-      { q: 'How many states are in Nigeria?', a: '36' },
-      { q: 'Who wrote the novel Things Fall Apart?', a: 'Chinua Achebe' },
-      { q: 'What is the largest ocean on Earth?', a: 'Pacific Ocean' }
-    ];
-  }
-
-  for (let i = rawItems.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = rawItems[i]; rawItems[i] = rawItems[j]; rawItems[j] = tmp;
-  }
-  const bossItems = rawItems.slice(0, 6);
-      botState = {
-    style: doorStyle,
-    diff: 'grandmaster',
-    items: bossItems,
-    used: {},
-    round: 0,
-    totalRounds: bossItems.length,
-    userScore: 0,
-    botScore: 0,
-    isBoss: true,
-    bossHp: 100,
-    history: [],
-    streak: 0,
-    bestStreak: 0,
-    times: [],
-    roundStartMs: Date.now()
-  };
-  tableAnimState = {
-    active: true,
-    playerX: 112,
-    bossX: 268,
-    playerRecoil: 0,
-    bossRecoil: 0,
-    kickWinner: '',
-    kickProgress: 0,
-    bannerText: 'FACE-TO-FACE AT THE TABLE!'
-  };
-
-  document.getElementById('homeView').classList.add('hidden');
-  document.getElementById('botView').classList.remove('hidden');
-  const hud = document.getElementById('pilitusBossHud');
-  if (hud) {
-    hud.classList.remove('hidden');
-    document.getElementById('pilitusHpText').textContent = '100% HP';
-    document.getElementById('pilitusHpFill').style.width = '100%';
-  }
-  drawPilitusTableStage();
-  nextBotRound();
 }
 function joinRoomFromHome() {
   const hostInp = document.getElementById('hostNameInput');
