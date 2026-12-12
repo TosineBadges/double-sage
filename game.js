@@ -2457,6 +2457,9 @@ function updateBotScores() {
     }
     progWrap.innerHTML = barsHtml;
   }
+    const activeName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || '').trim();
+  const youNameEl = document.querySelector('.duel-fighter-you .duel-fighter-name');
+  if (youNameEl) youNameEl.textContent = activeName || 'You';
   document.getElementById('botPlayerScore').textContent = botState.userScore + ' pts';
   document.getElementById('botAiScore').textContent = botState.botScore + ' pts';
   const uAv = document.getElementById('botUserAvImg');
@@ -2592,7 +2595,8 @@ function finishBotUserAnswer(guess) {
     oppPts: isRight ? 0 : 5
   });
   document.getElementById('botRevealAnswer').textContent = botState.currentA;
-  document.getElementById('botContestBtn').classList.toggle('hidden', isRight);
+  const hideContest = isRight || Boolean(botState.isTourney || botState.isBoss);
+  document.getElementById('botContestBtn').classList.toggle('hidden', hideContest);
   updateBotScores();
   document.getElementById('botReviewBox').classList.remove('hidden');
 }
@@ -2784,13 +2788,16 @@ function switchHomeTab(tab) {
     if (panel) panel.classList.toggle('hidden', t !== tab);
   });
 }
-
 function syncPlayerName(val) {
-  const clean = String(val || '');
-  localStorage.setItem('ds_player_name', clean);
+  const clean = String(val || '').trim().slice(0, 24);
+  if (clean) {
+    localStorage.setItem('ds_player_name', clean);
+  } else {
+    localStorage.removeItem('ds_player_name');
+  }
   ['soloNameInput', 'hostNameInput', 'joinNameInput'].forEach(function(id) {
     const el = document.getElementById(id);
-    if (el && el.value !== clean) el.value = clean;
+    if (el && el.value !== val) el.value = val;
   });
 }
 window.addEventListener('DOMContentLoaded', function() {
