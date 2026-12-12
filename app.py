@@ -2113,6 +2113,81 @@ padding: 4px 10px;
     .tourney-more-grid { grid-template-columns: 1fr; }
     .tourney-feat-footer { flex-direction: column; align-items: stretch; }
   }
+
+  /* CLEAN HOMEPAGE VISUAL HIERARCHY */
+  .hero-header-clean {
+    text-align: center;
+    padding: 12px 12px 18px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .hero-kicker-pill {
+    display: inline-block;
+    background: rgba(250, 204, 21, 0.12);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero-main-h1 {
+    font-size: 36px;
+    font-weight: 900;
+    margin: 0 0 8px;
+    letter-spacing: -0.6px;
+    line-height: 1.1;
+  }
+  .hero-sub-desc {
+    font-size: 14px;
+    color: #cbd5e1;
+    margin: 0;
+    line-height: 1.5;
+  }
+  .primary-start-cta {
+    width: 100%;
+    padding: 16px 20px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #eab308, #facc15);
+    color: #140e00;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(250, 204, 21, 0.35);
+    margin-top: 12px;
+    transition: transform 0.15s;
+  }
+  .primary-start-cta:hover { transform: translateY(-1px); }
+  .customize-drawer-toggle {
+    width: 100%;
+    background: #0b1120;
+    border: 1px solid #26334d;
+    color: #cbd5e1;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .customize-drawer-body {
+    background: #090e1a;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 8px;
+  }
+  @media (max-width: 768px) {
+    .hero-main-h1 { font-size: 28px; }
+    .hero-sub-desc { font-size: 13px; }
+  }
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
 body { padding-bottom: 78px; }
@@ -2432,12 +2507,11 @@ padding: 18px 18px 28px;
         </div>
       </div>
     </div>
-
     <!-- HERO BANNER -->
     <div class="hero-banner">
       <div class="hero-kicker"><span class="hero-kicker-dot"></span> FREE TO PLAY · NO SIGN-UP</div>
       <h1 class="hero-title">Two minds. <span>One crown.</span></h1>
-      <p class="hero-sub">Fast-paced trivia and spelling battles against Sage Bot or live rooms of up to 10 friends.</p>
+      <p class="hero-sub">Real-time trivia &amp; spelling battles—jump into a 1-tap solo duel against Sage Bot or host live rooms of up to 10 friends.</p>
     </div>
 
     <!-- MOBILE SEGMENTED SWITCHER -->
@@ -2448,55 +2522,64 @@ padding: 18px 18px 28px;
 
     <!-- SIDE-BY-SIDE DUAL ARENA CARDS -->
     <div class="dual-arena-grid">
-      <!-- LEFT CARD: DUEL SAGE BOT -->
+      <!-- LEFT CARD: PRIMARY 1-TAP SOLO DUEL -->
       <div id="soloWizardCard" class="card arena-card-solo">
         <div>
           <div class="arena-card-head">
             <h2 class="arena-card-title" style="color:var(--accent);">Duel Sage Bot</h2>
-            <span class="arena-tag-solo">Instant Solo</span>
+            <span class="arena-tag-solo">1-Tap Start</span>
           </div>
           <div class="tab-bar">
-            <button id="soloCatTrivia" class="tab-btn active" type="button" onclick="setSoloCategory('trivia')">Trivia</button>
-            <button id="soloCatSpell" class="tab-btn" type="button" onclick="setSoloCategory('spelling')">Spelling Bee</button>
+            <button id="soloCatTrivia" class="tab-btn active" type="button" onclick="setSoloCategory('trivia')">🧠 Trivia</button>
+            <button id="soloCatSpell" class="tab-btn" type="button" onclick="setSoloCategory('spelling')">🐝 Spelling Bee</button>
           </div>
-          <label>Your Name (Optional)</label>
-          <input id="soloNameInput" placeholder="Enter your name or leave blank for YOU" maxlength="24" oninput="syncPlayerName(this.value)">
-          <label>Question / Word Pack</label>
-          <select id="botPackSelect"></select>
-          <div class="row">
-            <div>
-              <label>Bot Level</label>
-              <select id="botDiffSelect">
-                <option value="rookie">Rookie</option>
-                <option value="pro" selected>Pro</option>
-                <option value="grandmaster">Grandmaster</option>
-              </select>
+
+          <button class="primary-play-cta" type="button" onclick="startBotMatch()">▶ Start Solo Duel</button>
+
+          <button class="customize-toggle-btn" type="button" onclick="var d=document.getElementById('soloSettingsDrawer'); d.classList.toggle('hidden'); this.textContent = d.classList.contains('hidden') ? '⚙️ Customize pack, difficulty & rounds ▾' : '⚙️ Hide match settings ▴';">
+            ⚙️ Customize pack, difficulty &amp; rounds ▾
+          </button>
+
+          <div id="soloSettingsDrawer" class="settings-drawer hidden">
+            <label style="margin-top:0;">Your Name (Optional)</label>
+            <input id="soloNameInput" placeholder="Enter your name or leave blank for YOU" maxlength="24" oninput="syncPlayerName(this.value)">
+            <label>Question / Word Pack</label>
+            <select id="botPackSelect"></select>
+            <div class="row">
+              <div>
+                <label>Bot Level</label>
+                <select id="botDiffSelect">
+                  <option value="rookie">Rookie</option>
+                  <option value="pro" selected>Pro</option>
+                  <option value="grandmaster">Grandmaster</option>
+                </select>
+              </div>
+              <div>
+                <label>Rounds</label>
+                <select id="botRoundsSelect">
+                  <option value="2">2 rounds</option>
+                  <option value="4">4 rounds</option>
+                  <option value="6" selected>6 rounds</option>
+                  <option value="8">8 rounds</option>
+                  <option value="10">10 rounds</option>
+                  <option value="12">12 rounds</option>
+                  <option value="14">14 rounds</option>
+                  <option value="16">16 rounds</option>
+                  <option value="18">18 rounds</option>
+                  <option value="20">20 rounds</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label>Rounds</label>
-              <select id="botRoundsSelect">
-                <option value="2">2 rounds</option>
-                <option value="4">4 rounds</option>
-                <option value="6" selected>6 rounds</option>
-                <option value="8">8 rounds</option>
-                <option value="10">10 rounds</option>
-                <option value="12">12 rounds</option>
-                <option value="14">14 rounds</option>
-                <option value="16">16 rounds</option>
-                <option value="18">18 rounds</option>
-                <option value="20">20 rounds</option>
-              </select>
-            </div>
-          </div>
-          <div class="boss-notice-pill">
-            <span>👹 <b>Boss round: Pilitus</b> · 12s blitz</span>
-            <button class="pill" type="button" style="border-color:#ef4444;color:#fca5a5;padding:4px 10px;" onclick="openPilitusArena()">Enter</button>
           </div>
         </div>
-        <button class="btn btn-primary" type="button" onclick="startBotMatch()">▶ Start duel</button>
+
+        <div class="boss-notice-pill" style="margin-top:12px;">
+          <span>👹 <b>Boss round: Pilitus</b> · 12s blitz</span>
+          <button class="pill" type="button" style="border-color:#ef4444;color:#fca5a5;padding:4px 10px;" onclick="openPilitusArena()">Enter</button>
+        </div>
       </div>
 
-      <!-- RIGHT CARD: PLAY WITH FRIENDS -->
+      <!-- RIGHT CARD: SECONDARY PLAY WITH FRIENDS -->
       <div id="multiWizardCard" class="card arena-card-multi mobile-hide-card">
         <div>
           <div class="arena-card-head">
@@ -2504,8 +2587,8 @@ padding: 18px 18px 28px;
             <span class="arena-tag-multi">2–10 Players</span>
           </div>
           <div class="tab-bar">
-            <button id="mpCatTrivia" class="tab-btn active" type="button" onclick="setMpCategory('trivia')">Trivia</button>
-            <button id="mpCatSpell" class="tab-btn" type="button" onclick="setMpCategory('spelling')">Spelling Bee</button>
+            <button id="mpCatTrivia" class="tab-btn active" type="button" onclick="setMpCategory('trivia')">🧠 Trivia</button>
+            <button id="mpCatSpell" class="tab-btn" type="button" onclick="setMpCategory('spelling')">🐝 Spelling Bee</button>
           </div>
           <label>Your Name</label>
           <input id="hostNameInput" placeholder="Enter your name" maxlength="24" oninput="syncPlayerName(this.value)">
@@ -2514,28 +2597,36 @@ padding: 18px 18px 28px;
             <button id="mpFmtStandard" class="tab-btn active" type="button" onclick="setMpFormat('standard')">Head to head</button>
             <button id="mpFmtUmpire" class="tab-btn" type="button" onclick="setMpFormat('umpire')">Umpire (up to 10)</button>
           </div>
-          <div class="row">
-            <div>
-              <label>Rounds</label>
-              <select id="roundsInput">
-                <option value="2">2 rounds</option>
-                <option value="4">4 rounds</option>
-                <option value="6" selected>6 rounds</option>
-                <option value="8">8 rounds</option>
-                <option value="10">10 rounds</option>
-                <option value="12">12 rounds</option>
-                <option value="14">14 rounds</option>
-                <option value="16">16 rounds</option>
-                <option value="18">18 rounds</option>
-                <option value="20">20 rounds</option>
-              </select>
-            </div>
-            <div>
-              <label>Seconds / Round</label>
-              <input id="timerInput" type="number" value="30" min="10" max="120">
+
+          <button class="customize-toggle-btn" type="button" onclick="var d=document.getElementById('mpSettingsDrawer'); d.classList.toggle('hidden'); this.textContent = d.classList.contains('hidden') ? '⚙️ Room rounds & timer (6 rounds · 30s) ▾' : '⚙️ Hide room settings ▴';">
+            ⚙️ Room rounds &amp; timer (6 rounds · 30s) ▾
+          </button>
+
+          <div id="mpSettingsDrawer" class="settings-drawer hidden">
+            <div class="row">
+              <div>
+                <label style="margin-top:0;">Rounds</label>
+                <select id="roundsInput">
+                  <option value="2">2 rounds</option>
+                  <option value="4">4 rounds</option>
+                  <option value="6" selected>6 rounds</option>
+                  <option value="8">8 rounds</option>
+                  <option value="10">10 rounds</option>
+                  <option value="12">12 rounds</option>
+                  <option value="14">14 rounds</option>
+                  <option value="16">16 rounds</option>
+                  <option value="18">18 rounds</option>
+                  <option value="20">20 rounds</option>
+                </select>
+              </div>
+              <div>
+                <label style="margin-top:0;">Seconds / Round</label>
+                <input id="timerInput" type="number" value="30" min="10" max="120">
+              </div>
             </div>
           </div>
-          <button class="btn btn-gold" type="button" onclick="createRoomWizard()">+ Create room</button>
+
+          <button class="btn btn-dark" style="border:1.5px solid rgba(250,204,21,0.45);color:var(--gold);margin-top:12px;" type="button" onclick="createRoomWizard()">+ Create room</button>
         </div>
 
         <div class="inline-join-strip">
