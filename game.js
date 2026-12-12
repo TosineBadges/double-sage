@@ -2439,6 +2439,9 @@ function startBotMatch() {
 function exitBotMatch(skipConfirm) {
   const isOver = !document.getElementById('botGameoverBox').classList.contains('hidden');
   if (!skipConfirm && !isOver && botState && !confirm('Do you really want to give up?\n\nPress OK (YES) to quit to Home, or Cancel (NO) to keep playing.')) return;
+  if (botState && botState.liveMatchId) {
+    apiPost('/api/tourney/live_update', { match_id: botState.liveMatchId, ended: true });
+  }
   if (botTimerInterval) clearInterval(botTimerInterval);
   botState = null;
   document.getElementById('botView').classList.add('hidden');
@@ -2517,6 +2520,21 @@ function runBotTurn() {
     document.getElementById('botUserGuessInput').value = '';
     document.getElementById('botAnsweringBox').classList.remove('hidden');
     botState.roundStartMs = Date.now();
+    if (botState.isTourney && botState.liveMatchId) {
+  const pName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || 'Sage Player').trim() || 'Sage Player';
+  apiPost('/api/tourney/live_update', {
+    match_id: botState.liveMatchId,
+    event: botState.tourneyName,
+    player: pName,
+    avatar: getSelectedAvatar(),
+    round: botState.round,
+    total_rounds: botState.totalRounds,
+    score: botState.userScore,
+    bot_score: botState.botScore,
+    question: isSpell ? ('🐝 Spelling Bee (' + item.a.length + ' letters)') : item.q,
+    last_outcome: 'answering'
+  });
+}
       if (botTimerInterval) clearInterval(botTimerInterval);
     if (botState.isPractice) {
       document.getElementById('botTimerBar').textContent = '∞';
@@ -2598,6 +2616,21 @@ function finishBotUserAnswer(guess) {
   const hideContest = isRight || Boolean(botState.isTourney || botState.isBoss);
   document.getElementById('botContestBtn').classList.toggle('hidden', hideContest);
   updateBotScores();
+  if (botState.isTourney && botState.liveMatchId) {
+    const pName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || 'Sage Player').trim() || 'Sage Player';
+    apiPost('/api/tourney/live_update', {
+      match_id: botState.liveMatchId,
+      event: botState.tourneyName,
+      player: pName,
+      avatar: getSelectedAvatar(),
+      round: botState.round,
+      total_rounds: botState.totalRounds,
+      score: botState.userScore,
+      bot_score: botState.botScore,
+      question: botState.style === 'spelling' ? '🐝 Spelling Bee' : botState.currentQ,
+      last_outcome: isRight ? 'hit' : 'miss'
+    });
+  }
   document.getElementById('botReviewBox').classList.remove('hidden');
 }
 function contestBotRuling() {
@@ -2736,6 +2769,9 @@ function nextBotRound() {
       const winPts = Math.max(botState.userScore, botState.botScore);
       const winAv = botState.botScore > botState.userScore ? 'black_man' : getSelectedAvatar();
       renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, (botState.isBoss ? 'House of Pilitus • 12s Blitz' : 'Solo Arena • ' + botState.diff.toUpperCase()), winAv, isDraw ? 'tie' : 'champion');
+      if (botState && botState.liveMatchId) {
+        apiPost('/api/tourney/live_update', { match_id: botState.liveMatchId, ended: true });
+      }
       if (botState.isTourney && !botState.isSpectating) {
         const pName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || 'Sage Player').trim() || 'Sage Player';
         apiPost('/api/tourney/score', { name: pName, pts: botState.userScore, won: botState.userScore > botState.botScore })
@@ -3626,8 +3662,11 @@ function openTourneyRules(kind) {
   }
   modal.classList.remove('hidden');
 }
+let liveWatchTimer = null;
+let selectedWatchMatchId = '';
+let selectedWatchEvent = '';
 
-function startBotUmpireTourney(eventName, packKey, deadlineIso, asSpectator) {
+function startBotUmpireTourney(eventName, packKey, deadlineIso) {
   if (deadlineIso && Date.now() > Date.parse(deadlineIso)) {
     alert('⏰ ' + eventName + ' closed at 11:59 PM WAT! Try another active event or check back next week.');
     return;
@@ -3652,7 +3691,7 @@ function startBotUmpireTourney(eventName, packKey, deadlineIso, asSpectator) {
     isBoss: true,
     isTourney: true,
     tourneyName: eventName,
-    isSpectating: !!asSpectator,
+    liveMatchId: 'tm_' + Math.random().toString(36).slice(2, 10),
     history: [],
     streak: 0,
     bestStreak: 0,
@@ -3663,17 +3702,82 @@ function startBotUmpireTourney(eventName, packKey, deadlineIso, asSpectator) {
   toggleCreatorBar();
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('botView').classList.remove('hidden');
-  document.getElementById('botDiffBadge').textContent = (asSpectator ? '👀 SPECTATING: ' : '🏆 ') + eventName.toUpperCase();
+  document.getElementById('botDiffBadge').textContent = '🏆 ' + eventName.toUpperCase();
   updateBotScores();
   runBotTurn();
-
-  if (asSpectator) {
-    setTimeout(function() {
-      if (botState && botState.isSpectating) finishBotUserAnswer(Math.random() < 0.65 ? botState.currentA : '');
-    }, 3200);
-  }
 }
 
+async function openLiveSpectatorPicker(eventName) {
+  selectedWatchEvent = eventName;
+  selectedWatchMatchId = '';
+  document.getElementById('liveWatchTitle').textContent = '👀 Watch: ' + eventName;
+  await pollLiveTournamentFeed();
+  document.getElementById('liveWatchModal').classList.remove('hidden');
+  if (liveWatchTimer) clearInterval(liveWatchTimer);
+  liveWatchTimer = setInterval(pollLiveTournamentFeed, 1800);
+}
+
+function closeLiveWatchModal() {
+  if (liveWatchTimer) clearInterval(liveWatchTimer);
+  liveWatchTimer = null;
+  document.getElementById('liveWatchModal').classList.add('hidden');
+}
+
+async function pollLiveTournamentFeed() {
+  try {
+    const res = await fetch('/api/tourney/live').then(function(r) { return r.json(); });
+    const allMatches = (res.ok && Array.isArray(res.matches)) ? res.matches : [];
+    const matches = allMatches.filter(function(m) { return !selectedWatchEvent || m.event === selectedWatchEvent; });
+
+    const chipsWrap = document.getElementById('livePlayerChips');
+    const emptyBox = document.getElementById('liveFeedEmpty');
+    const activeBox = document.getElementById('liveFeedActive');
+
+    if (!matches.length) {
+      if (chipsWrap) chipsWrap.innerHTML = '';
+      if (emptyBox) emptyBox.classList.remove('hidden');
+      if (activeBox) activeBox.classList.add('hidden');
+      return;
+    }
+
+    if (!selectedWatchMatchId || !matches.some(function(m) { return m.id === selectedWatchMatchId; })) {
+      selectedWatchMatchId = matches[0].id;
+    }
+
+    if (chipsWrap) {
+      chipsWrap.innerHTML = matches.map(function(m) {
+        const isSel = (m.id === selectedWatchMatchId);
+        return '<button type="button" class="pill" style="' + (isSel ? 'border-color:var(--gold);background:#1e293b;color:var(--gold);' : '') + '" onclick="selectedWatchMatchId=\'' + m.id + '\';pollLiveTournamentFeed();">👤 ' + m.player + ' (' + m.score + ' pts)</button>';
+      }).join('');
+    }
+
+    const cur = matches.find(function(m) { return m.id === selectedWatchMatchId; }) || matches[0];
+    if (emptyBox) emptyBox.classList.add('hidden');
+    if (activeBox) activeBox.classList.remove('hidden');
+
+    document.getElementById('liveFeedRound').textContent = 'ROUND ' + cur.round + ' OF ' + cur.total_rounds;
+    document.getElementById('liveFeedAv').src = getAvatarSrc(cur.avatar, cur.score > cur.bot_score ? 'winning' : 'neutral');
+    document.getElementById('liveFeedPlayerName').textContent = cur.player;
+    document.getElementById('liveFeedPlayerPts').textContent = cur.score + ' pts';
+    document.getElementById('liveFeedBotPts').textContent = cur.bot_score + ' pts';
+    document.getElementById('liveFeedQuestion').textContent = cur.question || 'Preparing next round...';
+
+    const stEl = document.getElementById('liveFeedStatusBanner');
+    if (cur.last_outcome === 'hit') {
+      stEl.style.background = 'rgba(34,197,94,0.16)';
+      stEl.style.color = 'var(--green)';
+      stEl.textContent = '✅ ' + cur.player + ' nailed the answer! (+5 pts)';
+    } else if (cur.last_outcome === 'miss') {
+      stEl.style.background = 'rgba(239,68,68,0.16)';
+      stEl.style.color = '#f87171';
+      stEl.textContent = '❌ ' + cur.player + ' missed that round! (Answer hidden)';
+    } else {
+      stEl.style.background = '#1e293b';
+      stEl.style.color = 'var(--gold)';
+      stEl.textContent = '⏳ ' + cur.player + ' is answering live...';
+    }
+  } catch (e) {}
+}
 async function refreshWeeklyLeaderboard() {
   const listEl = document.getElementById('weeklyLeaderboardList');
   if (!listEl) return;
