@@ -2693,7 +2693,6 @@ padding: 18px 18px 28px;
                 <span class="tourney-chip">🕒 10 rounds · 30s each</span>
                 <span class="tourney-chip">📅 Sat 19 Dec 2026 · 7:00 PM WAT</span>
               </div>
-
               <div class="tourney-metrics-3">
                 <div class="tourney-metric-box">
                   <div class="tourney-metric-lbl">REWARD</div>
@@ -2705,11 +2704,11 @@ padding: 18px 18px 28px;
                 </div>
                 <div class="tourney-metric-box">
                   <div class="tourney-metric-lbl">PLAYERS</div>
-                  <div class="tourney-metric-val"><span id="featTourneyCount">0</span> <span style="font-size:13px;color:var(--muted);">/ 20</span></div>
+                  <div id="featTourneyZeroMsg" style="font-size:13px;font-weight:900;color:var(--accent);margin-top:4px;line-height:1.25;">Be the first to register!</div>
+                  <div id="featTourneyCounterWrap" class="tourney-metric-val hidden"><span id="featTourneyCount">0</span> <span style="font-size:13px;color:var(--muted);">/ 20</span></div>
                   <div class="tourney-prog-track"><div id="featTourneyBar" class="tourney-prog-fill" style="width:0%;"></div></div>
                 </div>
               </div>
-
               <div class="tourney-feat-footer">
                 <div class="tourney-countdown">
                   <span style="font-size:11px;color:var(--muted);font-weight:700;">Starts in</span>
@@ -3164,7 +3163,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=92" defer></script>
+<script src="/game.js?v=93" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -3271,7 +3270,7 @@ padding: 18px 18px 28px;
         </div>
         <div style="background:#080d18;border:1px solid #1e293b;border-radius:12px;padding:10px;">
           <div style="font-size:9px;font-weight:800;color:var(--muted);">PLAYERS</div>
-          <div style="font-size:18px;font-weight:900;color:var(--text);margin-top:2px;"><span id="tModalSeatCount">0</span> <span style="font-size:12px;color:var(--muted);">/ 20</span></div>
+          <div style="font-size:18px;font-weight:900;color:var(--text);margin-top:2px;"><span id="tModalSeatCount" style="font-size:13px;color:var(--accent);">Be the first!</span></div>
         </div>
       </div>
 
