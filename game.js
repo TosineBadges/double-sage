@@ -3799,13 +3799,31 @@ async function refreshWeeklyLeaderboard() {
 refreshWeeklyLeaderboard();
 
 // --- 20-PASS TOURNAMENT & LIVE SPECTATOR CONTROLLER ---
+function switchTourneyModalStep(step) {
+  ['tStepClaim', 'tStepIssued', 'tStepFind'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  const target = step === 'issued' ? 'tStepIssued' : (step === 'find' ? 'tStepFind' : 'tStepClaim');
+  const showEl = document.getElementById(target);
+  if (showEl) showEl.classList.remove('hidden');
+  const errEl = document.getElementById('tLookupErrorMsg');
+  const pinInp = document.getElementById('tLookupPin');
+  if (errEl) errEl.classList.add('hidden');
+  if (pinInp) pinInp.style.borderColor = '';
+}
+
 function enterFreeTournament(name, timeStr, isFeatured) {
   if (isFeatured) {
     const regModal = document.getElementById('tourneyRegModal');
     if (regModal) {
+      switchTourneyModalStep('claim');
       const savedName = localStorage.getItem('ds_player_name') || '';
       const nInp = document.getElementById('tRegName');
       if (nInp && savedName && !nInp.value) nInp.value = savedName;
+      const curCount = (document.getElementById('featTourneyCount') || {}).textContent || '0';
+      const mCount = document.getElementById('tModalSeatCount');
+      if (mCount) mCount.textContent = curCount;
       regModal.classList.remove('hidden');
       return;
     }
@@ -3815,23 +3833,39 @@ function enterFreeTournament(name, timeStr, isFeatured) {
 
 async function submitTourneyRegistration() {
   const name = ((document.getElementById('tRegName') || {}).value || '').trim();
-  const phone = ((document.getElementById('tRegPhone') || {}).value || '').trim();
-  const res = await apiPost('/api/tourney/register', { name: name, phone: phone });
+  const pin = ((document.getElementById('tRegPin') || {}).value || '').trim();
+  const res = await apiPost('/api/tourney/register', { name: name, pin: pin });
   if (!res.ok) { alert(res.error || 'Registration failed.'); return; }
   localStorage.setItem('ds_player_name', res.entry.name);
   localStorage.setItem('ds_my_tourney_pass', res.entry.pass_code);
+  const firstName = res.entry.name.split(/\s+/)[0] || res.entry.name;
+  document.getElementById('tIssuedGreeting').textContent = "You're in, " + firstName;
   document.getElementById('tIssuedPassCode').textContent = res.entry.pass_code;
-  document.getElementById('tourneyPassResultBox').classList.remove('hidden');
+  switchTourneyModalStep('issued');
   refreshTourneySeatCount();
 }
 
 async function lookupTourneyPass() {
-  const phone = ((document.getElementById('tLookupPhone') || {}).value || '').trim();
-  const res = await apiPost('/api/tourney/lookup', { phone: phone });
-  if (!res.ok) { alert(res.error || 'Pass not found.'); return; }
+  const name = ((document.getElementById('tLookupName') || {}).value || '').trim();
+  const pinInp = document.getElementById('tLookupPin');
+  const errEl = document.getElementById('tLookupErrorMsg');
+  const pin = (pinInp ? pinInp.value : '').trim();
+
+  const res = await apiPost('/api/tourney/lookup', { name: name, pin: pin });
+  if (!res.ok) {
+    if (pinInp) pinInp.style.borderColor = '#ef4444';
+    if (errEl) {
+      errEl.textContent = res.error || "That name and PIN don't match.";
+      errEl.classList.remove('hidden');
+    }
+    return;
+  }
+  localStorage.setItem('ds_player_name', res.entry.name);
   localStorage.setItem('ds_my_tourney_pass', res.entry.pass_code);
+  const firstName = res.entry.name.split(/\s+/)[0] || res.entry.name;
+  document.getElementById('tIssuedGreeting').textContent = "You're in, " + firstName;
   document.getElementById('tIssuedPassCode').textContent = res.entry.pass_code;
-  document.getElementById('tourneyPassResultBox').classList.remove('hidden');
+  switchTourneyModalStep('issued');
 }
 
 async function unlockHostRoster() {
@@ -3845,13 +3879,12 @@ async function unlockHostRoster() {
   } else {
     listEl.innerHTML = res.roster.map(function(r, idx) {
       return '<div style="display:flex;justify-content:space-between;padding:6px 8px;background:#070b14;border-radius:8px;margin-bottom:4px;">' +
-        '<span><b>#' + (idx + 1) + ' ' + r.name + '</b> (' + r.phone + ')</span>' +
+        '<span><b>#' + (idx + 1) + ' ' + r.name + '</b> · PIN: <span style="color:var(--accent);">' + r.pin + '</span></span>' +
         '<span style="color:var(--gold);font-weight:900;">' + r.pass_code + '</span>' +
       '</div>';
     }).join('');
   }
 }
-
 async function launchSpecialEventRoom() {
   const res = await apiPost('/api/create', {
     name: 'Umpire Host',
