@@ -468,17 +468,21 @@ def tourney_live_update():
         'updated_at': time.time()
     }
     return jsonify({'ok': True})
+TOURNAMENT_LOOKUP_TRIES = {}
+
 @app.route('/api/tourney/register', methods=['POST'])
 def tourney_register():
     data = request.get_json(silent=True) or {}
     name = str(data.get('name') or '').strip()[:24]
-    phone = re.sub(r'[^0-9+]', '', str(data.get('phone') or '').strip())[:16]
-    if not name or len(phone) < 7:
-        return jsonify({'ok': False, 'error': 'Enter both your Player Name and valid WhatsApp number.'}), 400
+    pin = re.sub(r'[^0-9]', '', str(data.get('pin') or '').strip())
+    if not name or len(pin) != 4:
+        return jsonify({'ok': False, 'error': 'Enter your Name and a 4-digit PIN (e.g. 1234).'}), 400
 
-    existing = next((r for r in TOURNAMENT_ROSTER if r['phone'] == phone), None)
+    existing = next((r for r in TOURNAMENT_ROSTER if r['name'].lower() == name.lower()), None)
     if existing:
-        return jsonify({'ok': True, 'entry': existing, 'count': len(TOURNAMENT_ROSTER), 'already': True})
+        if existing['pin'] == pin:
+            return jsonify({'ok': True, 'entry': {'name': existing['name'], 'pass_code': existing['pass_code']}, 'count': len(TOURNAMENT_ROSTER), 'already': True})
+        return jsonify({'ok': False, 'error': 'That name is already registered. Tap "Already registered? Find my pass" with your 4-digit PIN.'}), 400
 
     if len(TOURNAMENT_ROSTER) >= 20:
         return jsonify({'ok': False, 'error': 'All 20 free competitor spots are full! You can still watch live as a Spectator.'}), 400
@@ -487,18 +491,33 @@ def tourney_register():
     while any(r['pass_code'] == code for r in TOURNAMENT_ROSTER):
         code = 'SAGE-' + str(random.randint(1000, 9999))
 
-    entry = {'name': name, 'phone': phone, 'pass_code': code}
+    entry = {'name': name, 'pin': pin, 'pass_code': code}
     TOURNAMENT_ROSTER.append(entry)
-    return jsonify({'ok': True, 'entry': entry, 'count': len(TOURNAMENT_ROSTER)})
+    return jsonify({'ok': True, 'entry': {'name': name, 'pass_code': code}, 'count': len(TOURNAMENT_ROSTER)})
 
 @app.route('/api/tourney/lookup', methods=['POST'])
 def tourney_lookup():
     data = request.get_json(silent=True) or {}
-    phone = re.sub(r'[^0-9+]', '', str(data.get('phone') or '').strip())[:16]
-    entry = next((r for r in TOURNAMENT_ROSTER if r['phone'] == phone), None)
-    if not entry:
-        return jsonify({'ok': False, 'error': 'No registration found for that WhatsApp number.'}), 404
-    return jsonify({'ok': True, 'entry': entry})
+    name = str(data.get('name') or '').strip()[:24]
+    pin = re.sub(r'[^0-9]', '', str(data.get('pin') or '').strip())
+    if not name or len(pin) != 4:
+        return jsonify({'ok': False, 'error': 'Enter your exact Name and 4-digit PIN.'}), 400
+
+    key = name.lower()
+    tries = TOURNAMENT_LOOKUP_TRIES.get(key, 0)
+    if tries >= 3:
+        return jsonify({'ok': False, 'error': 'Too many wrong PIN attempts. Message the host to reissue your pass.'}), 429
+
+    entry = next((r for r in TOURNAMENT_ROSTER if r['name'].lower() == key), None)
+    if not entry or entry['pin'] != pin:
+        tries += 1
+        TOURNAMENT_LOOKUP_TRIES[key] = tries
+        left = max(0, 3 - tries)
+        msg = f"That name and PIN don't match. {left} {'try' if left == 1 else 'tries'} left." if left > 0 else "No tries left. Message the host to reissue your pass."
+        return jsonify({'ok': False, 'error': msg}), 404
+
+    TOURNAMENT_LOOKUP_TRIES.pop(key, None)
+    return jsonify({'ok': True, 'entry': {'name': entry['name'], 'pass_code': entry['pass_code']}})
 
 @app.route('/api/tourney/host_roster', methods=['POST'])
 def tourney_host_roster():
@@ -3054,7 +3073,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=87" defer></script>
+<script src="/game.js?v=88" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -3127,36 +3146,90 @@ padding: 18px 18px 28px;
     });
   })();
 </script>
-<!-- TOURNAMENT REGISTRATION & HOST ROSTER MODAL -->
+<!-- TOURNAMENT REGISTRATION & FIND MY PASS MODAL (NAME + 4-DIGIT PIN) -->
 <div id="tourneyRegModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal-box" style="border:1.5px solid var(--gold);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <h2 style="color:var(--gold);margin:0;">🎟️ Saturday Night Showdown</h2>
-      <button class="pill" type="button" onclick="document.getElementById('tourneyRegModal').classList.add('hidden')">✕</button>
-    </div>
-    <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Sat 19 Dec 2026 · 7:00 PM WAT · Free Entry · 20 Competitor Pass Codes</p>
-
-    <div id="tourneyRegFormBox">
-      <label>Player Name</label>
-      <input id="tRegName" placeholder="Enter your display name" maxlength="24">
-      <label>WhatsApp Number (for Pass Code recovery &amp; room invite)</label>
-      <input id="tRegPhone" placeholder="e.g. 08012345678" maxlength="16">
-      <button class="btn btn-gold" type="button" onclick="submitTourneyRegistration()">🎟️ Claim Free Competitor Pass</button>
-
-      <div style="border-top:1px solid #1e293b;margin-top:14px;padding-top:10px;">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Already registered? Enter your WhatsApp number to retrieve your Pass Code:</div>
-        <div class="row">
-          <input id="tLookupPhone" placeholder="WhatsApp number">
-          <button class="btn btn-dark btn-sm" type="button" onclick="lookupTourneyPass()">Find Pass</button>
+  <div class="modal-box" style="background:#0c1220;border:1.5px solid #26334d;border-radius:22px;max-width:410px;padding:22px;">
+    <!-- STEP 1: CLAIM A PASS -->
+    <div id="tStepClaim">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+        <div>
+          <div style="font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--gold);">FEATURED · WEEKEND SHOWDOWN</div>
+          <h2 style="color:var(--gold);font-size:24px;line-height:1.15;margin:4px 0 0;">Saturday Night<br>Showdown</h2>
         </div>
+        <button class="pill" type="button" onclick="document.getElementById('tourneyRegModal').classList.add('hidden')">✕</button>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px;">
+        <span class="tourney-chip">Trivia</span>
+        <span class="tourney-chip">Sat 19 Dec · 7:00 PM WAT</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="background:#080d18;border:1px solid #1e293b;border-radius:12px;padding:10px;">
+          <div style="font-size:9px;font-weight:800;color:var(--muted);">ENTRY</div>
+          <div style="font-size:18px;font-weight:900;color:var(--green);margin-top:2px;">Free</div>
+        </div>
+        <div style="background:#080d18;border:1px solid #1e293b;border-radius:12px;padding:10px;">
+          <div style="font-size:9px;font-weight:800;color:var(--muted);">PLAYERS</div>
+          <div style="font-size:18px;font-weight:900;color:var(--text);margin-top:2px;"><span id="tModalSeatCount">0</span> <span style="font-size:12px;color:var(--muted);">/ 20</span></div>
+        </div>
+      </div>
+
+      <label>YOUR NAME</label>
+      <input id="tRegName" placeholder="Enter your name" maxlength="24">
+      <label>4-DIGIT PIN</label>
+      <input id="tRegPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" style="letter-spacing:6px;font-weight:900;">
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;">Only used to find your pass again. No account, no phone number.</div>
+
+      <button class="btn btn-gold" type="button" style="margin-top:14px;" onclick="submitTourneyRegistration()">Claim free pass</button>
+      <div style="text-align:center;margin-top:12px;">
+        <button type="button" style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;" onclick="switchTourneyModalStep('find')">Already registered? Find my pass</button>
       </div>
     </div>
 
-    <div id="tourneyPassResultBox" class="hidden" style="background:#080d18;border:1.5px solid var(--green);border-radius:14px;padding:14px;text-align:center;margin-top:10px;">
-      <div style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:1px;">YOUR PERSONAL ENTRY PASS CODE</div>
-      <div id="tIssuedPassCode" style="font-size:28px;font-weight:900;color:var(--gold);letter-spacing:3px;margin:6px 0;">SAGE-0000</div>
-      <div style="font-size:11px;color:#cbd5e1;margin-bottom:10px;">Keep this private! Only 1 device can enter the arena with this code on Saturday, Dec 19 at 7:00 PM WAT.</div>
-      <button class="btn btn-primary btn-sm" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('tIssuedPassCode').textContent); alert('Pass Code copied!');">📋 Copy Pass Code</button>
+    <!-- STEP 2: GET YOUR PASS CODE ("YOU'RE IN") -->
+    <div id="tStepIssued" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 id="tIssuedGreeting" style="color:var(--gold);font-size:24px;margin:0;">You're in!</h2>
+        <span style="background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.45);color:var(--green);font-size:10px;font-weight:900;padding:4px 9px;border-radius:999px;">SEAT RESERVED</span>
+      </div>
+      <div style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--muted);margin-bottom:6px;">YOUR PERSONAL ENTRY PASS CODE</div>
+      <div style="background:#070b14;border:1.5px dashed rgba(250,204,21,0.5);border-radius:14px;padding:16px;text-align:center;">
+        <div id="tIssuedPassCode" style="font-size:32px;font-weight:900;color:var(--gold);letter-spacing:4px;">SAGE-0000</div>
+      </div>
+      <button class="btn btn-dark" type="button" style="margin-top:10px;" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('tIssuedPassCode').textContent); alert('Pass code copied!');">Copy pass code</button>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;">Copy it or screenshot it. You'll enter it on event day (Sat 19 Dec · 7:00 PM WAT).</div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="document.getElementById('tourneyRegModal').classList.add('hidden')">Done</button>
+        <button class="btn btn-dark btn-sm" type="button" onclick="switchTourneyModalStep('claim')">Back</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: LOST IT? FIND MY PASS -->
+    <div id="tStepFind" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+        <div>
+          <div style="font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--gold);">SATURDAY NIGHT SHOWDOWN</div>
+          <h2 style="color:var(--gold);font-size:24px;margin:2px 0 0;">Find my pass</h2>
+        </div>
+        <button class="pill" type="button" onclick="document.getElementById('tourneyRegModal').classList.add('hidden')">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:4px 0 12px;">Enter the name and PIN you picked when you claimed your seat.</p>
+
+      <label>YOUR NAME</label>
+      <input id="tLookupName" placeholder="Enter your name" maxlength="24">
+      <label>4-DIGIT PIN</label>
+      <input id="tLookupPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" style="letter-spacing:6px;font-weight:900;">
+      <div id="tLookupErrorMsg" class="hidden" style="font-size:12px;font-weight:800;color:#f87171;margin-top:6px;"></div>
+
+      <button class="btn btn-gold" type="button" style="margin-top:14px;" onclick="lookupTourneyPass()">Show my pass</button>
+
+      <div style="background:#080d18;border:1px dashed #26334d;border-radius:12px;padding:10px 12px;font-size:11px;color:var(--muted);margin-top:12px;">
+        Forgot your PIN? Message the host on WhatsApp (+234 913 915 7890) and they'll reissue your pass.
+      </div>
+      <div style="text-align:center;margin-top:12px;">
+        <button type="button" style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;" onclick="switchTourneyModalStep('claim')">Back to claim a pass</button>
+      </div>
     </div>
 
     <!-- UMPIRE HOST PANEL (PIN: 2026) -->
@@ -3172,7 +3245,6 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-
 <!-- SPECIAL EVENT JOIN PROMPT (PASS CODE OR LIVE SPECTATOR) -->
 <div id="specialJoinModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-box" style="border:1.5px solid var(--accent);">
