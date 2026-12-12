@@ -2732,6 +2732,11 @@ function nextBotRound() {
       const winPts = Math.max(botState.userScore, botState.botScore);
       const winAv = botState.botScore > botState.userScore ? 'black_man' : getSelectedAvatar();
       renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, (botState.isBoss ? 'House of Pilitus • 12s Blitz' : 'Solo Arena • ' + botState.diff.toUpperCase()), winAv, isDraw ? 'tie' : 'champion');
+      if (botState.isTourney && !botState.isSpectating) {
+        const pName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || 'Sage Player').trim() || 'Sage Player';
+        apiPost('/api/tourney/score', { name: pName, pts: botState.userScore, won: botState.userScore > botState.botScore })
+          .then(function() { if (typeof refreshWeeklyLeaderboard === 'function') refreshWeeklyLeaderboard(); });
+      }
       playSfx('fanfare');
       document.getElementById('botGameoverBox').classList.remove('hidden');
     };
@@ -3562,6 +3567,126 @@ function startPracticeMissesMatch() {
   updateBotScores();
   runBotTurn();
 }
+// --- LIVE 1-SECOND COUNTDOWN, EVENT RULES, BOT-UMPIRE EVENTS & WEEKLY LEADERBOARD ---
+function switchTourneyTab(tab) {
+  ['events', 'support'].forEach(function(k) {
+    const panel = document.getElementById('tourneyPanel' + k.charAt(0).toUpperCase() + k.slice(1));
+    const btn = document.getElementById('tTab' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (panel) panel.classList.toggle('hidden', k !== tab);
+    if (btn) btn.classList.toggle('active', k === tab);
+  });
+}
+
+function updateTourneyCountdown() {
+  const targetMs = Date.parse('2026-12-19T19:00:00+01:00');
+  const diff = Math.max(0, targetMs - Date.now());
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diff / (1000 * 60)) % 60);
+  const secs = Math.floor((diff / 1000) % 60);
+
+  const dEl = document.getElementById('tCdDays');
+  const hEl = document.getElementById('tCdHrs');
+  const mEl = document.getElementById('tCdMins');
+  const sEl = document.getElementById('tCdSecs');
+  if (dEl) dEl.textContent = String(days).padStart(2, '0');
+  if (hEl) hEl.textContent = String(hrs).padStart(2, '0');
+  if (mEl) mEl.textContent = String(mins).padStart(2, '0');
+  if (sEl) sEl.textContent = String(secs).padStart(2, '0');
+}
+setInterval(updateTourneyCountdown, 1000);
+updateTourneyCountdown();
+
+function openTourneyRules(kind) {
+  const titleEl = document.getElementById('tRulesTitle');
+  const bodyEl = document.getElementById('tRulesBody');
+  const modal = document.getElementById('tourneyRulesModal');
+  if (!modal || !titleEl || !bodyEl) return;
+
+  if (kind === 'daily') {
+    titleEl.textContent = '📜 Sage Bot Umpire Daily Event Rules';
+    bodyEl.innerHTML =
+      '<p><b>1. 100% Free &amp; Open Anytime:</b> No Pass Code is required. Jump into any active daily event anytime before <b>11:59 PM WAT</b> on the scheduled date.</p>' +
+      '<p><b>2. Sage Bot Is the Umpire:</b> Sage Bot asks all 6 rapid-fire questions automatically (<b>+5 pts</b> per right answer). You can also tap <b>👀 Watch</b> to spectate a live simulated match.</p>' +
+      '<p><b>3. Weekly Leaderboard Points:</b> Every point you score in a Sage Bot Umpire event is automatically added to the <b>Weekly Leaderboard</b> for all players!</p>';
+  } else {
+    titleEl.textContent = '📜 Saturday Night Showdown Rules';
+    bodyEl.innerHTML =
+      '<p><b>1. Kickoff &amp; Format:</b> Starts <b>Saturday, 19 Dec 2026 at 7:00 PM WAT</b>. Live Umpire format — <b>10 rounds · 30 seconds</b> per question.</p>' +
+      '<p><b>2. Free Entry (20 Competitor Pass Codes):</b> Claim 1 of the 20 free competitor spots using your Player Name &amp; WhatsApp number. Your personal Pass Code (<b>SAGE-XXXX</b>) locks your seat to 1 device.</p>' +
+      '<p><b>3. Unlimited Live Spectators:</b> Anyone without a pass code can join using the 4-letter Room Code to watch live, send hype emojis during questions, and chat between rounds.</p>' +
+      '<p><b>4. Reward:</b> The top scorer claims the <b>Weekly Crown</b> (and sponsored cash prizes once tournament sponsors come on board!).</p>';
+  }
+  modal.classList.remove('hidden');
+}
+
+function startBotUmpireTourney(eventName, packKey, deadlineIso, asSpectator) {
+  if (deadlineIso && Date.now() > Date.parse(deadlineIso)) {
+    alert('⏰ ' + eventName + ' closed at 11:59 PM WAT! Try another active event or check back next week.');
+    return;
+  }
+  unlockSpeechEngine();
+  const isSpell = (packKey === 'spelling');
+  const items = getBotPackItems('pro:' + packKey);
+  if (!items.length) { alert('Event pack loading — try again in a second!'); return; }
+
+  botState = {
+    items: items,
+    used: {},
+    diff: 'pro',
+    style: isSpell ? 'spelling' : 'trivia',
+    round: 1,
+    totalRounds: 6,
+    userScore: 0,
+    botScore: 0,
+    currentQ: '',
+    currentA: '',
+    lastUserMissed: false,
+    isBoss: true,
+    isTourney: true,
+    tourneyName: eventName,
+    isSpectating: !!asSpectator,
+    history: [],
+    streak: 0,
+    bestStreak: 0,
+    times: [],
+    roundStartMs: Date.now()
+  };
+
+  toggleCreatorBar();
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('botView').classList.remove('hidden');
+  document.getElementById('botDiffBadge').textContent = (asSpectator ? '👀 SPECTATING: ' : '🏆 ') + eventName.toUpperCase();
+  updateBotScores();
+  runBotTurn();
+
+  if (asSpectator) {
+    setTimeout(function() {
+      if (botState && botState.isSpectating) finishBotUserAnswer(Math.random() < 0.65 ? botState.currentA : '');
+    }, 3200);
+  }
+}
+
+async function refreshWeeklyLeaderboard() {
+  const listEl = document.getElementById('weeklyLeaderboardList');
+  if (!listEl) return;
+  try {
+    const res = await fetch('/api/tourney/leaderboard').then(function(r) { return r.json(); });
+    if (!res.ok || !res.leaders || !res.leaders.length) {
+      listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">No scores yet this week. Play any Sage Bot Umpire event to take #1!</div>';
+      return;
+    }
+    listEl.innerHTML = res.leaders.map(function(row, idx) {
+      const rankCls = idx === 0 ? 'tourney-rank tourney-rank-1' : 'tourney-rank';
+      return '<div class="tourney-lb-row">' +
+        '<span><span class="' + rankCls + '">' + (idx + 1) + '</span><b>' + row.name + '</b></span>' +
+        '<b style="color:' + (idx === 0 ? 'var(--gold)' : 'var(--accent)') + ';">' + row.pts + ' pts</b>' +
+      '</div>';
+    }).join('');
+  } catch (e) {}
+}
+refreshWeeklyLeaderboard();
+
 // --- 20-PASS TOURNAMENT & LIVE SPECTATOR CONTROLLER ---
 function enterFreeTournament(name, timeStr, isFeatured) {
   if (isFeatured) {
