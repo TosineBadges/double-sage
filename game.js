@@ -3501,9 +3501,7 @@ function enterFreeTournament(name, timeStr, isFeatured) {
       const savedName = localStorage.getItem('ds_player_name') || '';
       const nInp = document.getElementById('tRegName');
       if (nInp && savedName && !nInp.value) nInp.value = savedName;
-      const curCount = (document.getElementById('featTourneyCount') || {}).textContent || '0';
-      const mCount = document.getElementById('tModalSeatCount');
-      if (mCount) mCount.textContent = curCount;
+      refreshTourneySeatCount();
       regModal.classList.remove('hidden');
       return;
     }
@@ -3580,15 +3578,28 @@ async function launchSpecialEventRoom() {
     enterRoom(res.room, res.player_id);
   }
 }
-
 async function refreshTourneySeatCount() {
   try {
     const res = await fetch('/api/tourney/status').then(function(r) { return r.json(); });
     if (res.ok) {
+      const count = Number(res.count || 0);
+      const zeroEl = document.getElementById('featTourneyZeroMsg');
+      const wrapEl = document.getElementById('featTourneyCounterWrap');
       const cEl = document.getElementById('featTourneyCount');
       const bEl = document.getElementById('featTourneyBar');
-      if (cEl) cEl.textContent = String(res.count);
-      if (bEl) bEl.style.width = Math.min(100, Math.round((res.count / 20) * 100)) + '%';
+      const mCount = document.getElementById('tModalSeatCount');
+
+      if (count <= 0) {
+        if (zeroEl) zeroEl.classList.remove('hidden');
+        if (wrapEl) wrapEl.classList.add('hidden');
+        if (mCount) mCount.textContent = 'Be the first!';
+      } else {
+        if (zeroEl) zeroEl.classList.add('hidden');
+        if (wrapEl) wrapEl.classList.remove('hidden');
+        if (cEl) cEl.textContent = String(count);
+        if (mCount) mCount.textContent = count + ' / 20';
+      }
+      if (bEl) bEl.style.width = Math.min(100, Math.round((count / 20) * 100)) + '%';
     }
   } catch (e) {}
 }
