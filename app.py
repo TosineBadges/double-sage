@@ -2768,10 +2768,9 @@ padding: 18px 18px 28px;
           <span>👹 BOSS PILITUS (12s BLITZ)</span>
           <span id="pilitusHpText">100% HP</span>
         </div>
-        <div style="background:#0f172a;height:10px;border-radius:6px;overflow:hidden;border:1px solid #450a0a;margin-bottom:8px;">
+            <div style="background:#0f172a;height:10px;border-radius:6px;overflow:hidden;border:1px solid #450a0a;">
           <div id="pilitusHpFill" style="width:100%;height:100%;background:linear-gradient(90deg,#dc2626,#facc15);transition:width 0.35s;"></div>
         </div>
-        <canvas id="pilitusTableCanvas" width="380" height="145" style="width:100%;max-width:380px;background:#090d16;border:1px solid #450a0a;border-radius:8px;display:block;margin:0 auto;"></canvas>
       </div>
 
       <!-- 3-COLUMN DUEL ARENA -->
@@ -3051,29 +3050,30 @@ padding: 18px 18px 28px;
 <button id="idleQbBoxBtn" type="button" onclick="openPilitusArena()" class="hidden" style="position:fixed;bottom:18px;right:18px;z-index:999;background:linear-gradient(135deg,#facc15,#ea580c);color:#0f172a;border:3px solid #fff;border-radius:16px;padding:12px 16px;font-weight:900;font-size:14px;box-shadow:0 0 25px rgba(250,204,21,0.85);cursor:pointer;animation:pulseBoss 1.2s infinite;">
   🎁 Mystery QB Box!
 </button>
-<style>
-  @keyframes pulseBoss { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-</style>
-<!-- PILITUS 2-DOOR WALKABLE ARENA MODAL -->
-<div id="pilitusArenaModal" class="hidden" style="position:fixed;inset:0;z-index:1000;background:rgba(2,6,23,0.94);display:flex;align-items:center;justify-content:center;padding:12px;">
-  <div class="card" style="max-width:440px;width:100%;border:2px solid var(--gold);text-align:center;background:#0f172a;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <span style="font-weight:900;color:var(--gold);font-size:14px;">🏛️ HOUSE OF PILITUS</span>
-      <button class="pill" type="button" onclick="closePilitusArena()">✕ Exit</button>
+<!-- BOSS PILITUS QUICK MODE PICKER (TRIVIA OR SPELLING BEE) -->
+<div id="pilitusQuickChoiceModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal-box" style="background:#0c1220;border:1.5px solid #ef4444;border-radius:22px;max-width:390px;padding:22px;text-align:center;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#f87171;">👹 HOUSE OF PILITUS · 12S BLITZ</span>
+      <button class="pill" type="button" onclick="document.getElementById('pilitusQuickChoiceModal').classList.add('hidden')">✕</button>
     </div>
-    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Hold D-Pad (or WASD / Arrows) to walk through a glowing door &amp; face <b>PILITUS</b>!</div>
-    <canvas id="pilitusCanvas" width="380" height="230" style="width:100%;max-width:380px;background:#020617;border:2px solid #334155;border-radius:12px;display:block;margin:0 auto;"></canvas>
-    <div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:10px;user-select:none;">
-      <div></div>
-      <button class="btn btn-dark btn-sm" type="button" onpointerdown="setArenaDir('up',true)" onpointerup="setArenaDir('up',false)" onpointerleave="setArenaDir('up',false)" onpointercancel="setArenaDir('up',false)">⬆️</button>
-      <div></div>
-      <button class="btn btn-dark btn-sm" type="button" onpointerdown="setArenaDir('left',true)" onpointerup="setArenaDir('left',false)" onpointerleave="setArenaDir('left',false)" onpointercancel="setArenaDir('left',false)">⬅️</button>
-      <button class="btn btn-dark btn-sm" type="button" onpointerdown="setArenaDir('down',true)" onpointerup="setArenaDir('down',false)" onpointerleave="setArenaDir('down',false)" onpointercancel="setArenaDir('down',false)">⬇️</button>
-      <button class="btn btn-dark btn-sm" type="button" onpointerdown="setArenaDir('right',true)" onpointerup="setArenaDir('right',false)" onpointerleave="setArenaDir('right',false)" onpointercancel="setArenaDir('right',false)">➡️</button>
+    <h2 style="color:var(--gold);margin:4px 0 6px;">Challenge Boss Pilitus</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">Choose your battle style to enter the 6-round 12-second blitz immediately:</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button type="button" class="btn btn-primary" style="margin:0;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;" onclick="document.getElementById('pilitusQuickChoiceModal').classList.add('hidden'); launchPilitusBossMatch('trivia');">
+        <span style="font-size:24px;">🧠</span>
+        <span style="font-size:14px;font-weight:900;">Trivia</span>
+      </button>
+
+      <button type="button" class="btn btn-gold" style="margin:0;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;" onclick="document.getElementById('pilitusQuickChoiceModal').classList.add('hidden'); launchPilitusBossMatch('spelling');">
+        <span style="font-size:24px;">🐝</span>
+        <span style="font-size:14px;font-weight:900;">Spelling Bee</span>
+      </button>
     </div>
   </div>
 </div>
-<script src="/game.js?v=88" defer></script>
+<script src="/game.js?v=89" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
