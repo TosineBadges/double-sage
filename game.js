@@ -3624,3 +3624,15 @@ async function sendSpectatorChat() {
   inp.value = '';
   if (res.room) renderRoom(res.room);
 }
+// --- AUTO-OPEN TOURNAMENTS MODAL WHEN VISITING ?tournaments=1 ---
+(function checkDirectTournamentLink() {
+  const params = new URLSearchParams(window.location.search || '');
+  if (params.get('tournaments') === '1' || params.get('tab') === 'tournaments') {
+    if (typeof window.closeIntroNow === 'function') window.closeIntroNow();
+    const hub = document.getElementById('creatorHubCard');
+    if (hub && hub.classList.contains('hidden')) {
+      if (typeof toggleCreatorBar === 'function') toggleCreatorBar();
+      else hub.classList.remove('hidden');
+    }
+  }
+})();
