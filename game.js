@@ -3625,14 +3625,22 @@ async function sendSpectatorChat() {
   if (res.room) renderRoom(res.room);
 }
 // --- AUTO-OPEN TOURNAMENTS MODAL WHEN VISITING ?tournaments=1 ---
-(function checkDirectTournamentLink() {
+function openDirectTournamentFromUrl() {
   const params = new URLSearchParams(window.location.search || '');
-  if (params.get('tournaments') === '1' || params.get('tab') === 'tournaments') {
-    if (typeof window.closeIntroNow === 'function') window.closeIntroNow();
-    const hub = document.getElementById('creatorHubCard');
-    if (hub && hub.classList.contains('hidden')) {
-      if (typeof toggleCreatorBar === 'function') toggleCreatorBar();
-      else hub.classList.remove('hidden');
+  const hash = (window.location.hash || '').toLowerCase();
+  if (params.get('tournaments') === '1' || params.get('tab') === 'tournaments' || hash === '#tournaments') {
+    const intro = document.getElementById('introOverlay');
+    if (intro) intro.style.display = 'none';
+    if (typeof window.closeIntroNow === 'function') {
+      try { window.closeIntroNow(); } catch (e) {}
     }
+    const hub = document.getElementById('creatorHubCard');
+    if (hub) hub.classList.remove('hidden');
   }
-})();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', openDirectTournamentFromUrl);
+} else {
+  openDirectTournamentFromUrl();
+}
+setTimeout(openDirectTournamentFromUrl, 250);
