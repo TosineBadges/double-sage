@@ -3145,6 +3145,15 @@ padding: 18px 18px 28px;
       }
     });
   })();
+  (function() {
+    var q = (window.location.search || '') + (window.location.hash || '');
+    if (q.indexOf('tournaments') !== -1) {
+      var intro = document.getElementById('introOverlay');
+      if (intro) intro.style.display = 'none';
+      var hub = document.getElementById('creatorHubCard');
+      if (hub) hub.classList.remove('hidden');
+    }
+  })();
 </script>
 <!-- TOURNAMENT REGISTRATION & FIND MY PASS MODAL (NAME + 4-DIGIT PIN) -->
 <div id="tourneyRegModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
