@@ -806,11 +806,43 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="google-site-verification" content="DqbTl5Xqf8ETz3PRIwKS1010gTzP1n3pcM0iDUoSA5c" />
 <title>Double Sage — Online Multiplayer Trivia & Word Game</title>
-<meta name="description" content="Play Double Sage online! Create live multiplayer trivia and spelling bee rooms with friends, battle Sage Bot, or import custom question packs">
-<meta property="og:title" content="Double Sage — Live Multiplayer Trivia & Spelling Arena">
-<meta property="og:description" content="Play Double Sage online! Create live multiplayer trivia and spelling bee rooms with friends, battle Sage Bot, or import custom question packs">
+<title>Double Sage — Free Online Multiplayer Trivia &amp; Spelling Bee Game</title>
+<meta name="description" content="Play Double Sage free online! Challenge Sage Bot solo or host live multiplayer trivia and spelling bee battles with friends and weekend tournaments.">
+<meta name="keywords" content="Double Sage, Double Sage game, online trivia game, multiplayer spelling bee, Nigerian trivia game, free quiz game">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://onrender.com">
+
+<!-- Open Graph / WhatsApp / X Social Preview -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Double Sage">
+<meta property="og:title" content="Double Sage — Two Minds. One Crown.">
+<meta property="og:description" content="Free real-time trivia &amp; spelling battles. Duel Sage Bot solo or host live rooms of up to 10 friends.">
+<meta property="og:url" content="https://onrender.com">
+<meta property="og:image" content="https://onrender.com">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Double Sage — Multiplayer Trivia &amp; Spelling Game">
+<meta name="twitter:description" content="Outsmart, outguess, and outscore in real-time trivia &amp; spelling battles.">
+<meta name="twitter:image" content="https://onrender.com">
+
+<!-- Google Rich Results VideoGame Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Double Sage",
+  "url": "https://onrender.com",
+  "description": "Free real-time online multiplayer trivia and spelling bee battle game.",
+  "genre": ["Trivia", "Word Game", "Multiplayer"],
+  "playMode": ["SinglePlayer", "MultiPlayer"],
+  "applicationCategory": "Game",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "NGN"
+  }
+}
+</script>
 <script src="https://jsdelivr.net" defer></script>
 <style>
   :root {
@@ -3441,7 +3473,27 @@ padding: 18px 18px 28px;
 </body>
 </html>
 """
+@app.route('/robots.txt')
+def robots_txt():
+    body = "User-agent: *\nAllow: /\nSitemap: https://double-sage.onrender.com"
+    return Response(body, mimetype='text/plain')
 
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url>
+    <loc>https://double-sage.onrender.com</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://double-sage.onrender.com</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>"""
+    return Response(xml, mimetype='application/xml')
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 10000))
     app.run(host='0.0.0.0', port=port)
