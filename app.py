@@ -810,19 +810,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="description" content="Play Double Sage free online! Challenge Sage Bot solo or host live multiplayer trivia and spelling bee battles with friends and weekend tournaments.">
 <meta name="keywords" content="Double Sage, Double Sage game, online trivia game, multiplayer spelling bee, Nigerian trivia game, free quiz game">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://onrender.com">
+<link rel="canonical" href="https://double-sage.onrender.com">
 
 <!-- Open Graph / WhatsApp / X Social Preview -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Double Sage">
 <meta property="og:title" content="Double Sage — Two Minds. One Crown.">
 <meta property="og:description" content="Free real-time trivia &amp; spelling battles. Duel Sage Bot solo or host live rooms of up to 10 friends.">
-<meta property="og:url" content="https://onrender.com">
-<meta property="og:image" content="https://onrender.com">
+<meta property="og:url" content="https://double-sage.onrender.com">
+<meta property="og:image" content="https://double-sage.onrender.com">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Double Sage — Multiplayer Trivia &amp; Spelling Game">
 <meta name="twitter:description" content="Outsmart, outguess, and outscore in real-time trivia &amp; spelling battles.">
-<meta name="twitter:image" content="https://onrender.com">
+<meta name="twitter:image" content="https://double-sage.onrender.com">
 
 <!-- Google Rich Results VideoGame Schema -->
 <script type="application/ld+json">
@@ -830,7 +830,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   "@context": "https://schema.org",
   "@type": "VideoGame",
   "name": "Double Sage",
-  "url": "https://onrender.com",
+  "url": "https://double-sage.onrender.com",
   "description": "Free real-time online multiplayer trivia and spelling bee battle game.",
   "genre": ["Trivia", "Word Game", "Multiplayer"],
   "playMode": ["SinglePlayer", "MultiPlayer"],
