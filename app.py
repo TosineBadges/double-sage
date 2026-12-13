@@ -190,6 +190,18 @@ def extract_docx_text(file_bytes):
                 lines.append(line)
     return '\n'.join(lines)
 
+def extract_pdf_text(file_bytes):
+    from pypdf import PdfReader
+    reader = PdfReader(io.BytesIO(file_bytes))
+    lines = []
+    for page in reader.pages:
+        txt = page.extract_text() or ''
+        for raw_line in txt.splitlines():
+            line = raw_line.strip()
+            if line and (not lines or lines[-1] != line):
+                lines.append(line)
+    return '\n'.join(lines)
+
 def offline_fallback_qa(text, count=15):
     sentences = [s.strip() for s in re.split(r'(?<=[.!?])\s+', text) if 35 <= len(s.strip()) <= 220]
     items = []
@@ -211,11 +223,13 @@ def generate_from_doc():
             return jsonify({'ok': False, 'error': 'Please upload a .docx Word document.'}), 400
         f = request.files['doc']
         fname = (f.filename or 'Study Notes').strip()
-        if not fname.lower().endswith('.docx'):
-            return jsonify({'ok': False, 'error': 'Only .docx Word files are supported.'}), 400
-
+        if not (fname.endswith('.docx') or fname.endswith('.pdf')):
+            return jsonify({'ok': False, 'error': 'Please upload a valid .docx Word or .pdf document.'}), 400
         raw_bytes = f.read()
-        doc_text = extract_docx_text(raw_bytes)[:15000]
+        if fname.endswith('.pdf'):
+            doc_text = extract_pdf_text(raw_bytes)[:15000]
+        else:
+            doc_text = extract_docx_text(raw_bytes)[:15000]
         if len(doc_text.strip()) < 60:
             return jsonify({'ok': False, 'error': 'Document has too little readable text (add at least a few paragraphs).'}), 400
 
@@ -3143,8 +3157,8 @@ padding: 18px 18px 28px;
             </div>
             <div>
               <label id="docAiUploadLabel" class="btn btn-dark btn-sm" style="width:100%;text-align:center;cursor:pointer;display:block;margin:0;border-color:rgba(167,139,250,0.45);color:#ddd6fe;text-transform:none;letter-spacing:0;">
-                📄 Upload Word (.docx)
-                <input type="file" id="qbDocxImport" accept=".docx" style="display:none" onchange="importWordStudyDoc(this)">
+                📄 Upload Word (.docx) or PDF (.pdf)
+                <input type="file" id="qbDocxImport" accept=".docx,.pdf" style="display:none" onchange="importWordStudyDoc(this)">
               </label>
               <div id="docAiStatus" style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.3;">Notes in, 15 questions out.</div>
               <div id="importStatusMsg" style="font-size:11px;color:var(--green);margin-top:4px;"></div>
