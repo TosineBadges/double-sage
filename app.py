@@ -6,7 +6,7 @@ import string
 import json
 import urllib.request
 import urllib.parse
-from flask import Flask, request, jsonify, send_from_directory, render_template_string
+from flask import Flask, request, Response, jsonify, send_from_directory, render_template_string
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
