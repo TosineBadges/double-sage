@@ -805,7 +805,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="google-site-verification" content="DqbTl5Xqf8ETz3PRIwKS1010gTzP1n3pcM0iDUoSA5c" />
-<title>Double Sage — Online Multiplayer Trivia & Word Game</title>
 <title>Double Sage — Free Online Multiplayer Trivia &amp; Spelling Bee Game</title>
 <meta name="description" content="Play Double Sage free online! Challenge Sage Bot solo or host live multiplayer trivia and spelling bee battles with friends and weekend tournaments.">
 <meta name="keywords" content="Double Sage, Double Sage game, online trivia game, multiplayer spelling bee, Nigerian trivia game, free quiz game">
@@ -830,6 +829,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   "@context": "https://schema.org",
   "@type": "VideoGame",
   "name": "Double Sage",
+  "alternateName": "Double Sage Game",
   "url": "https://double-sage.onrender.com",
   "description": "Free real-time online multiplayer trivia and spelling bee battle game.",
   "genre": ["Trivia", "Word Game", "Multiplayer"],
@@ -2695,6 +2695,9 @@ padding: 18px 18px 28px;
         </button>
       </div>
     </div>
+        <footer style="margin-top:20px;padding:16px 18px;background:#090e1a;border:1px solid var(--border);border-radius:16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.55;">
+      <strong style="color:var(--text);">Double Sage</strong> is a free online multiplayer trivia and spelling bee game. Duel <strong style="color:var(--accent);">Sage Bot</strong> solo across 300+ built-in questions, import custom study packs, or host live rooms of up to 10 players with friends and weekly tournaments.
+    </footer>
     <!-- TOURNAMENTS POP-UP MODAL (ALL 7 UPGRADES) -->
     <div id="creatorHubCard" class="modal-bg hidden" onclick="if(event.target===this)toggleCreatorBar()">
       <div class="tourney-hub-wrap" style="max-width:980px;width:100%;max-height:90vh;overflow-y:auto;margin-top:0;">
@@ -3486,11 +3489,6 @@ def sitemap_xml():
     <loc>https://double-sage.onrender.com</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://double-sage.onrender.com</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
   </url>
 </urlset>"""
     return Response(xml, mimetype='application/xml')
