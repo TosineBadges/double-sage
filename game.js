@@ -3484,23 +3484,49 @@ async function pollLiveTournamentFeed() {
     }
   } catch (e) {}
 }
+function renderLeaderboardRows(listEl, leaders) {
+  if (!listEl) return;
+  if (!leaders || !leaders.length) {
+    listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">No scores yet this week. Play any Sage Bot Umpire event to take #1!</div>';
+    return;
+  }
+  listEl.innerHTML = leaders.map(function(row, idx) {
+    const rankCls = idx === 0 ? 'tourney-rank tourney-rank-1' : 'tourney-rank';
+    const timeTag = row.total_time ? ' <span style="font-size:11px;font-weight:600;color:var(--muted);">(' + Number(row.total_time).toFixed(1) + 's)</span>' : '';
+    return '<div class="tourney-lb-row">' +
+      '<span><span class="' + rankCls + '">' + (idx + 1) + '</span><b>' + row.name + '</b></span>' +
+      '<span><b style="color:' + (idx === 0 ? 'var(--gold)' : 'var(--accent)') + ';">' + row.pts + ' pts</b>' + timeTag + '</span>' +
+    '</div>';
+  }).join('');
+}
+
 async function refreshWeeklyLeaderboard() {
   const listEl = document.getElementById('weeklyLeaderboardList');
   if (!listEl) return;
+
+  // Show cached leaderboard immediately so there is zero blank flash on reload
+  let cached = [];
+  try { cached = JSON.parse(localStorage.getItem('ds_weekly_lb_cache') || '[]'); } catch (e) {}
+  if (cached.length) renderLeaderboardRows(listEl, cached);
+
   try {
     const res = await fetch('/api/tourney/leaderboard').then(function(r) { return r.json(); });
-    if (!res.ok || !res.leaders || !res.leaders.length) {
-      listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">No scores yet this week. Play any Sage Bot Umpire event to take #1!</div>';
-      return;
+    if (res.ok && Array.isArray(res.leaders) && res.leaders.length > 0) {
+      localStorage.setItem('ds_weekly_lb_cache', JSON.stringify(res.leaders));
+      renderLeaderboardRows(listEl, res.leaders);
+    } else if (res.ok && cached.length > 0) {
+      // Server woke up from sleep with empty memory — re-sync cached entries back to server
+      for (let i = 0; i < cached.length; i++) {
+        await apiPost('/api/tourney/score', {
+          name: cached[i].name,
+          pts: cached[i].pts,
+          total_time: cached[i].total_time || 0,
+          won: (cached[i].wins || 0) > 0
+        });
+      }
+      const res2 = await fetch('/api/tourney/leaderboard').then(function(r) { return r.json(); });
+      if (res2.ok && res2.leaders) renderLeaderboardRows(listEl, res2.leaders);
     }
-    listEl.innerHTML = res.leaders.map(function(row, idx) {
-      const rankCls = idx === 0 ? 'tourney-rank tourney-rank-1' : 'tourney-rank';
-      const timeTag = row.total_time ? ' <span style="font-size:11px;font-weight:600;color:var(--muted);">(' + Number(row.total_time).toFixed(1) + 's)</span>' : '';
-      return '<div class="tourney-lb-row">' +
-        '<span><span class="' + rankCls + '">' + (idx + 1) + '</span><b>' + row.name + '</b></span>' +
-        '<span><b style="color:' + (idx === 0 ? 'var(--gold)' : 'var(--accent)') + ';">' + row.pts + ' pts</b>' + timeTag + '</span>' +
-      '</div>';
-    }).join('');
   } catch (e) {}
 }
 refreshWeeklyLeaderboard();
