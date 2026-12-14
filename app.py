@@ -2250,6 +2250,150 @@ padding: 4px 10px;
     .hero-main-h1 { font-size: 28px; }
     .hero-sub-desc { font-size: 13px; }
   }
+  /* 3-STEP ONBOARDING WIZARD (MATCHES DESIGN MOCKUPS) */
+  .ob-overlay {
+    position: fixed;
+    inset: 0;
+    background: #070b14;
+    z-index: 99990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px;
+    overflow-y: auto;
+  }
+  .ob-shell {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ob-progress-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .ob-back-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #131926;
+    border: 1px solid #26334d;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ob-step-meta { flex: 1; }
+  .ob-step-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+  .ob-bars { display: flex; gap: 6px; }
+  .ob-bar { height: 4px; flex: 1; border-radius: 999px; background: #1e293b; }
+  .ob-bar.active { background: var(--gold); }
+  .ob-h1 { font-size: 28px; font-weight: 900; color: var(--text); margin: 0; line-height: 1.15; }
+  .ob-sub { font-size: 13px; color: var(--muted); margin: 4px 0 6px; }
+  .ob-choice-card {
+    background: #111625;
+    border: 1.5px solid #1e293b;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.15s;
+  }
+  .ob-choice-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .ob-choice-card.featured {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.08), #111625);
+  }
+  .ob-icon-sq {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .ob-icon-gold { background: var(--gold); color: #140e00; }
+  .ob-icon-indigo { background: #4f46e5; color: #ffffff; }
+  .ob-pill-tag {
+    background: var(--gold);
+    color: #140e00;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .ob-seg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ob-seg-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ob-pill-btn {
+    background: #111625;
+    border: 1.5px solid #1e293b;
+    color: var(--text);
+    padding: 12px 8px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .ob-pill-btn.active { background: var(--gold); border-color: var(--gold); color: #140e00; }
+  .ob-radio-box {
+    background: #111625;
+    border: 1.5px solid #1e293b;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+  }
+  .ob-radio-box.active { border-color: var(--gold); }
+  .ob-radio-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #475569;
+    margin-top: 2px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .ob-radio-box.active .ob-radio-dot { border-color: var(--gold); }
+  .ob-radio-box.active .ob-radio-dot::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .ob-skip-link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+    text-align: center;
+  }
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
 body { padding-bottom: 78px; }
@@ -2467,6 +2611,9 @@ padding: 18px 18px 28px;
       var ov = document.getElementById('introOverlay');
       if (ov && ov.style.display !== 'none') {
         ov.style.display = 'none';
+        if (typeof window.maybeOpenFirstVisitOnboarding === 'function') {
+          window.maybeOpenFirstVisitOnboarding();
+        }
         if (window.startThemeAudio) {
           window.startThemeAudio();
         } else {
@@ -2506,6 +2653,7 @@ padding: 18px 18px 28px;
     <button class="nav-pill" type="button" onclick="openQBModal()">Question Packs</button>
     <button class="nav-pill" type="button" onclick="toggleCreatorBar()">Tournaments</button>
     <button class="nav-pill" type="button" onclick="openHowToPlay()">How to play</button>
+    <button class="nav-pill" type="button" style="color:var(--gold);" onclick="openOnboardingWizard(true)">🧭 Guide</button>
   </nav>
     <button class="sound-icon-btn" id="musicQuickIcon" type="button" title="Sound Settings" onclick="toggleAudioBar()">🔊</button>
 </header>
@@ -3228,7 +3376,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=97" defer></script>
+<script src="/game.js?v=99" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -3480,6 +3628,283 @@ padding: 18px 18px 28px;
           ⏳ Player is answering...
         </div>
         <div style="font-size:11px;color:var(--muted);margin-top:8px;">🔒 Answers and Sage Bot corrections are hidden during live broadcasts.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 3-STEP GUIDED ONBOARDING WIZARD (FIRST VISIT + HEADER "GUIDE" BUTTON) -->
+<div id="onboardingOverlay" class="ob-overlay hidden">
+  <div class="ob-shell">
+    <!-- STEP 2 OF 3: CHOOSE YOUR FIRST GAME -->
+    <div id="obStep2">
+      <div class="ob-progress-top">
+        <button class="ob-back-circle" type="button" title="Close Guide" onclick="finishOnboarding()">←</button>
+        <div class="ob-step-meta">
+          <div class="ob-step-label">Step 2 of 3</div>
+          <div class="ob-bars">
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+            <div class="ob-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="ob-h1" style="margin-top:10px;">What do you want to do first?</h1>
+      <p class="ob-sub">Pick one. You can try the rest anytime.</p>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+        <button type="button" class="ob-choice-card featured" onclick="goOnboardingStep3('bot')">
+          <div class="ob-icon-sq ob-icon-gold">🤖</div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--text);">Play the Sage Bot <span class="ob-pill-tag">EASIEST</span></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">One tap. Duel the bot on your own.</div>
+          </div>
+        </button>
+
+        <button type="button" class="ob-choice-card" onclick="goOnboardingStep3('friends')">
+          <div class="ob-icon-sq ob-icon-indigo">👥</div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--text);">Play with friends</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Create a room or join one with a code.</div>
+          </div>
+        </button>
+
+        <button type="button" class="ob-choice-card" onclick="goOnboardingStep3('tourney')">
+          <div class="ob-icon-sq ob-icon-indigo">🏆</div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--text);">Enter a tournament</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Compete for the weekly crown. Free to enter.</div>
+          </div>
+        </button>
+
+        <button type="button" class="ob-choice-card" onclick="goOnboardingStep3('packs')">
+          <div class="ob-icon-sq ob-icon-indigo">📚</div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--text);">Get question packs</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Make your own or add new ones.</div>
+          </div>
+        </button>
+      </div>
+
+      <button type="button" class="ob-skip-link" onclick="finishOnboarding()">Skip, I know how to play</button>
+    </div>
+
+    <!-- STEP 3A: PLAY THE SAGE BOT -->
+    <div id="obStep3Bot" class="hidden">
+      <div class="ob-progress-top">
+        <button class="ob-back-circle" type="button" onclick="backToOnboardingStep2()">←</button>
+        <div class="ob-step-meta">
+          <div class="ob-step-label">Step 3 of 3</div>
+          <div class="ob-bars">
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="ob-h1" style="margin-top:8px;">Pick your opponent</h1>
+      <div style="background:#111625;border:1px solid #1e293b;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin:10px 0;">
+        <div class="ob-icon-sq ob-icon-gold">🤖</div>
+        <div>
+          <div style="font-size:15px;font-weight:900;color:var(--text);">Sage Bot</div>
+          <div style="font-size:12px;color:var(--muted);">Draws from 300+ built-in questions</div>
+        </div>
+      </div>
+
+      <label>Difficulty</label>
+      <div class="ob-seg-grid">
+        <button type="button" id="obDiffRookie" class="ob-pill-btn active" onclick="setObBotDiff('rookie')">Rookie</button>
+        <button type="button" id="obDiffPro" class="ob-pill-btn" onclick="setObBotDiff('pro')">Pro</button>
+        <button type="button" id="obDiffGrandmaster" class="ob-pill-btn" onclick="setObBotDiff('grandmaster')">Grandmaster</button>
+      </div>
+      <div id="obDiffHint" style="font-size:12px;color:var(--muted);margin:6px 0 10px;">Rookie is gentle. A good pick for your first game.</div>
+
+      <label>Game type</label>
+      <div class="ob-seg-grid-2">
+        <button type="button" id="obCatTrivia" class="ob-pill-btn active" onclick="setObBotCat('trivia')">Trivia</button>
+        <button type="button" id="obCatSpell" class="ob-pill-btn" onclick="setObBotCat('spelling')">Spelling Bee</button>
+      </div>
+
+      <button type="button" class="customize-drawer-toggle" style="margin-top:12px;" onclick="document.getElementById('obMoreBotOpts').classList.toggle('hidden')">
+        <span>More options: pack, rounds</span><span>▾</span>
+      </button>
+      <div id="obMoreBotOpts" class="customize-drawer-body hidden">
+        <label style="margin-top:0;">Your Name (Optional)</label>
+        <input id="obSoloNameInp" placeholder="Leave blank for YOU" maxlength="24" oninput="syncPlayerName(this.value)">
+        <label>Rounds</label>
+        <select id="obRoundsSel" onchange="document.getElementById('botRoundsSelect').value=this.value">
+          <option value="4">4 rounds</option>
+          <option value="6" selected>6 rounds</option>
+          <option value="10">10 rounds</option>
+        </select>
+      </div>
+
+      <button type="button" class="primary-start-cta" style="margin-top:16px;" onclick="launchFromOnboardingBot()">Start duel</button>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Watch for the boss round, Pilitus, after round 6.</div>
+    </div>
+
+    <!-- STEP 3B: PLAY WITH FRIENDS -->
+    <div id="obStep3Friends" class="hidden">
+      <div class="ob-progress-top">
+        <button class="ob-back-circle" type="button" onclick="backToOnboardingStep2()">←</button>
+        <div class="ob-step-meta">
+          <div class="ob-step-label">Step 3 of 3</div>
+          <div class="ob-bars">
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="ob-h1" style="margin-top:8px;">Play with friends</h1>
+      <div class="ob-seg-grid-2" style="margin:12px 0;">
+        <button type="button" id="obMpTabCreate" class="ob-pill-btn active" onclick="setObMpTab('create')">Create a room</button>
+        <button type="button" id="obMpTabJoin" class="ob-pill-btn" onclick="setObMpTab('join')">Join a room</button>
+      </div>
+
+      <div id="obMpCreatePane">
+        <label>Who runs the game?</label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+          <button type="button" id="obFmtStandard" class="ob-radio-box active" onclick="setObMpFmt('standard')">
+            <span class="ob-radio-dot"></span>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:var(--text);">Head to head</div>
+              <div style="font-size:12px;color:var(--muted);">Two players, one duel.</div>
+            </div>
+          </button>
+          <button type="button" id="obFmtUmpire" class="ob-radio-box" onclick="setObMpFmt('umpire')">
+            <span class="ob-radio-dot"></span>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:var(--text);">Umpire</div>
+              <div style="font-size:12px;color:var(--muted);">One person sets the rounds. Everyone answers the same question. Up to 10 players.</div>
+            </div>
+          </button>
+        </div>
+
+        <label>Game type</label>
+        <div class="ob-seg-grid-2">
+          <button type="button" id="obMpCatTrivia" class="ob-pill-btn active" onclick="setObMpCat('trivia')">Trivia</button>
+          <button type="button" id="obMpCatSpell" class="ob-pill-btn" onclick="setObMpCat('spelling')">Spelling Bee</button>
+        </div>
+
+        <button type="button" class="primary-start-cta" style="margin-top:16px;" onclick="finishOnboarding(); createRoomWizard();">Create room</button>
+      </div>
+
+      <div style="border-top:1px solid #1e293b;margin-top:16px;padding-top:12px;">
+        <label style="margin-top:0;">Already have a code?</label>
+        <div class="row">
+          <input id="obJoinCodeInp" placeholder="Enter room code" maxlength="4" style="text-transform:uppercase;letter-spacing:3px;font-weight:900;">
+          <button type="button" class="btn btn-dark btn-sm" style="border-color:var(--gold);color:var(--gold);padding:11px 18px;" onclick="document.getElementById('joinCodeInput').value=document.getElementById('obJoinCodeInp').value; finishOnboarding(); joinRoomFromHome();">Join</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3C: ENTER A TOURNAMENT -->
+    <div id="obStep3Tourney" class="hidden">
+      <div class="ob-progress-top">
+        <button class="ob-back-circle" type="button" onclick="backToOnboardingStep2()">←</button>
+        <div class="ob-step-meta">
+          <div class="ob-step-label">Step 3 of 3</div>
+          <div class="ob-bars">
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="ob-h1" style="margin-top:8px;">Enter a tournament</h1>
+      <div style="background:#111625;border:1.5px solid var(--gold);border-radius:18px;padding:16px;margin-top:10px;">
+        <div style="font-size:18px;font-weight:900;color:var(--text);">👑 Saturday Night Showdown</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px;">
+          <span class="tourney-chip">Free to enter</span>
+          <span class="tourney-chip">20 seats</span>
+                    <span class="tourney-chip">Sat 19 Dec · 7:00 PM WAT</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2e8f0;margin-bottom:14px;">
+          <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">1</span>Claim your free pass</div>
+          <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">2</span>Save your pass code. You enter with it.</div>
+          <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">3</span>Come back at start time and play</div>
+        </div>
+
+        <button type="button" class="primary-start-cta" style="margin-top:0;" onclick="finishOnboarding(); enterFreeTournament('Saturday Night Showdown', 'Sat 19 Dec 2026 · 7:00 PM WAT', true);">Claim free pass</button>
+      </div>
+
+      <div style="font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 8px;">Daily events with the Sage Bot Umpire</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="background:#111625;border:1px solid #1e293b;border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:800;color:var(--text);">Spelling Bee Sprint</span>
+          <button type="button" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:800;cursor:pointer;" onclick="finishOnboarding(); toggleCreatorBar();">View</button>
+        </div>
+        <div style="background:#111625;border:1px solid #1e293b;border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:800;color:var(--text);">Naija Culture Night</span>
+          <button type="button" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:800;cursor:pointer;" onclick="finishOnboarding(); toggleCreatorBar();">View</button>
+        </div>
+        <div style="background:#111625;border:1px solid #1e293b;border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:800;color:var(--text);">Football Frenzy</span>
+          <button type="button" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:800;cursor:pointer;" onclick="finishOnboarding(); toggleCreatorBar();">View</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:12px;">Sponsor cash prizes are planned as the community grows.</div>
+    </div>
+
+    <!-- STEP 3D: QUESTION PACKS -->
+    <div id="obStep3Packs" class="hidden">
+      <div class="ob-progress-top">
+        <button class="ob-back-circle" type="button" onclick="backToOnboardingStep2()">←</button>
+        <div class="ob-step-meta">
+          <div class="ob-step-label">Step 3 of 3</div>
+          <div class="ob-bars">
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+            <div class="ob-bar active"></div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="ob-h1" style="margin-top:8px;">Question packs</h1>
+      <p class="ob-sub">Packs are the questions your games run on. Add your own.</p>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+        <button type="button" class="ob-choice-card featured" onclick="finishOnboarding(); openQBModal();">
+          <div class="ob-icon-sq ob-icon-gold">+</div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--text);">Make your own</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Type questions and save them as a pack.</div>
+          </div>
+        </button>
+
+        <button type="button" class="ob-choice-card" onclick="finishOnboarding(); openQBModal();">
+          <div class="ob-icon-sq ob-icon-indigo">⬆️</div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--text);">Import a file</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Bring questions in from CSV or Excel.</div>
+          </div>
+        </button>
+
+        <button type="button" class="ob-choice-card" onclick="finishOnboarding(); openQBModal();">
+          <div class="ob-icon-sq ob-icon-indigo">📄</div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:var(--text);">Make from your notes</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Upload a Word or PDF file and get questions from it.</div>
+          </div>
+        </button>
+      </div>
+
+      <div style="border-top:1px solid #1e293b;margin-top:14px;padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:800;color:var(--text);">Pro Packs</span>
+          <button type="button" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:800;cursor:pointer;" onclick="finishOnboarding(); toggleCreatorBar();">Browse the store</button>
+        </div>
+        <label style="margin-top:0;">Have an unlock code?</label>
+        <div class="row">
+          <input id="obPackCodeInp" placeholder="Enter unlock code">
+          <button type="button" class="btn btn-dark btn-sm" style="border-color:var(--gold);color:var(--gold);padding:11px 16px;" onclick="document.getElementById('packCodeInput').value=document.getElementById('obPackCodeInp').value; finishOnboarding(); openQBModal(); redeemPack();">Unlock</button>
+        </div>
       </div>
     </div>
   </div>
