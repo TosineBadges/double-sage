@@ -3356,6 +3356,8 @@ function startBotUmpireTourney(eventName, packKey, deadlineIso) {
   const items = getBotPackItems('pro:' + packKey);
   if (!items.length) { alert('Event pack loading — try again in a second!'); return; }
 
+  window._lastTourneyLaunch = { eventName: eventName, packKey: packKey, deadlineIso: deadlineIso || '' };
+
   botState = {
     items: items,
     used: {},
@@ -3371,6 +3373,8 @@ function startBotUmpireTourney(eventName, packKey, deadlineIso) {
     isBoss: true,
     isTourney: true,
     tourneyName: eventName,
+    tourneyPackKey: packKey,
+    tourneyDeadline: deadlineIso || '',
     liveMatchId: 'tm_' + Math.random().toString(36).slice(2, 10),
     history: [],
     streak: 0,
@@ -3379,7 +3383,8 @@ function startBotUmpireTourney(eventName, packKey, deadlineIso) {
     roundStartMs: Date.now()
   };
 
-  toggleCreatorBar();
+  const hub = document.getElementById('creatorHubCard');
+  if (hub) hub.classList.add('hidden');
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('botView').classList.remove('hidden');
   document.getElementById('botDiffBadge').textContent = '🏆 ' + eventName.toUpperCase();
@@ -3387,6 +3392,22 @@ function startBotUmpireTourney(eventName, packKey, deadlineIso) {
   runBotTurn();
 }
 
+function rematchCurrentArena() {
+  if (botState && botState.isTourney) {
+    const t = window._lastTourneyLaunch || {
+      eventName: botState.tourneyName || 'Daily Tournament',
+      packKey: botState.tourneyPackKey || (botState.style === 'spelling' ? 'spelling' : 'naija'),
+      deadlineIso: botState.tourneyDeadline || ''
+    };
+    startBotUmpireTourney(t.eventName, t.packKey, t.deadlineIso);
+    return;
+  }
+  if (botState && botState.isBoss && !botState.isTourney) {
+    launchPilitusBossMatch(botState.style || 'trivia');
+    return;
+  }
+  startBotMatch();
+}
 async function openLiveSpectatorPicker(eventName) {
   selectedWatchEvent = eventName;
   selectedWatchMatchId = '';
