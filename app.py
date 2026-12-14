@@ -11,9 +11,27 @@ from flask import Flask, request, Response, jsonify, send_from_directory, render
 app = Flask(__name__, static_folder='.', static_url_path='')
 
 ROOMS = {}
-TOURNAMENT_ROSTER = []  # Max 20 free pass-code competitors
 TOURNAMENT_HOST_PIN = '2026'
-WEEKLY_LEADERBOARD = {}  # { player_key: { 'name': ..., 'pts': int, 'wins': int } }
+TOURNEY_STORE_FILE = 'tourney_data.json'
+
+def load_tourney_store():
+    try:
+        if os.path.isfile(TOURNEY_STORE_FILE):
+            with open(TOURNEY_STORE_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                return data.get('roster', []), data.get('leaderboard', {})
+    except Exception:
+        pass
+    return [], {}
+
+def save_tourney_store():
+    try:
+        with open(TOURNEY_STORE_FILE, 'w', encoding='utf-8') as f:
+            json.dump({'roster': TOURNAMENT_ROSTER, 'leaderboard': WEEKLY_LEADERBOARD}, f)
+    except Exception:
+        pass
+
+TOURNAMENT_ROSTER, WEEKLY_LEADERBOARD = load_tourney_store()
 LIVE_TOURNEY_MATCHES = {}  # { match_id: { 'id', 'event', 'player', 'avatar', 'round', 'total_rounds', 'score', 'bot_score', 'question', 'last_outcome', 'updated_at' } }
 ROOM_TTL = 7200
 MAX_ROOMS = 250
@@ -445,6 +463,7 @@ def tourney_score():
     entry['total_time'] = round(entry.get('total_time', 0.0) + elapsed, 1)
     if won:
         entry['wins'] += 1
+    save_tourney_store()
     ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], x.get('total_time', 999999.0), -x['wins'], x['name']))[:10]
     return jsonify({'ok': True, 'leaders': ranked})
 @app.route('/api/tourney/live', methods=['GET'])
@@ -501,9 +520,9 @@ def tourney_register():
     code = 'SAGE-' + str(random.randint(1000, 9999))
     while any(r['pass_code'] == code for r in TOURNAMENT_ROSTER):
         code = 'SAGE-' + str(random.randint(1000, 9999))
-
     entry = {'name': name, 'pin': pin, 'pass_code': code}
     TOURNAMENT_ROSTER.append(entry)
+    save_tourney_store()
     return jsonify({'ok': True, 'entry': {'name': name, 'pass_code': code}, 'count': len(TOURNAMENT_ROSTER)})
 
 @app.route('/api/tourney/lookup', methods=['POST'])
