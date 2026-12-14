@@ -2988,7 +2988,7 @@ padding: 18px 18px 28px;
           <!-- GAMEOVER PHASE -->
           <div id="botGameoverBox" class="hidden" style="width:100%;">
             <div id="botVictoryPoster" class="victory-poster"></div>
-            <button class="btn btn-green" type="button" onclick="startBotMatch()">🔄 Play Rematch vs. Sage Bot</button>
+            <button class="btn btn-green" type="button" onclick="rematchCurrentArena()">🔄 Play Rematch</button>
             <button class="btn btn-gold" type="button" onclick="exitBotMatch()">🏠 Return to Home</button>
           </div>
 
@@ -2999,7 +2999,7 @@ padding: 18px 18px 28px;
             <div id="reviewMissesGrid" class="misses-grid"></div>
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px;">
               <button id="btnPracticeMisses" class="duel-lock-btn" type="button" onclick="startPracticeMissesMatch()">Practice these →</button>
-              <button class="btn btn-dark btn-sm" type="button" style="padding:12px 18px;" onclick="startBotMatch()">Rematch</button>
+              <button class="btn btn-dark btn-sm" type="button" style="padding:12px 18px;" onclick="rematchCurrentArena()">Rematch</button>
               <button class="btn btn-dark btn-sm" type="button" style="padding:12px 18px;" onclick="exitBotMatch(true)">Home</button>
             </div>
             <div style="font-size:11px;color:var(--muted);margin-top:10px;">Practice mode has no bot and no timer pressure. Answers you get right are removed from the list.</div>
