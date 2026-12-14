@@ -426,14 +426,9 @@ def leave_room():
             room['asker_index'] = 0
         room['updated_at'] = time.time()
     return jsonify({'ok': True})
-
-
-@app.route('/api/tourney/status', methods=['GET'])
-def tourney_status():
-    return jsonify({'ok': True, 'count': len(TOURNAMENT_ROSTER), 'max': 20})
 @app.route('/api/tourney/leaderboard', methods=['GET'])
 def tourney_leaderboard():
-    ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], -x['wins'], x['name']))[:10]
+    ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], x.get('total_time', 999999.0), -x['wins'], x['name']))[:10]
     return jsonify({'ok': True, 'leaders': ranked})
 
 @app.route('/api/tourney/score', methods=['POST'])
@@ -441,14 +436,16 @@ def tourney_score():
     data = request.get_json(silent=True) or {}
     name = str(data.get('name') or 'Sage Player').strip()[:24] or 'Sage Player'
     pts = max(0, int(data.get('pts') or 0))
+    elapsed = max(0.0, float(data.get('total_time') or 0.0))
     won = bool(data.get('won'))
     key = name.lower()
-    entry = WEEKLY_LEADERBOARD.setdefault(key, {'name': name, 'pts': 0, 'wins': 0})
+    entry = WEEKLY_LEADERBOARD.setdefault(key, {'name': name, 'pts': 0, 'total_time': 0.0, 'wins': 0})
     entry['name'] = name
     entry['pts'] += pts
+    entry['total_time'] = round(entry.get('total_time', 0.0) + elapsed, 1)
     if won:
         entry['wins'] += 1
-    ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], -x['wins'], x['name']))[:10]
+    ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], x.get('total_time', 999999.0), -x['wins'], x['name']))[:10]
     return jsonify({'ok': True, 'leaders': ranked})
 @app.route('/api/tourney/live', methods=['GET'])
 def tourney_live_list():
@@ -3212,7 +3209,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=93" defer></script>
+<script src="/game.js?v=97" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
