@@ -3708,3 +3708,100 @@ if (document.readyState === 'loading') {
   openDirectTournamentFromUrl();
 }
 setTimeout(openDirectTournamentFromUrl, 250);
+// --- 3-STEP FIRST-VISIT ONBOARDING WIZARD ---
+function maybeOpenFirstVisitOnboarding() {
+  const params = new URLSearchParams(window.location.search || '');
+  if (params.get('tournaments') === '1' || params.get('room')) return;
+  if (!localStorage.getItem('ds_onboarded_v1')) {
+    openOnboardingWizard(false);
+  }
+}
+
+function openOnboardingWizard(isManualReopen) {
+  const ov = document.getElementById('onboardingOverlay');
+  if (!ov) return;
+  backToOnboardingStep2();
+  ov.classList.remove('hidden');
+}
+
+function finishOnboarding() {
+  localStorage.setItem('ds_onboarded_v1', '1');
+  const ov = document.getElementById('onboardingOverlay');
+  if (ov) ov.classList.add('hidden');
+}
+
+function backToOnboardingStep2() {
+  ['obStep3Bot', 'obStep3Friends', 'obStep3Tourney', 'obStep3Packs'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  const s2 = document.getElementById('obStep2');
+  if (s2) s2.classList.remove('hidden');
+}
+
+function goOnboardingStep3(branch) {
+  const s2 = document.getElementById('obStep2');
+  if (s2) s2.classList.add('hidden');
+  const map = { bot: 'obStep3Bot', friends: 'obStep3Friends', tourney: 'obStep3Tourney', packs: 'obStep3Packs' };
+  const target = document.getElementById(map[branch]);
+  if (target) target.classList.remove('hidden');
+  if (branch === 'bot') setObBotDiff('rookie');
+}
+
+function setObBotDiff(diff) {
+  const sel = document.getElementById('botDiffSelect');
+  if (sel) sel.value = diff;
+  ['rookie', 'pro', 'grandmaster'].forEach(function(d) {
+    const btn = document.getElementById('obDiff' + d.charAt(0).toUpperCase() + d.slice(1));
+    if (btn) btn.classList.toggle('active', d === diff);
+  });
+  const hints = {
+    rookie: 'Rookie is gentle. A good pick for your first game.',
+    pro: 'Pro is balanced and fast-paced.',
+    grandmaster: 'Grandmaster is sharp and ruthless—bring your A-game.'
+  };
+  const hEl = document.getElementById('obDiffHint');
+  if (hEl) hEl.textContent = hints[diff] || '';
+}
+
+function setObBotCat(cat) {
+  if (typeof window.setSoloCategory === 'function') window.setSoloCategory(cat);
+  const tBtn = document.getElementById('obCatTrivia');
+  const sBtn = document.getElementById('obCatSpell');
+  if (tBtn) tBtn.classList.toggle('active', cat === 'trivia');
+  if (sBtn) sBtn.classList.toggle('active', cat === 'spelling');
+}
+
+function launchFromOnboardingBot() {
+  finishOnboarding();
+  if (typeof startBotMatch === 'function') startBotMatch();
+}
+
+function setObMpTab(tab) {
+  const cBtn = document.getElementById('obMpTabCreate');
+  const jBtn = document.getElementById('obMpTabJoin');
+  const pane = document.getElementById('obMpCreatePane');
+  if (cBtn) cBtn.classList.toggle('active', tab === 'create');
+  if (jBtn) jBtn.classList.toggle('active', tab === 'join');
+  if (pane) pane.classList.toggle('hidden', tab !== 'create');
+  if (tab === 'join') {
+    const jInp = document.getElementById('obJoinCodeInp');
+    if (jInp) jInp.focus();
+  }
+}
+
+function setObMpFmt(fmt) {
+  if (typeof window.setMpFormat === 'function') window.setMpFormat(fmt);
+  const sBox = document.getElementById('obFmtStandard');
+  const uBox = document.getElementById('obFmtUmpire');
+  if (sBox) sBox.classList.toggle('active', fmt === 'standard');
+  if (uBox) uBox.classList.toggle('active', fmt === 'umpire');
+}
+
+function setObMpCat(cat) {
+  if (typeof window.setMpCategory === 'function') window.setMpCategory(cat);
+  const tBtn = document.getElementById('obMpCatTrivia');
+  const sBtn = document.getElementById('obMpCatSpell');
+  if (tBtn) tBtn.classList.toggle('active', cat === 'trivia');
+  if (sBtn) sBtn.classList.toggle('active', cat === 'spelling');
+}
