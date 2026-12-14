@@ -2768,8 +2768,13 @@ function nextBotRound() {
       }
       if (botState.isTourney && !botState.isSpectating) {
         const pName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || 'Sage Player').trim() || 'Sage Player';
-        apiPost('/api/tourney/score', { name: pName, pts: botState.userScore, won: botState.userScore > botState.botScore })
-          .then(function() { if (typeof refreshWeeklyLeaderboard === 'function') refreshWeeklyLeaderboard(); });
+        const matchSec = (botState.times || []).reduce(function(sum, t) { return sum + Number(t || 0); }, 0);
+        apiPost('/api/tourney/score', {
+          name: pName,
+          pts: botState.userScore,
+          total_time: Math.round(matchSec * 10) / 10,
+          won: botState.userScore > botState.botScore
+        }).then(function() { if (typeof refreshWeeklyLeaderboard === 'function') refreshWeeklyLeaderboard(); });
       }
       playSfx('fanfare');
       document.getElementById('botGameoverBox').classList.remove('hidden');
@@ -3490,9 +3495,10 @@ async function refreshWeeklyLeaderboard() {
     }
     listEl.innerHTML = res.leaders.map(function(row, idx) {
       const rankCls = idx === 0 ? 'tourney-rank tourney-rank-1' : 'tourney-rank';
+      const timeTag = row.total_time ? ' <span style="font-size:11px;font-weight:600;color:var(--muted);">(' + Number(row.total_time).toFixed(1) + 's)</span>' : '';
       return '<div class="tourney-lb-row">' +
         '<span><span class="' + rankCls + '">' + (idx + 1) + '</span><b>' + row.name + '</b></span>' +
-        '<b style="color:' + (idx === 0 ? 'var(--gold)' : 'var(--accent)') + ';">' + row.pts + ' pts</b>' +
+        '<span><b style="color:' + (idx === 0 ? 'var(--gold)' : 'var(--accent)') + ';">' + row.pts + ' pts</b>' + timeTag + '</span>' +
       '</div>';
     }).join('');
   } catch (e) {}
