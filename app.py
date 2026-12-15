@@ -2939,7 +2939,7 @@ padding: 18px 18px 28px;
         </div>
 
         <div class="boss-notice-pill" style="margin-top:12px;">
-          <span>👹 <b>Boss round: Pilitus</b> · 12s blitz</span>
+        <span>👹 <b>Boss round: Pilitus</b> · 25s blitz</span>
           <button class="pill" type="button" style="border-color:#ef4444;color:#fca5a5;padding:4px 10px;" onclick="openPilitusArena()">Enter</button>
         </div>
       </div>
@@ -3317,7 +3317,7 @@ padding: 18px 18px 28px;
       <!-- PILITUS BOSS STAGE (SHOWN ONLY IN BOSS MODE) -->
       <div id="pilitusBossHud" class="hidden" style="background:#1c1917;border:1px solid #ef4444;border-radius:14px;padding:10px 12px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#f87171;margin-bottom:4px;">
-          <span>👹 BOSS PILITUS (12s BLITZ)</span>
+        <span>👹 BOSS PILITUS (25s BLITZ)</span>
           <span id="pilitusHpText">100% HP</span>
         </div>
             <div style="background:#0f172a;height:10px;border-radius:6px;overflow:hidden;border:1px solid #450a0a;">
@@ -3419,7 +3419,7 @@ padding: 18px 18px 28px;
             </div>
             <div style="font-size:11px;color:var(--muted);margin-top:10px;">Practice mode has no bot and no timer pressure. Answers you get right are removed from the list.</div>
           </div>
-          <div class="duel-boss-footer">👹 Boss round after round 6: Pilitus, 12-second blitz</div>
+          <div class="duel-boss-footer">👹 Boss round after round 6: Pilitus, 25-second blitz</div>
         </div>
 
         <!-- RIGHT FIGHTER: SAGE BOT -->
@@ -3608,12 +3608,11 @@ padding: 18px 18px 28px;
 <div id="pilitusQuickChoiceModal" class="modal-bg hidden" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="modal-box" style="background:#0c1220;border:1.5px solid #ef4444;border-radius:22px;max-width:390px;padding:22px;text-align:center;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#f87171;">👹 HOUSE OF PILITUS · 12S BLITZ</span>
+    <span style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#f87171;">👹 HOUSE OF PILITUS · 25S BLITZ</span>
       <button class="pill" type="button" onclick="document.getElementById('pilitusQuickChoiceModal').classList.add('hidden')">✕</button>
     </div>
     <h2 style="color:var(--gold);margin:4px 0 6px;">Challenge Boss Pilitus</h2>
-    <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">Choose your battle style to enter the 6-round 12-second blitz immediately:</p>
-
+    <p style="font-size:13px;color:var(--muted);margin:0 0 16px;">Choose your battle style to enter the 6-round 25-second blitz immediately:</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <button type="button" class="btn btn-primary" style="margin:0;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;" onclick="document.getElementById('pilitusQuickChoiceModal').classList.add('hidden'); launchPilitusBossMatch('trivia');">
         <span style="font-size:24px;">🧠</span>
@@ -3627,7 +3626,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=100" defer></script>
+<script src="/game.js?v=102" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
