@@ -1292,7 +1292,8 @@ function downloadSampleCsv(type) {
 }
 function renderQB() {
   refreshModePackFilters();
-  populateGroupedPackSelect(document.getElementById('livePackSelect'), 'trivia');
+  const activeRoomCat = (window.lastRoomData && (window.lastRoomData.mode === 'spelling_duel' || window.lastRoomData.mode === 'spelling_umpire')) ? 'spelling' : 'trivia';
+  populateGroupedPackSelect(document.getElementById('livePackSelect'), activeRoomCat);
   const store = getPackStore();
   const firstKey = Object.keys(store.packs).at(0);
   const pack = store.packs[store.activeId] || store.packs[firstKey];
@@ -1419,13 +1420,12 @@ function renderQB() {
 function syncLivePack() { renderQB(); }
 
 function pickFromQB() {
-  const store = getPackStore();
   const sel = document.getElementById('livePackSelect');
-  const livePid = (sel && sel.value) || store.activeId;
-  const pack = store.packs[livePid];
+  const livePid = (sel && sel.value) || 'pro:naija';
+  const items = getBotPackItems(livePid);
   const idx = document.getElementById('qbQuickSelect').value;
-  if (idx === '' || !pack) return;
-  const item = pack.items.at(parseInt(idx, 10));
+  if (idx === '' || !items.length) return;
+  const item = items[parseInt(idx, 10)];
   if (item) {
     document.getElementById('liveQuestionInput').value = item.q;
     document.getElementById('liveAnswerInput').value = item.a;
@@ -1434,27 +1434,26 @@ function pickFromQB() {
 }
 
 function autoPickNextQuestion(silent) {
-  const store = getPackStore();
   const sel = document.getElementById('livePackSelect');
-  const livePid = (sel && sel.value) || store.activeId;
-  const pack = store.packs[livePid];
-  if (!pack || !pack.items.length) {
+  const livePid = (sel && sel.value) || 'pro:naija';
+  const items = getBotPackItems(livePid);
+  if (!items.length) {
     if (!silent) alert('This pack is empty!');
     return;
   }
   let unplayed = [];
-  pack.items.forEach(function(item, i) { if (!usedQuestionKeys[livePid + ':' + i]) unplayed.push(i); });
+  items.forEach(function(item, i) { if (!usedQuestionKeys[livePid + ':' + i]) unplayed.push(i); });
   if (!unplayed.length) {
-    pack.items.forEach(function(item, i) { delete usedQuestionKeys[livePid + ':' + i]; });
-    unplayed = pack.items.map(function(item, i) { return i; });
+    items.forEach(function(item, i) { delete usedQuestionKeys[livePid + ':' + i]; });
+    unplayed = items.map(function(item, i) { return i; });
   }
-  const pickIdx = unplayed.at(Math.floor(Math.random() * unplayed.length));
+  const pickIdx = unplayed[Math.floor(Math.random() * unplayed.length)];
   usedQuestionKeys[livePid + ':' + pickIdx] = true;
-  const chosen = pack.items.at(pickIdx);
+  const chosen = items[pickIdx];
   document.getElementById('liveQuestionInput').value = chosen.q;
   document.getElementById('liveAnswerInput').value = chosen.a;
   const statusEl = document.getElementById('liveAiStatus');
-  if (statusEl) statusEl.textContent = '🎲 Loaded question from "' + pack.title + '"!';
+  if (statusEl) statusEl.textContent = '🎲 Loaded word/question automatically!';
 }
 // --- CREATOR LINK & MODALS ---
 function saveCreatorUrl() {
@@ -2178,13 +2177,18 @@ function renderRoom(room) {
       document.getElementById('askerTitle').textContent = isUmp
         ? (isSpell ? '🎙 Spelling Bee Umpire: Pick or Type a Word' : '🎙 Ask All Players Simultaneously')
         : (isSpell ? '🐝 Spelling Bee: Pick or Type a Word' : '✍️ Your Turn to Set a Question');
-
       const liveSel = document.getElementById('livePackSelect');
       const roomCat = isSpell ? 'spelling' : 'trivia';
-      if (liveSel && liveSel.dataset.activeCat !== roomCat) {
+      if (liveSel && (liveSel.dataset.activeCat !== roomCat || !liveSel.options.length)) {
         populateGroupedPackSelect(liveSel, roomCat);
         liveSel.dataset.activeCat = roomCat;
-        syncLivePack();
+        if (liveSel.options.length) liveSel.selectedIndex = 0;
+        const qSel = document.getElementById('qbQuickSelect');
+        const items = getBotPackItems(liveSel.value);
+        if (qSel) {
+          qSel.innerHTML = '<option value="">-- Pick Word / Question (' + items.length + ') --</option>' +
+            items.map(function(it, idx) { return '<option value="' + idx + '">' + it.q + '</option>'; }).join('');
+        }
       }
 
       const roundKey = room.code + ':' + room.current_round;
