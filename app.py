@@ -3246,6 +3246,7 @@ padding: 18px 18px 28px;
       <div class="timer-bar" id="countdownDisplay">⏱ 30s</div>
       <div style="font-size:18px;font-weight:900;margin-bottom:8px;" id="activeQuestionText"></div>
       <div class="hint-box" id="activeHintText"></div>
+      <button id="mpReplayWordBtn" type="button" class="btn btn-dark btn-sm hidden" style="margin-bottom:10px;border-color:var(--accent);color:var(--accent);" onclick="replayMpAudio()">🔊 Hear Word Again</button>
       <div id="guesserInputBox">
         <div class="row">
           <input id="playerGuessInput" placeholder="Type or tap 🎤 to speak..." autocomplete="off" onkeydown="if(event.key==='Enter')submitGuess()">
@@ -3351,12 +3352,14 @@ padding: 18px 18px 28px;
 
           <!-- ANSWERING PHASE -->
           <div id="botAnsweringBox" class="hidden" style="width:100%;">
-            <div class="duel-q-card">
+                    <div class="duel-q-card">
               <div class="duel-q-kicker">ACTIVE CHALLENGE</div>
               <div id="botQuestionText" class="duel-q-text"></div>
-              <div id="botHintText" class="duel-hint-pill"></div>
+              <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div id="botHintText" class="duel-hint-pill"></div>
+                <button id="botReplayWordBtn" type="button" class="pill" style="border-color:var(--accent);color:var(--accent);" onclick="replayBotAudio()">🔊 Hear Word Again</button>
+              </div>
             </div>
-
             <div class="duel-input-bar">
               <input id="botUserGuessInput" class="duel-answer-inp" placeholder="Type or tap 🎤..." autocomplete="off" onkeydown="if(event.key==='Enter')submitBotUserGuess()">
               <button id="botMicBtn" class="btn btn-dark" type="button" title="Speak Answer" onclick="startVoiceAnswer('bot')" style="width:50px;margin:0;padding:13px;">🎤</button>
