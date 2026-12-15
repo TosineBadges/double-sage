@@ -2551,7 +2551,7 @@ function runBotTurn() {
     if (botState.isPractice) {
       document.getElementById('botTimerBar').textContent = '∞';
     } else {
-      let sec = (botState && botState.isBoss) ? 12 : 30;
+      let sec = (botState && botState.isBoss) ? 25 : 30;
       document.getElementById('botTimerBar').textContent = '⏱ ' + sec + 's';
       botTimerInterval = setInterval(function() {
         sec--;
@@ -2774,7 +2774,7 @@ function nextBotRound() {
         : (botState.botScore > botState.userScore ? loseTitle : 'TIE MATCH');
       const winPts = Math.max(botState.userScore, botState.botScore);
       const winAv = botState.botScore > botState.userScore ? 'black_man' : getSelectedAvatar();
-      renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, (botState.isBoss ? 'House of Pilitus • 12s Blitz' : 'Solo Arena • ' + botState.diff.toUpperCase()), winAv, isDraw ? 'tie' : 'champion');
+      renderVictoryPoster('botVictoryPoster', winnerLabel, winPts, (botState.isBoss ? 'House of Pilitus • 25s Blitz' : 'Solo Arena • ' + botState.diff.toUpperCase()), winAv, isDraw ? 'tie' : 'champion');
       if (botState && botState.liveMatchId) {
         apiPost('/api/tourney/live_update', { match_id: botState.liveMatchId, ended: true });
       }
