@@ -352,12 +352,21 @@ function speakSpellingWord(rawQ, wordAns) {
     : ('Spell the word: ' + word + '. Once again: ' + word);
   speakSageQuestion(promptText);
 }
-
 function replayBotAudio() {
   if (!botState) return;
-  const isSpell = (botState.style === 'spelling' || (document.getElementById('botPackSelect') || {}).value === 'pro:spelling');
+  unlockSpeechEngine();
+  const isSpell = (botState.style === 'spelling' || (!botState.isBoss && !botState.isTourney && (document.getElementById('botPackSelect') || {}).value === 'pro:spelling'));
   if (isSpell) speakSpellingWord(botState.currentQ, botState.currentA);
   else speakSageQuestion(botState.currentQ);
+}
+
+function replayMpAudio() {
+  const room = window.lastRoomData;
+  if (!room || room.phase !== 'answering') return;
+  unlockSpeechEngine();
+  const isSpellRoom = (room.mode === 'spelling_duel' || room.mode === 'spelling_umpire');
+  if (isSpellRoom) speakSpellingWord(room.question, room.answer);
+  else speakSageQuestion(room.question);
 }
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = function() { getFemaleEnglishVoice(); };
@@ -2200,6 +2209,8 @@ function renderRoom(room) {
       else speakSageQuestion(room.question);
     }    
     document.getElementById('activeHintText').textContent = '💡 Hint: ' + room.hint;
+    const mpRepBtn = document.getElementById('mpReplayWordBtn');
+    if (mpRepBtn) mpRepBtn.classList.toggle('hidden', !isSpellRoom);
     const setter = room.players.at(room.setter_idx % room.players.length);
     const isAsker = (room.mode === 'umpire') ? me.is_umpire : (setter && setter.id === myPlayerId);
     const alreadySubmitted = Boolean(room.submissions && room.submissions[myPlayerId]);
@@ -2516,6 +2527,8 @@ function runBotTurn() {
       speakSageQuestion(item.q);
     }
     document.getElementById('botHintText').textContent = '💡 Hint: ' + computeSmartHint(item.a);
+    const repBtn = document.getElementById('botReplayWordBtn');
+    if (repBtn) repBtn.classList.toggle('hidden', !isSpell);
     document.getElementById('botUserGuessInput').value = '';
     document.getElementById('botAnsweringBox').classList.remove('hidden');
     botState.roundStartMs = Date.now();
