@@ -3192,8 +3192,101 @@ padding: 18px 18px 28px;
         </div>
       </div>
     </div>
-
   </div>
+
+  <!-- MULTIPLAYER ROOM ARENA -->
+  <div id="roomView" class="gameplay-narrow hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span class="badge" id="roomCodeBadge" style="color:var(--gold);">ROOM: ----</span>
+          <span class="badge" id="roomModeBadge">STANDARD MODE</span>
+          <span class="badge" id="roundBadge">Round 1/6</span>
+        </div>
+        <button class="pill" type="button" style="border-color:var(--red);color:#fca5a5;" onclick="confirmLeaveRoom()">🚪 Leave</button>
+      </div>
+      <div id="scoreboardArea"></div>
+    </div>
+
+    <!-- LOBBY PHASE -->
+    <div id="lobbyPhase" class="card hidden" style="text-align:center;">
+      <h3 style="color:var(--gold);">⏳ Waiting in Lobby</h3>
+      <p style="font-size:13px;color:var(--muted);">Share the 4-letter Room Code or invite link with friends to join.</p>
+      <button class="btn btn-dark btn-sm" type="button" onclick="copyInviteLink()">📋 Copy Invite Link</button>
+      <button id="startMatchBtn" class="btn btn-gold hidden" type="button" onclick="startMatch()">🚀 Start Match</button>
+    </div>
+
+    <!-- ASKING PHASE -->
+    <div id="askingPhase" class="card hidden">
+      <div id="askerControls" class="hidden">
+        <h3 id="askerTitle" style="color:var(--gold);">✍️ Your Turn to Set a Question</h3>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="livePackSelect" onchange="syncLivePack()"></select>
+          <select id="qbQuickSelect" onchange="pickFromQB()"></select>
+        </div>
+        <button class="btn btn-gold btn-sm" type="button" style="margin-bottom:8px;" onclick="autoPickNextQuestion(false)">🎲 Auto-Pick Next</button>
+        <label>Question / Word</label>
+        <input id="liveQuestionInput" placeholder="Type question or pick from pack">
+        <label>Secret Answer</label>
+        <div class="row">
+          <input id="liveAnswerInput" placeholder="Secret answer">
+          <button class="btn btn-dark btn-sm" type="button" onclick="suggestAnswer('liveQuestionInput','liveAnswerInput','liveAiStatus')">✨ Suggest</button>
+        </div>
+        <div id="liveAiStatus" style="font-size:12px;color:var(--accent);margin-top:4px;"></div>
+        <button class="btn btn-primary" type="button" onclick="sendQuestion()">📤 Send Question</button>
+      </div>
+      <div id="waitingAskerBox" class="hidden" style="text-align:center;padding:16px 0;">
+        <h3 style="color:var(--accent);">⏳ Waiting for Question...</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0;">The Setter / Umpire is preparing this round's challenge.</p>
+      </div>
+    </div>
+
+    <!-- ANSWERING PHASE -->
+    <div id="answeringPhase" class="card hidden">
+      <div class="timer-bar" id="countdownDisplay">⏱ 30s</div>
+      <div style="font-size:18px;font-weight:900;margin-bottom:8px;" id="activeQuestionText"></div>
+      <div class="hint-box" id="activeHintText"></div>
+      <div id="guesserInputBox">
+        <div class="row">
+          <input id="playerGuessInput" placeholder="Type or tap 🎤 to speak..." autocomplete="off" onkeydown="if(event.key==='Enter')submitGuess()">
+          <button id="mpMicBtn" class="btn btn-dark btn-sm" type="button" onclick="startVoiceAnswer('mp')">🎤</button>
+        </div>
+        <button class="btn btn-gold" type="button" onclick="submitGuess()">✅ Submit Answer</button>
+      </div>
+      <div id="submittedWaitBox" class="hidden" style="text-align:center;padding:12px 0;"></div>
+    </div>
+
+    <!-- REVIEW PHASE -->
+    <div id="reviewPhase" class="card hidden">
+      <h3>📊 Round Summary</h3>
+      <div style="background:#080d18;padding:10px;border-radius:10px;margin-bottom:10px;border:1px solid #1e293b;">
+        <div style="font-size:11px;color:var(--muted);">CORRECT ANSWER</div>
+        <div style="font-size:18px;font-weight:900;color:var(--green);" id="revealAnswerText"></div>
+      </div>
+      <div id="submissionsList"></div>
+      <div id="contestArea" class="hidden" style="margin-top:10px;">
+        <button id="contestBtn" class="btn btn-red hidden" type="button" onclick="contestRuling()">⚖️ Contest Ruling</button>
+        <div id="setterApprovalBox" class="hidden" style="background:#1e293b;padding:10px;border-radius:10px;">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">⚖️ Guesser contested your ruling! Accept their answer?</div>
+          <div class="row">
+            <button class="btn btn-green btn-sm" type="button" onclick="resolveContest(true)">✅ Accept (+5 Guesser)</button>
+            <button class="btn btn-red btn-sm" type="button" onclick="resolveContest(false)">❌ Reject</button>
+          </div>
+        </div>
+      </div>
+      <button id="nextRoundBtn" class="btn btn-primary hidden" type="button" onclick="nextRound()">➡️ Next Round</button>
+    </div>
+
+    <!-- GAMEOVER PHASE -->
+    <div id="gameoverPhase" class="card hidden">
+      <div id="mpVictoryPoster" class="victory-poster"></div>
+      <h3 style="color:var(--gold);">🏆 Final Podium</h3>
+      <div id="finalPodium"></div>
+      <button id="mpRematchBtn" class="btn btn-green hidden" type="button" onclick="triggerMultiplayerRematch()">🔄 Play Rematch</button>
+      <button class="btn btn-gold" type="button" onclick="finishAndGoHome()">🏠 Return to Home</button>
+    </div>
+  </div>
+
   <div class="duel-wide-wrap">
     <div id="botView" class="hidden">
       <!-- TOP DUEL BAR -->
