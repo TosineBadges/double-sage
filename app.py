@@ -2783,7 +2783,7 @@ padding: 18px 18px 28px;
     <button class="nav-pill" type="button" style="color:var(--gold);" onclick="openOnboardingWizard(true)">🧭 Guide</button>
   </nav>
   <div style="display:flex;align-items:center;gap:8px;">
-    <button class="sound-icon-btn" id="themeToggleBtn" type="button" title="Switch Light / Dark Mode" onclick="toggleSiteTheme()">☀️</button>
+      <button class="sound-icon-btn" id="themeToggleBtn" type="button" title="Switch Light / Dark Mode" onclick="var isL=document.body.classList.toggle('light-theme'); localStorage.setItem('ds_theme_mode', isL?'light':'dark'); this.textContent=isL?'🌙':'☀️';">☀️</button>
     <button class="sound-icon-btn" id="musicQuickIcon" type="button" title="Sound Settings" onclick="toggleAudioBar()">🔊</button>
   </div>
 </header>
