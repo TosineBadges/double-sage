@@ -2523,6 +2523,9 @@ padding: 4px 10px;
   body.light-theme .ob-bar {
     background: #cbd5e1;
   }
+  body.light-theme .ob-bar.active {
+    background: #facc15 !important;
+  }
   body.light-theme .ob-choice-card,
   body.light-theme .ob-pill-btn,
   body.light-theme .ob-radio-box,
