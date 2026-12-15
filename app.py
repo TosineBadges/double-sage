@@ -2394,6 +2394,133 @@ padding: 4px 10px;
     margin-top: 6px;
     text-align: center;
   }
+  /* DAYLIGHT ARENA LIGHT MODE */
+  body.light-theme {
+    --bg: #f1f5f9;
+    --bg-elevated: #ffffff;
+    --card: #ffffff;
+    --card-solo: linear-gradient(165deg, #f0f9ff 0%, #ffffff 100%);
+    --card-multi: linear-gradient(165deg, #fefce8 0%, #ffffff 100%);
+    --card2: #f8fafc;
+    --accent: #0284c7;
+    --accent-glow: rgba(2, 132, 199, 0.18);
+    --gold: #d97706;
+    --gold-glow: rgba(217, 119, 6, 0.18);
+    --green: #16a34a;
+    --red: #dc2626;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: rgba(15, 23, 42, 0.12);
+    background: radial-gradient(circle at 50% 0%, #e0f2fe 0%, #f1f5f9 60%);
+    color: #0f172a;
+  }
+  body.light-theme header {
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+  }
+  body.light-theme .desktop-nav,
+  body.light-theme .mobile-arena-tabs,
+  body.light-theme .tab-bar,
+  body.light-theme .tourney-tabs {
+    background: #e2e8f0;
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  body.light-theme .nav-pill.active,
+  body.light-theme .tab-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+  }
+  body.light-theme .pill,
+  body.light-theme .sound-icon-btn,
+  body.light-theme .duel-back-btn,
+  body.light-theme .duel-mode-pill,
+  body.light-theme .qb-act-btn,
+  body.light-theme .customize-drawer-toggle,
+  body.light-theme .sound-action-btn {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  body.light-theme .card,
+  body.light-theme .modal-box,
+  body.light-theme .qb-studio-box,
+  body.light-theme .tourney-hub-wrap,
+  body.light-theme .audio-popover {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.1);
+  }
+  body.light-theme .sage-strip-card,
+  body.light-theme .qb-side-panel,
+  body.light-theme .qb-active-card,
+  body.light-theme .qb-tool-card,
+  body.light-theme .tourney-mini-card,
+  body.light-theme .tourney-metric-box,
+  body.light-theme .tourney-cd-box,
+  body.light-theme .res-fighter-box,
+  body.light-theme .res-stat-card,
+  body.light-theme .res-rounds-box,
+  body.light-theme .miss-card,
+  body.light-theme .victory-share-box,
+  body.light-theme .customize-drawer-body,
+  body.light-theme .qb-lock-strip,
+  body.light-theme footer {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  body.light-theme .tourney-featured-card {
+    background: radial-gradient(circle at 20% 0%, rgba(250, 204, 21, 0.22) 0%, #fffbeb 70%);
+    border-color: #f59e0b;
+  }
+  body.light-theme .tourney-chip {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #334155;
+  }
+  body.light-theme input,
+  body.light-theme select,
+  body.light-theme textarea {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  body.light-theme .avatar-opt {
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+  body.light-theme .avatar-opt.selected {
+    background: #fef9c3;
+    border-color: #eab308;
+  }
+  body.light-theme .duel-fighter-you {
+    background: linear-gradient(180deg, #fef9c3 0%, #ffffff 100%);
+  }
+  body.light-theme .duel-fighter-bot {
+    background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 100%);
+  }
+  body.light-theme .duel-q-card {
+    background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
+  }
+  body.light-theme .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.96);
+    border-top-color: #cbd5e1;
+  }
+  body.light-theme .ob-overlay {
+    background: #f1f5f9;
+  }
+  body.light-theme .ob-choice-card,
+  body.light-theme .ob-pill-btn,
+  body.light-theme .ob-radio-box {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  body.light-theme .ob-pill-btn.active {
+    background: #facc15;
+    border-color: #eab308;
+    color: #140e00;
+  }
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
 body { padding-bottom: 78px; }
@@ -2655,7 +2782,10 @@ padding: 18px 18px 28px;
     <button class="nav-pill" type="button" onclick="openHowToPlay()">How to play</button>
     <button class="nav-pill" type="button" style="color:var(--gold);" onclick="openOnboardingWizard(true)">🧭 Guide</button>
   </nav>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="sound-icon-btn" id="themeToggleBtn" type="button" title="Switch Light / Dark Mode" onclick="toggleSiteTheme()">☀️</button>
     <button class="sound-icon-btn" id="musicQuickIcon" type="button" title="Sound Settings" onclick="toggleAudioBar()">🔊</button>
+  </div>
 </header>
 
 <div id="audioDrawer" class="audio-popover hidden">
@@ -3376,7 +3506,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=99" defer></script>
+<script src="/game.js?v=100" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
