@@ -3804,3 +3804,22 @@ function setObMpCat(cat) {
   if (tBtn) tBtn.classList.toggle('active', cat === 'trivia');
   if (sBtn) sBtn.classList.toggle('active', cat === 'spelling');
 }
+// --- DARK / LIGHT MODE THEME SWITCHER ---
+function applySavedTheme() {
+  const mode = localStorage.getItem('ds_theme_mode') || 'dark';
+  const isLight = (mode === 'light');
+  document.body.classList.toggle('light-theme', isLight);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) {
+    btn.textContent = isLight ? '🌙' : '☀️';
+    btn.title = isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+  }
+}
+
+function toggleSiteTheme() {
+  const isCurrentlyLight = document.body.classList.contains('light-theme');
+  localStorage.setItem('ds_theme_mode', isCurrentlyLight ? 'dark' : 'light');
+  applySavedTheme();
+}
+
+applySavedTheme();
