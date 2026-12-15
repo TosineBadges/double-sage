@@ -653,7 +653,7 @@ def guess():
         'name': player['name'], 'guess': ans, 'correct': correct, 'time': elapsed
     }
 
-    if room['mode'] == 'umpire':
+    if room['mode'] in ('umpire', 'spelling_umpire'):
         if correct:
             player['score'] += 5
             player['total_time'] = round(player['total_time'] + elapsed, 2)
@@ -732,7 +732,7 @@ def next_round():
         room['phase'] = 'gameover'
     else:
         room['current_round'] += 1
-        if room['mode'] == 'standard' and room['players']:
+        if room['mode'] in ('standard', 'spelling_duel') and room['players']:
             room['setter_idx'] = (room['setter_idx'] + 1) % len(room['players'])
         room['question'] = ''
         room['answer'] = ''
