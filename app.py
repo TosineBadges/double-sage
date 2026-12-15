@@ -2515,12 +2515,24 @@ padding: 4px 10px;
   body.light-theme .ob-overlay {
     background: #f1f5f9;
   }
-  body.light-theme .ob-choice-card,
-  body.light-theme .ob-pill-btn,
-  body.light-theme .ob-radio-box {
+  body.light-theme .ob-back-circle {
     background: #ffffff;
     border-color: #cbd5e1;
     color: #0f172a;
+  }
+  body.light-theme .ob-bar {
+    background: #cbd5e1;
+  }
+  body.light-theme .ob-choice-card,
+  body.light-theme .ob-pill-btn,
+  body.light-theme .ob-radio-box,
+  body.light-theme #onboardingOverlay div[style*="background:#111625"] {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  body.light-theme #onboardingOverlay div[style*="color:#e2e8f0"] {
+    color: #1e293b !important;
   }
   body.light-theme .ob-pill-btn.active {
     background: #facc15;
@@ -3776,9 +3788,8 @@ padding: 18px 18px 28px;
       <div class="ob-progress-top">
         <button class="ob-back-circle" type="button" title="Close Guide" onclick="finishOnboarding()">←</button>
         <div class="ob-step-meta">
-          <div class="ob-step-label">Step 2 of 3</div>
+          <div class="ob-step-label">Step 1 of 2</div>
           <div class="ob-bars">
-            <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
             <div class="ob-bar"></div>
           </div>
@@ -3830,9 +3841,8 @@ padding: 18px 18px 28px;
       <div class="ob-progress-top">
         <button class="ob-back-circle" type="button" onclick="backToOnboardingStep2()">←</button>
         <div class="ob-step-meta">
-          <div class="ob-step-label">Step 3 of 3</div>
+          <div class="ob-step-label">Step 2 of 2</div>
           <div class="ob-bars">
-            <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
           </div>
@@ -3885,9 +3895,8 @@ padding: 18px 18px 28px;
       <div class="ob-progress-top">
         <button class="ob-back-circle" type="button" onclick="backToOnboardingStep2()">←</button>
         <div class="ob-step-meta">
-          <div class="ob-step-label">Step 3 of 3</div>
+          <div class="ob-step-label">Step 2 of 2</div>
           <div class="ob-bars">
-            <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
           </div>
@@ -3942,9 +3951,8 @@ padding: 18px 18px 28px;
       <div class="ob-progress-top">
         <button class="ob-back-circle" type="button" onclick="backToOnboardingStep2()">←</button>
         <div class="ob-step-meta">
-          <div class="ob-step-label">Step 3 of 3</div>
+          <div class="ob-step-label">Step 2 of 2</div>
           <div class="ob-bars">
-            <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
           </div>
@@ -3993,9 +4001,8 @@ padding: 18px 18px 28px;
       <div class="ob-progress-top">
         <button class="ob-back-circle" type="button" onclick="backToOnboardingStep2()">←</button>
         <div class="ob-step-meta">
-          <div class="ob-step-label">Step 3 of 3</div>
+          <div class="ob-step-label">Step 2 of 2</div>
           <div class="ob-bars">
-            <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
             <div class="ob-bar active"></div>
           </div>
