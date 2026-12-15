@@ -2535,9 +2535,13 @@ padding: 4px 10px;
     color: #1e293b !important;
   }
   body.light-theme .ob-pill-btn.active {
-    background: #facc15;
-    border-color: #eab308;
-    color: #140e00;
+    background: #facc15 !important;
+    border-color: #eab308 !important;
+    color: #140e00 !important;
+  }
+  body.light-theme .ob-radio-box.active {
+    border-color: #eab308 !important;
+    background: #fefce8 !important;
   }
 /* RESPONSIVE MOBILE BREAKPOINT */
 @media (max-width: 768px) {
