@@ -2464,10 +2464,16 @@ padding: 4px 10px;
   body.light-theme .victory-share-box,
   body.light-theme .customize-drawer-body,
   body.light-theme .qb-lock-strip,
-  body.light-theme footer {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-    color: #0f172a;
+  body.light-theme footer,
+  body.light-theme #tourneyPanelSupport,
+  body.light-theme #tourneyPanelSupport a {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  body.light-theme footer strong {
+    color: #0f172a !important;
   }
   body.light-theme .tourney-featured-card {
     background: radial-gradient(circle at 20% 0%, rgba(250, 204, 21, 0.22) 0%, #fffbeb 70%);
