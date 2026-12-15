@@ -3783,7 +3783,7 @@ padding: 18px 18px 28px;
 <!-- 3-STEP GUIDED ONBOARDING WIZARD (FIRST VISIT + HEADER "GUIDE" BUTTON) -->
 <div id="onboardingOverlay" class="ob-overlay hidden">
   <div class="ob-shell">
-    <!-- STEP 2 OF 3: CHOOSE YOUR FIRST GAME -->
+    <!-- STEP 1 OF 3: CHOOSE YOUR FIRST GAME -->
     <div id="obStep2">
       <div class="ob-progress-top">
         <button class="ob-back-circle" type="button" title="Close Guide" onclick="finishOnboarding()">←</button>
