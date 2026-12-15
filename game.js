@@ -5,7 +5,6 @@ const AVATAR_PROFILES = {
   black_man: { label: 'Black Man', skin: '#6f442a', hair: '#141414', accent: '#38bdf8', isWoman: false },
   black_woman: { label: 'Black Lady', skin: '#7c4d30', hair: '#141414', accent: '#facc15', isWoman: true }
 };
-
 function getAvatarSrc(key, mood) {
   const p = AVATAR_PROFILES[key] || AVATAR_PROFILES.white_man;
   const state = mood || 'neutral';
