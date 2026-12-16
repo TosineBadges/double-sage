@@ -368,13 +368,24 @@ function replayBotAudio() {
   else speakSageQuestion(botState.currentQ);
 }
 
+async function speakMpSpellingFromServer(code) {
+  try {
+    const res = await fetch('/api/pronounce/' + encodeURIComponent(code)).then(function(r) { return r.json(); });
+    if (res.ok && res.speech) speakSageQuestion(res.speech);
+  } catch (e) {}
+}
+
 function replayMpAudio() {
   const room = window.lastRoomData;
   if (!room || room.phase !== 'answering') return;
   unlockSpeechEngine();
   const isSpellRoom = (room.mode === 'spelling_duel' || room.mode === 'spelling_umpire');
-  if (isSpellRoom) speakSpellingWord(room.question, room.answer);
-  else speakSageQuestion(room.question);
+  if (isSpellRoom) {
+    if (room.answer) speakSpellingWord(room.question, room.answer);
+    else speakMpSpellingFromServer(room.code);
+  } else {
+    speakSageQuestion(room.question);
+  }
 }
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = function() { getFemaleEnglishVoice(); };
@@ -2209,17 +2220,22 @@ function renderRoom(room) {
   } else if (room.phase === 'answering') {
     document.getElementById('answeringPhase').classList.remove('hidden');
     const qEl = document.getElementById('activeQuestionText');
+    const wordLen = room.answer_len || (room.answer || '').length;
     if (qEl) {
       qEl.textContent = isSpellRoom
-        ? ('🐝 SPELLING BEE: Listen carefully and spell the word! (' + (room.answer || '').length + ' letters)')
+        ? ('🐝 SPELLING BEE: Listen carefully and spell the word! (' + wordLen + ' letters)')
         : ('❓ ' + room.question);
     }
-    const spokenKey = room.code + ':' + room.current_round + ':' + room.question;
+    const spokenKey = room.code + ':' + room.current_round + ':' + room.hint;
     if (lastSpokenMpKey !== spokenKey) {
       lastSpokenMpKey = spokenKey;
-      if (isSpellRoom) speakSpellingWord(room.question, room.answer);
-      else speakSageQuestion(room.question);
-    }    
+      if (isSpellRoom) {
+        if (room.answer) speakSpellingWord(room.question, room.answer);
+        else speakMpSpellingFromServer(room.code);
+      } else {
+        speakSageQuestion(room.question);
+      }
+    } 
     document.getElementById('activeHintText').textContent = '💡 Hint: ' + room.hint;
     const mpRepBtn = document.getElementById('mpReplayWordBtn');
     if (mpRepBtn) mpRepBtn.classList.toggle('hidden', !isSpellRoom);
