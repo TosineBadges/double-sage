@@ -1,6 +1,8 @@
 import os
 import re
 import time
+import uuid
+import copy
 import random
 import string
 import json
@@ -8,11 +10,25 @@ import urllib.request
 import urllib.parse
 from flask import Flask, request, Response, jsonify, send_from_directory, render_template_string
 
-app = Flask(__name__, static_folder='.', static_url_path='')
+app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024  # 8 MB max study file upload
+
+ALLOWED_ASSET_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp3', '.wav', '.ogg', '.m4a', '.js', '.css', '.ico'}
+
+def safe_int(val, default, lo=None, hi=None):
+    try:
+        n = int(val)
+    except (TypeError, ValueError):
+        n = default
+    if lo is not None:
+        n = max(lo, n)
+    if hi is not None:
+        n = min(hi, n)
+    return n
 
 ROOMS = {}
 TOURNAMENT_HOST_PIN = '2026'
-TOURNEY_STORE_FILE = 'tourney_data.json'
+TOURNEY_STORE_FILE = '/tmp/tourney_data.json'
 
 def load_tourney_store():
     try:
@@ -111,28 +127,47 @@ def build_hint(answer):
     if digits > 0:
         parts.append(f"{digits} {'digit' if digits == 1 else 'digits'}")
     return ', '.join(parts) if parts else f"{word_count} {'word' if word_count == 1 else 'words'}"
-
-
 def find_asset_file(filename):
-    target_lower = filename.lower()
-    stem = os.path.splitext(target_lower)[0]
-    valid_exts = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp3', '.wav', '.ogg', '.m4a', '.js', '.css'}
+    clean_name = os.path.basename(str(filename or '')).strip()
+    if not clean_name or clean_name.startswith('.'):
+        return None, None
+    target_lower = clean_name.lower()
+    stem, ext = os.path.splitext(target_lower)
+    if ext and ext not in ALLOWED_ASSET_EXTS:
+        return None, None
 
     for root_dir in ('.', 'static', 'media', 'images', 'assets', 'public'):
-        if os.path.isfile(os.path.join(root_dir, filename)):
-            return root_dir, filename
-
-    for dirpath, _, filenames in os.walk('.'):
-        if '/.' in dirpath or '\\.' in dirpath:
+        if not os.path.isdir(root_dir):
             continue
-        for f in filenames:
+        for f in os.listdir(root_dir):
             fl = f.lower()
-            if fl == target_lower:
-                return dirpath, f
             f_stem, f_ext = os.path.splitext(fl)
-            if f_stem == stem and f_ext in valid_exts:
-                return dirpath, f
+            if f_ext not in ALLOWED_ASSET_EXTS:
+                continue
+            if fl == target_lower or (not ext and f_stem == stem):
+                return root_dir, f
     return None, None
+
+def get_current_asker_id(room):
+    players = room.get('players') or []
+    if not players:
+        return ''
+    if room.get('mode') in ('umpire', 'spelling_umpire'):
+        ump = next((p for p in players if p.get('is_umpire')), None)
+        return ump['id'] if ump else room.get('host_id', '')
+    setter = players[room.get('setter_idx', 0) % len(players)]
+    return setter['id']
+
+def sanitize_room(room, viewer_pid=''):
+    safe = copy.deepcopy(room)
+    phase = safe.get('phase', 'lobby')
+    asker_id = get_current_asker_id(safe)
+    can_see_secret = (phase in ('review', 'gameover')) or (viewer_pid and viewer_pid == asker_id)
+    if not can_see_secret:
+        safe['answer'] = ''
+        if safe.get('mode') in ('spelling_duel', 'spelling_umpire'):
+            safe['question'] = ''
+    return safe
 
 
 @app.route('/api/rematch', methods=['POST'])
@@ -154,21 +189,18 @@ def rematch_room():
     room['answer'] = ''
     room['hint'] = ''
     room['submissions'] = {}
-    room['contested'] = False
-    room['contest_player_id'] = None
-    room['asker_index'] = 0
-    return jsonify({'ok': True, 'room': room})
+    room['contest_pending'] = False
+    room['setter_idx'] = 0
+    room['updated_at'] = time.time()
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
 @app.route('/')
 def index():
     return render_template_string(HTML_TEMPLATE)
 
-
 @app.route('/<path:filename>')
 def serve_files(filename):
-    if filename.endswith('.py'):
-        return jsonify({'error': 'Forbidden'}), 403
-    folder, actual = find_asset_file(os.path.basename(filename))
+    folder, actual = find_asset_file(filename)
     if folder and actual:
         return send_from_directory(folder, actual)
     return jsonify({'error': 'Not found'}), 404
@@ -176,11 +208,10 @@ def serve_files(filename):
 
 @app.route('/media/<path:filename>')
 def serve_media(filename):
-    folder, actual = find_asset_file(os.path.basename(filename))
+    folder, actual = find_asset_file(filename)
     if folder and actual:
         return send_from_directory(folder, actual)
     return jsonify({'error': 'Media not found'}), 404
-
 
 @app.route('/health')
 def health():
@@ -448,13 +479,24 @@ def leave_room():
 def tourney_leaderboard():
     ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], x.get('total_time', 999999.0), -x['wins'], x['name']))[:10]
     return jsonify({'ok': True, 'leaders': ranked})
+SUBMITTED_TOURNEY_MATCHES = set()
 
 @app.route('/api/tourney/score', methods=['POST'])
 def tourney_score():
     data = request.get_json(silent=True) or {}
+    mid = str(data.get('match_id') or '').strip()
+    if not mid.startswith('tm_') or len(mid) > 32:
+        return jsonify({'ok': False, 'error': 'Invalid match session.'}), 400
+    if mid in SUBMITTED_TOURNEY_MATCHES:
+        ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], x.get('total_time', 999999.0), -x['wins'], x['name']))[:10]
+        return jsonify({'ok': True, 'leaders': ranked})
+    SUBMITTED_TOURNEY_MATCHES.add(mid)
     name = str(data.get('name') or 'Sage Player').strip()[:24] or 'Sage Player'
-    pts = max(0, int(data.get('pts') or 0))
-    elapsed = max(0.0, float(data.get('total_time') or 0.0))
+    pts = safe_int(data.get('pts'), 0, 0, 100)
+    try:
+        elapsed = max(0.0, min(3600.0, float(data.get('total_time') or 0.0)))
+    except (TypeError, ValueError):
+        elapsed = 0.0
     won = bool(data.get('won'))
     key = name.lower()
     entry = WEEKLY_LEADERBOARD.setdefault(key, {'name': name, 'pts': 0, 'total_time': 0.0, 'wins': 0})
@@ -466,6 +508,7 @@ def tourney_score():
     save_tourney_store()
     ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], x.get('total_time', 999999.0), -x['wins'], x['name']))[:10]
     return jsonify({'ok': True, 'leaders': ranked})
+
 @app.route('/api/tourney/live', methods=['GET'])
 def tourney_live_list():
     now = time.time()
@@ -587,40 +630,46 @@ def get_state(code):
     room = ROOMS.get(code.upper())
     if not room:
         return jsonify({'ok': False, 'error': 'Room expired or not found'}), 404
-    return jsonify({'ok': True, 'room': room})
+    pid = str(request.args.get('pid') or '').strip()
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
 
 @app.route('/api/kick', methods=['POST'])
 def kick():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    if not room or data.get('host_id') != room['host_id']:
-        return jsonify({'ok': False}), 403
+    host_id = str(data.get('host_id') or '').strip()
+    if not room or host_id != room['host_id']:
+        return jsonify({'ok': False, 'error': 'Only the host can kick players.'}), 403
     room['players'] = [p for p in room['players'] if p['id'] != data.get('target_id')]
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room})
+    return jsonify({'ok': True, 'room': sanitize_room(room, host_id)})
 
 
 @app.route('/api/start', methods=['POST'])
 def start():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    if not room or data.get('player_id') != room['host_id']:
-        return jsonify({'ok': False}), 403
+    pid = str(data.get('player_id') or '').strip()
+    if not room or pid != room['host_id']:
+        return jsonify({'ok': False, 'error': 'Only the host can start the match.'}), 403
     room['phase'] = 'asking'
     room['current_round'] = 1
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room})
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
 
 @app.route('/api/ask', methods=['POST'])
 def ask():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
+    pid = str(data.get('player_id') or '').strip()
     if not room:
         return jsonify({'ok': False}), 404
-    q = str(data.get('question') or '').strip()
-    a = str(data.get('answer') or '').strip()
+    if room.get('phase') != 'asking' or pid != get_current_asker_id(room):
+        return jsonify({'ok': False, 'error': 'Not authorized to set this round question.'}), 403
+    q = str(data.get('question') or '').strip()[:240]
+    a = str(data.get('answer') or '').strip()[:120]
     if not q or not a:
         return jsonify({'ok': False, 'error': 'Question & answer required'}), 400
     room['question'] = q
@@ -632,21 +681,21 @@ def ask():
     room['question_sent_at'] = time.time()
     room['phase'] = 'answering'
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room})
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
 
 @app.route('/api/guess', methods=['POST'])
 def guess():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
+    pid = str(data.get('player_id') or '').strip()
     if not room or room['phase'] != 'answering':
         return jsonify({'ok': False}), 400
-    pid = data.get('player_id')
-    ans = str(data.get('guess') or '').strip()
+    ans = str(data.get('guess') or '').strip()[:120]
     elapsed = round(max(0.1, time.time() - room['question_sent_at']), 2)
     player = next((p for p in room['players'] if p['id'] == pid), None)
-    if not player or player.get('is_umpire') or pid in room['submissions']:
-        return jsonify({'ok': True, 'room': room})
+    if not player or player.get('is_umpire') or player.get('is_spectator') or pid == get_current_asker_id(room) or pid in room['submissions']:
+        return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
     correct = (normalize(ans) == normalize(room['answer'])) and bool(ans)
     room['submissions'][pid] = {
@@ -672,42 +721,54 @@ def guess():
         room['phase'] = 'review'
 
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room})
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
 
 @app.route('/api/timeout', methods=['POST'])
 def timeout():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
+    pid = str(data.get('player_id') or '').strip()
     if not room or room['phase'] != 'answering':
-        return jsonify({'ok': True, 'room': room})
-    if room['mode'] == 'standard':
+        return jsonify({'ok': True, 'room': sanitize_room(room, pid) if room else None})
+    if not any(p['id'] == pid for p in room['players']):
+        return jsonify({'ok': False, 'error': 'Unauthorized'}), 403
+    if (time.time() - room.get('question_sent_at', 0)) < (room.get('timer', 30) - 1):
+        return jsonify({'ok': False, 'error': 'Timer has not expired yet'}), 400
+    if room['mode'] in ('standard', 'spelling_duel'):
         setter = room['players'][room['setter_idx'] % len(room['players'])]
         setter['score'] += 5
         room['last_awarded_to'] = setter['id']
     room['phase'] = 'review'
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room})
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
 
 @app.route('/api/contest', methods=['POST'])
 def contest():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    if room and room['mode'] == 'standard':
-        room['contest_pending'] = True
-        room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room})
+    pid = str(data.get('player_id') or '').strip()
+    if not room or room['mode'] not in ('standard', 'spelling_duel') or room.get('phase') != 'review':
+        return jsonify({'ok': False}), 400
+    if pid not in room.get('submissions', {}):
+        return jsonify({'ok': False, 'error': 'Only the guesser can contest.'}), 403
+    room['contest_pending'] = True
+    room['updated_at'] = time.time()
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
 
 @app.route('/api/resolve_contest', methods=['POST'])
 def resolve_contest():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
+    pid = str(data.get('player_id') or '').strip()
     if not room or not room.get('contest_pending'):
         return jsonify({'ok': False}), 400
-    accept = bool(data.get('accept_guesser'))
     setter = room['players'][room['setter_idx'] % len(room['players'])]
+    if pid != setter['id']:
+        return jsonify({'ok': False, 'error': 'Only the question setter can resolve this contest.'}), 403
+    accept = bool(data.get('accept_guesser'))
     gid = next(iter(room['submissions'].keys()), None)
     guesser = next((p for p in room['players'] if p['id'] == gid), None)
     if accept and guesser and room['last_awarded_to'] == setter['id']:
@@ -720,14 +781,16 @@ def resolve_contest():
         room['last_awarded_to'] = setter['id']
     room['contest_pending'] = False
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room})
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
+
 
 @app.route('/api/next_round', methods=['POST'])
 def next_round():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    if not room:
-        return jsonify({'ok': False}), 404
+    pid = str(data.get('player_id') or '').strip()
+    if not room or pid != room['host_id']:
+        return jsonify({'ok': False, 'error': 'Only the host can advance rounds.'}), 403
     if room['current_round'] >= room['total_rounds']:
         room['phase'] = 'gameover'
     else:
@@ -741,7 +804,7 @@ def next_round():
         room['contest_pending'] = False
         room['phase'] = 'asking'
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room})
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
 
 @app.route('/api/verify_qa', methods=['POST'])
 def verify_qa():
@@ -3626,7 +3689,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=102" defer></script>
+<script src="/game.js?v=105" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
