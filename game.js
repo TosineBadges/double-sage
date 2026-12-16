@@ -6,15 +6,6 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
-function escapeHtml(str) {
-  return String(str == null ? '' : str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
 // --- REACTIVE CYBER-SAGE AVATARS (HTML5 CANVAS - 100% CRASH-PROOF) ---
 const AVATAR_PROFILES = {
   white_man: { label: 'White Man', skin: '#f5cbb0', hair: '#3b2f2f', accent: '#38bdf8', isWoman: false },
@@ -1759,8 +1750,6 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   avImg.src = getAvatarSrc(outcome === 'loss' ? oppAv : youAv, outcome === 'tie' ? 'neutral' : 'champion');
 
   let roundsHtml = '';
-  if (historyRows.length) {
-    let roundsHtml = '';
   if (historyRows.length) {
     roundsHtml = '<div class="res-rounds-box"><div class="res-kicker" style="margin-bottom:6px;">ROUND BY ROUND</div>' +
       historyRows.map(function(row) {
