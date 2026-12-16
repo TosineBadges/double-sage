@@ -202,9 +202,8 @@ def index():
 def serve_files(filename):
     folder, actual = find_asset_file(filename)
     if folder and actual:
-        return send_from_directory(folder, actual)
+        return send_from_directory(folder, actual, max_age=3600)
     return jsonify({'error': 'Not found'}), 404
-
 
 @app.route('/media/<path:filename>')
 def serve_media(filename):
@@ -936,7 +935,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
 }
 </script>
-<script src="https://jsdelivr.net" defer></script>
 <style>
   :root {
     --bg: #070b14;
@@ -3689,7 +3687,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=105" defer></script>
+<script src="/game.js?v=106" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
