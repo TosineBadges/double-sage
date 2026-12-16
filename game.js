@@ -363,7 +363,7 @@ function speakSpellingWord(rawQ, wordAns) {
 function replayBotAudio() {
   if (!botState) return;
   unlockSpeechEngine();
-  const isSpell = (botState.style === 'spelling' || (!botState.isBoss && !botState.isTourney && (document.getElementById('botPackSelect') || {}).value === 'pro:spelling'));
+  const isSpell = (botState.style === 'spelling' || (!botState.isBoss && !botState.isTourney && String((document.getElementById('botPackSelect') || {}).value || '').indexOf('spell') !== -1));
   if (isSpell) speakSpellingWord(botState.currentQ, botState.currentA);
   else speakSageQuestion(botState.currentQ);
 }
@@ -1146,15 +1146,239 @@ const FALLBACK_TRIVIA_PACKS = {
     ]
   }
 };
-function getAllAvailablePacks() {
-  const loaded = window.PRO_PACKS || (typeof PRO_PACKS !== 'undefined' ? PRO_PACKS : {});
-  const packs = Object.assign({}, FALLBACK_TRIVIA_PACKS, loaded);
-  if (!packs.spelling || (packs.spelling.items && packs.spelling.items.length < 100)) {
-    packs.spelling = FALLBACK_SPELLING_PACK;
-  }
-  return packs;
+const EXTRA_SPELLING_PACKS = {
+  spell_4: {
+    name: "🔤 4-Letter Words Pack",
+    items: [
+      { q: "Star — A bright star twinkled in the night sky.", a: "Star" },
+      { q: "Book — She read an exciting story book before bed.", a: "Book" },
+      { q: "Lion — The brave lion roared across the savanna.", a: "Lion" },
+      { q: "Cake — We shared a sweet chocolate cake at the party.", a: "Cake" },
+      { q: "Rain — Cool rain fell gently on the rooftops.", a: "Rain" },
+      { q: "Gold — The champion won a shiny gold medal.", a: "Gold" },
+      { q: "Ship — A huge cargo ship sailed into the harbor.", a: "Ship" },
+      { q: "Tree — Children rested under the shade of a mango tree.", a: "Tree" },
+      { q: "Moon — The full moon glowed brightly above Abeokuta.", a: "Moon" },
+      { q: "Fish — Fresh grilled fish tastes great with pepper sauce.", a: "Fish" },
+      { q: "Drum — The talking drum set the beat for the dancers.", a: "Drum" },
+      { q: "Lamp — Turn on the bedside lamp so you can read.", a: "Lamp" },
+      { q: "Gift — He wrapped a birthday gift in bright paper.", a: "Gift" },
+      { q: "Frog — A green frog jumped into the garden pond.", a: "Frog" },
+      { q: "Song — Everyone sang along to their favorite song.", a: "Song" }
+    ]
+  },
+  spell_5: {
+    name: "🔤 5-Letter Words Pack",
+    items: [
+      { q: "Apple — She packed a crisp red apple for lunch.", a: "Apple" },
+      { q: "Tiger — A striped tiger walked quietly through the jungle.", a: "Tiger" },
+      { q: "Water — Drink plenty of clean water every day.", a: "Water" },
+      { q: "Smile — A warm smile makes everyone feel welcome.", a: "Smile" },
+      { q: "Bread — Freshly baked bread smells wonderful in the morning.", a: "Bread" },
+      { q: "Clock — Check the wall clock to see what time it is.", a: "Clock" },
+      { q: "Plant — Water the green plant on the windowsill.", a: "Plant" },
+      { q: "Chair — Pull up a wooden chair and join the game.", a: "Chair" },
+      { q: "River — Boats crossed the wide river at sunrise.", a: "River" },
+      { q: "Music — Afrobeats music filled the entire stadium.", a: "Music" },
+      { q: "Cloud — A fluffy white cloud drifted across the blue sky.", a: "Cloud" },
+      { q: "Train — The fast passenger train arrived right on time.", a: "Train" },
+      { q: "Honey — Sweet golden honey comes from busy bees.", a: "Honey" },
+      { q: "Beach — We played football on the sandy beach.", a: "Beach" },
+      { q: "Crown — The winner claimed the Double Sage crown.", a: "Crown" }
+    ]
+  },
+  spell_6: {
+    name: "🔤 6-Letter Words Pack",
+    items: [
+      { q: "Banana — A ripe yellow banana is a healthy snack.", a: "Banana" },
+      { q: "Planet — Earth is the third planet from the Sun.", a: "Planet" },
+      { q: "Bridge — Cars drove smoothly across the long bridge.", a: "Bridge" },
+      { q: "Garden — Colorful flowers bloomed in her backyard garden.", a: "Garden" },
+      { q: "Rocket — The space rocket launched into orbit.", a: "Rocket" },
+      { q: "Silver — She wore a polished silver necklace.", a: "Silver" },
+      { q: "Friend — A loyal friend always cheers you on.", a: "Friend" },
+      { q: "Market — Fresh yams and tomatoes are sold at the market.", a: "Market" },
+      { q: "Summer — School holidays in summer are great for travel.", a: "Summer" },
+      { q: "Pencil — Sharpen your pencil before sketching the map.", a: "Pencil" },
+      { q: "Window — Open the window to let fresh breeze inside.", a: "Window" },
+      { q: "Castle — The ancient stone castle stood on top of the hill.", a: "Castle" },
+      { q: "Orange — Squeeze a juicy orange for fresh morning juice.", a: "Orange" },
+      { q: "Forest — Tall trees and birds fill the lush green forest.", a: "Forest" },
+      { q: "Island — The ferry carried visitors across to the island.", a: "Island" }
+    ]
+  },
+  spell_7: {
+    name: "🔤 7-Letter Words Pack",
+    items: [
+      { q: "Rainbow — A colorful rainbow appeared right after the rain.", a: "Rainbow" },
+      { q: "Dolphin — A playful dolphin leaped out of the ocean waves.", a: "Dolphin" },
+      { q: "Kitchen — Delicious aromas came from the family kitchen.", a: "Kitchen" },
+      { q: "Diamond — A sparkling diamond is the hardest natural stone.", a: "Diamond" },
+      { q: "Morning — Jogging in the cool morning air feels refreshing.", a: "Morning" },
+      { q: "Captain — The team captain lifted the championship trophy.", a: "Captain" },
+      { q: "Library — Students studied quietly inside the school library.", a: "Library" },
+      { q: "Journey — Our road journey from Abeokuta to Lagos was smooth.", a: "Journey" },
+      { q: "Chicken — Roasted chicken and jollof rice make a classic feast.", a: "Chicken" },
+      { q: "Blanket — Wrap up in a warm blanket on a chilly night.", a: "Blanket" },
+      { q: "Stadium — Thousands of fans cheered inside the football stadium.", a: "Stadium" },
+      { q: "Picture — Hang the framed family picture on the living room wall.", a: "Picture" },
+      { q: "Teacher — Our science teacher explained the experiment clearly.", a: "Teacher" },
+      { q: "Airport — Travelers checked their bags at the international airport.", a: "Airport" },
+      { q: "Victory — Every player celebrated their hard-earned victory.", a: "Victory" }
+    ]
+  },
+  spell_8: {
+    name: "🔤 8-Letter Words Pack",
+    items: [
+      { q: "Elephant — An elephant uses its long trunk to drink water.", a: "Elephant" },
+      { q: "Football — Football is the most popular sport across Nigeria.", a: "Football" },
+      { q: "Hospital — Doctors and nurses care for patients at the hospital.", a: "Hospital" },
+      { q: "Mountain — Climbers reached the snowy peak of the mountain.", a: "Mountain" },
+      { q: "Sunshine — Bright morning sunshine lit up the entire street.", a: "Sunshine" },
+      { q: "Calendar — Mark Saturday December 19 on your wall calendar.", a: "Calendar" },
+      { q: "Treasure — Pirates searched the island for hidden treasure.", a: "Treasure" },
+      { q: "Sandwich — He made a tasty cheese and tomato sandwich.", a: "Sandwich" },
+      { q: "Umbrella — Carry an umbrella when dark rain clouds gather.", a: "Umbrella" },
+      { q: "Champion — The undefeated champion defended the title.", a: "Champion" },
+      { q: "Keyboard — Type your answer quickly on the computer keyboard.", a: "Keyboard" },
+      { q: "Painting — The colorful painting hung in the art gallery.", a: "Painting" },
+      { q: "Backpack — She packed her notebooks and water bottle in her backpack.", a: "Backpack" },
+      { q: "Dinosaur — Scientists study fossils to learn about every dinosaur.", a: "Dinosaur" },
+      { q: "Birthday — Friends sang happy birthday around the cake.", a: "Birthday" }
+    ]
+  },
+  spell_9: {
+    name: "🔤 9-Letter Words Pack",
+    items: [
+      { q: "Butterfly — A colorful butterfly landed gently on the hibiscus flower.", a: "Butterfly" },
+      { q: "Chocolate — Hot chocolate is a comforting drink on a rainy day.", a: "Chocolate" },
+      { q: "Pineapple — Freshly sliced pineapple tastes sweet and refreshing.", a: "Pineapple" },
+      { q: "Telephone — Answer the telephone before it stops ringing.", a: "Telephone" },
+      { q: "Adventure — Exploring Olumo Rock was an unforgettable adventure.", a: "Adventure" },
+      { q: "Crocodile — A large crocodile rested along the sunny riverbank.", a: "Crocodile" },
+      { q: "Breakfast — Eggs, bread, and tea make a hearty breakfast.", a: "Breakfast" },
+      { q: "Sunflower — A tall yellow sunflower turns toward the morning sun.", a: "Sunflower" },
+      { q: "Astronaut — The astronaut floated weightlessly inside the space station.", a: "Astronaut" },
+      { q: "Education — Good education opens doors to endless opportunities.", a: "Education" },
+      { q: "Happiness — Laughter and friendship bring true happiness.", a: "Happiness" },
+      { q: "Vegetable — Spinach is a healthy green vegetable rich in iron.", a: "Vegetable" },
+      { q: "Newspaper — My grandfather reads the morning newspaper with tea.", a: "Newspaper" },
+      { q: "Goldfish — Two bright orange goldfish swam inside the glass bowl.", a: "Goldfish" },
+      { q: "Spotlight — The singer stepped onto the stage under the bright spotlight.", a: "Spotlight" }
+    ]
+  },
+  spell_10: {
+    name: "🔤 10-Letter Words Pack",
+    items: [
+      { q: "Watermelon — Cold slices of watermelon are perfect on a sunny afternoon.", a: "Watermelon" },
+      { q: "Basketball — He scored a three-pointer to win the basketball game.", a: "Basketball" },
+      { q: "Strawberry — Sweet red strawberry jam tastes delicious on toast.", a: "Strawberry" },
+      { q: "Playground — Children laughed and played on the school playground.", a: "Playground" },
+      { q: "Television — Families gathered to watch the finals on television.", a: "Television" },
+      { q: "Helicopter — The rescue helicopter landed safely on the helipad.", a: "Helicopter" },
+      { q: "University — Thousands of students graduated from the university.", a: "University" },
+      { q: "Friendship — True friendship grows stronger over many years.", a: "Friendship" },
+      { q: "Blackboard — The teacher wrote the spelling words on the blackboard.", a: "Blackboard" },
+      { q: "Toothbrush — Brush your teeth twice daily with a clean toothbrush.", a: "Toothbrush" },
+      { q: "Restaurant — That family restaurant serves the best pounded yam in town.", a: "Restaurant" },
+      { q: "Generation — Every new generation brings fresh ideas and energy.", a: "Generation" },
+      { q: "Celebration — Fireworks lit up the sky during the victory celebration.", a: "Celebration" },
+      { q: "Microphone — Speak clearly into the microphone so everyone can hear.", a: "Microphone" },
+      { q: "Tournament — Twenty players entered the Saturday night tournament.", a: "Tournament" }
+    ]
+  },
+  spell_fruits: {
+    name: "🍍 Fruits Spelling Pack",
+    items: [
+{ q: "Mango — Juicy ripe mango is a favorite tropical fruit.", a: "Mango" },
+{ q: "Banana — Monkeys and athletes both love eating a sweet banana.", a: "Banana" },
+{ q: "Orange — Peel a sweet orange for a burst of vitamin C.", a: "Orange" },
+{ q: "Papaya — Orange papaya slices are soft and sweet.", a: "Papaya" },
+{ q: "Pineapple — Tropical fruit with a leafy crown and sweet yellow inside.", a: "Pineapple" },
+{ q: "Watermelon — Big green melon filled with sweet red juice.", a: "Watermelon" },
+{ q: "Guava — Fragrant tropical fruit with pink or white flesh.", a: "Guava" },
+{ q: "Coconut — Tropical palm fruit filled with refreshing coconut water.", a: "Coconut" },
+{ q: "Strawberry — Bright red berry dotted with tiny seeds on the outside.", a: "Strawberry" },
+{ q: "Avocado — Smooth green fruit used in salads and sandwiches.", a: "Avocado" },
+{ q: "Lemon — Sour yellow citrus fruit used to make lemonade.", a: "Lemon" },
+{ q: "Grape — Purple or green fruit that grows in bunches on vines.", a: "Grape" },
+{ q: "Cherry — Small round red fruit often placed on top of cakes.", a: "Cherry" },
+{ q: "Peach — Soft fuzzy-skinned summer fruit with a sweet aroma.", a: "Peach" },
+{ q: "Blueberry — Tiny round blue berry packed with flavor.", a: "Blueberry" }
+]
+},
+spell_body: {
+name: "🦴 Body Parts Spelling Pack",
+items: [
+{ q: "Shoulder — Carry your backpack strap over your shoulder.", a: "Shoulder" },
+{ q: "Forehead — Wipe the sweat from your forehead after running.", a: "Forehead" },
+{ q: "Stomach — Healthy food keeps your stomach happy and full.", a: "Stomach" },
+{ q: "Finger — Point with your index finger on the map.", a: "Finger" },
+{ q: "Elbow — Bend your elbow when lifting weights.", a: "Elbow" },
+{ q: "Ankle — Stretch your ankle gently before playing football.", a: "Ankle" },
+{ q: "Throat — Drink warm tea with honey to soothe a sore throat.", a: "Throat" },
+{ q: "Tongue — Taste buds on your tongue help you enjoy sweet foods.", a: "Tongue" },
+{ q: "Eyebrow — Raise one eyebrow when you hear a surprising fact.", a: "Eyebrow" },
+{ q: "Wrist — Wear your wristwatch comfortably around your wrist.", a: "Wrist" },
+{ q: "Cheek — A dimple appeared on her cheek when she smiled.", a: "Cheek" },
+{ q: "Thumb — Give a thumbs up when you are ready to start.", a: "Thumb" },
+{ q: "Heart — Your heart pumps blood throughout your entire body.", a: "Heart" },
+{ q: "Brain — Your brain helps you think, spell, and solve puzzles.", a: "Brain" },
+{ q: "Muscle — Regular exercise builds strong arm and leg muscle.", a: "Muscle" }
+]
+},
+spell_animals: {
+name: "🦁 Animals Spelling Pack",
+items: [
+{ q: "Elephant — The largest land animal with big ears and a long trunk.", a: "Elephant" },
+{ q: "Giraffe — Tall African animal with a very long spotted neck.", a: "Giraffe" },
+{ q: "Zebra — African wild horse with black and white stripes.", a: "Zebra" },
+{ q: "Cheetah — The fastest running land animal in the world.", a: "Cheetah" },
+{ q: "Monkey — Clever tree-climbing primate with a long tail.", a: "Monkey" },
+{ q: "Rabbit — Fluffy-tailed animal with long ears that loves carrots.", a: "Rabbit" },
+{ q: "Turtle — Slow-moving reptile that carries a hard shell on its back.", a: "Turtle" },
+{ q: "Penguin — Black and white seabird that swims gracefully in icy waters.", a: "Penguin" },
+{ q: "Dolphin — Smart ocean mammal famous for leaping through waves.", a: "Dolphin" },
+{ q: "Leopard — Spotted big cat that climbs trees effortlessly.", a: "Leopard" },
+{ q: "Ostrich — The world's largest bird that runs fast but cannot fly.", a: "Ostrich" },
+{ q: "Parrot — Colorful tropical bird that can mimic human speech.", a: "Parrot" },
+{ q: "Gorilla — Powerful gentle giant ape native to African forests.", a: "Gorilla" },
+{ q: "Camel — Desert animal famous for storing fat in its hump.", a: "Camel" },
+{ q: "Kangaroo — Australian animal that hops and carries its baby in a pouch.", a: "Kangaroo" }
+]
+},
+spell_countries: {
+name: "🌍 Countries Spelling Pack",
+items: [
+{ q: "Nigeria — West African nation known as the Giant of Africa.", a: "Nigeria" },
+{ q: "Ghana — West African neighbor famous for cocoa and gold.", a: "Ghana" },
+{ q: "Kenya — East African country famous for wildlife safaris.", a: "Kenya" },
+{ q: "Egypt — North African country home to the ancient pyramids.", a: "Egypt" },
+{ q: "Brazil — South American country famous for football and the Amazon.", a: "Brazil" },
+{ q: "Canada — North American country known for maple leaves and politeness.", a: "Canada" },
+{ q: "Japan — Island nation in East Asia famous for Tokyo and Mount Fuji.", a: "Japan" },
+{ q: "France — European country home to Paris and the Eiffel Tower.", a: "France" },
+{ q: "Germany — European country famous for engineering and the Bundesliga.", a: "Germany" },
+{ q: "Morocco — North African kingdom famous for Marrakech and Atlas Mountains.", a: "Morocco" },
+{ q: "Senegal — West African nation whose capital is Dakar.", a: "Senegal" },
+{ q: "Rwanda — East African nation known as the Land of a Thousand Hills.", a: "Rwanda" },
+{ q: "England — Home of the English Premier League and London.", a: "England" },
+{ q: "Italy — European boot-shaped country famous for pizza and Rome.", a: "Italy" },
+{ q: "India — South Asian country home to the Taj Mahal.", a: "India" }
+]
 }
-
+};
+function getAllAvailablePacks() {
+const loaded = window.PRO_PACKS || (typeof PRO_PACKS !== 'undefined' ? PRO_PACKS : {});
+const packs = Object.assign({}, FALLBACK_TRIVIA_PACKS, loaded);
+if (!packs.spelling || (packs.spelling.items && packs.spelling.items.length < 100)) {
+packs.spelling = FALLBACK_SPELLING_PACK;
+}
+Object.keys(EXTRA_SPELLING_PACKS).forEach(function(k) {
+packs[k] = EXTRA_SPELLING_PACKS[k];
+});
+return packs;
+}
 function populateGroupedPackSelect(sel, filterMode) {
   if (!sel) return;
   const prevVal = sel.value;
@@ -1162,19 +1386,30 @@ function populateGroupedPackSelect(sel, filterMode) {
 
   const packs = getAllAvailablePacks();
   const isSpellOnly = (filterMode === 'spelling');
-
   if (isSpellOnly) {
-    const spellGroup = document.createElement('optgroup');
-    spellGroup.label = '🐝 Built-In Spelling Bee Packs';
-    Object.keys(packs).forEach(function(key) {
-      if (key === 'spelling' || key.toLowerCase().indexOf('spell') !== -1) {
+    const letterGroup = document.createElement('optgroup');
+    letterGroup.label = '🔤 Letter Packs (4–10 Letters)';
+    ['spell_4', 'spell_5', 'spell_6', 'spell_7', 'spell_8', 'spell_9', 'spell_10'].forEach(function(key) {
+      if (packs[key]) {
         const opt = document.createElement('option');
         opt.value = 'pro:' + key;
         opt.textContent = packs[key].name + ' (' + packs[key].items.length + ')';
-        spellGroup.appendChild(opt);
+        letterGroup.appendChild(opt);
       }
     });
-    if (spellGroup.children.length) sel.appendChild(spellGroup);
+    if (letterGroup.children.length) sel.appendChild(letterGroup);
+
+    const themeSpellGroup = document.createElement('optgroup');
+    themeSpellGroup.label = '🌍 Themed Spelling Packs';
+    ['spell_fruits', 'spell_body', 'spell_animals', 'spell_countries', 'spelling'].forEach(function(key) {
+      if (packs[key]) {
+        const opt = document.createElement('option');
+        opt.value = 'pro:' + key;
+        opt.textContent = packs[key].name + ' (' + packs[key].items.length + ')';
+        themeSpellGroup.appendChild(opt);
+      }
+    });
+    if (themeSpellGroup.children.length) sel.appendChild(themeSpellGroup);
   } else {
     const triviaGroup = document.createElement('optgroup');
     triviaGroup.label = '🧠 Built-In Trivia Packs';
@@ -2458,7 +2693,7 @@ function startBotMatch() {
   unlockSpeechEngine();
   const style = (window.wizardState && window.wizardState.soloCat) || 'trivia';
   let packVal = document.getElementById('botPackSelect').value;
-  if (style === 'spelling' && !packVal.startsWith('custom:') && packVal !== 'pro:spelling') {
+  if (style === 'spelling' && !packVal.startsWith('custom:') && packVal.indexOf('spell') === -1) {
     packVal = 'pro:spelling';
   }
   const diff = document.getElementById('botDiffSelect').value;
@@ -2546,7 +2781,7 @@ function runBotTurn() {
     const item = pickUnusedBotItem();
     botState.currentQ = item.q;
     botState.currentA = item.a;
-       const isSpell = (botState.style === 'spelling' || (!botState.isBoss && document.getElementById('botPackSelect').value === 'pro:spelling'));
+    const isSpell = (botState.style === 'spelling' || (!botState.isBoss && String((document.getElementById('botPackSelect') || {}).value || '').indexOf('spell') !== -1));
     if (isSpell) {
       document.getElementById('botQuestionText').textContent = '🐝 SPELLING BEE: Listen carefully and spell the word! (' + item.a.length + ' letters)';
       speakSpellingWord(item.q, item.a);
@@ -2939,9 +3174,8 @@ function startVoiceAnswer(arena) {
   }
 
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-
   const isSpellingRound = isBot
-    ? (botState && (botState.style === 'spelling' || (!botState.isBoss && (document.getElementById('botPackSelect') || {}).value === 'pro:spelling')))
+    ? (botState && (botState.style === 'spelling' || (!botState.isBoss && String((document.getElementById('botPackSelect') || {}).value || '').indexOf('spell') !== -1)))
     : (window.lastRoomData && String(window.lastRoomData.mode || '').indexOf('spelling') !== -1);
 
   const rec = new SpeechRec();
