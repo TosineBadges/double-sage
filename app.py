@@ -157,19 +157,24 @@ def get_current_asker_id(room):
         return ump['id'] if ump else room.get('host_id', '')
     setter = players[room.get('setter_idx', 0) % len(players)]
     return setter['id']
-
 def sanitize_room(room, viewer_pid=''):
     safe = copy.deepcopy(room)
     phase = safe.get('phase', 'lobby')
     asker_id = get_current_asker_id(safe)
     can_see_secret = (phase in ('review', 'gameover')) or (viewer_pid and viewer_pid == asker_id)
+    raw_ans = str(room.get('answer') or '').strip()
+    safe['answer_len'] = len(raw_ans)
     if not can_see_secret:
         safe['answer'] = ''
         if safe.get('mode') in ('spelling_duel', 'spelling_umpire'):
-            safe['question'] = ''
+            raw_q = str(room.get('question') or '')
+            if '—' in raw_q:
+                safe['question'] = raw_q.split('—', 1)[1].strip()
+            elif ' - ' in raw_q:
+                safe['question'] = raw_q.split(' - ', 1)[1].strip()
+            else:
+                safe['question'] = ''
     return safe
-
-
 @app.route('/api/rematch', methods=['POST'])
 def rematch_room():
     data = request.get_json(silent=True) or {}
@@ -631,7 +636,20 @@ def get_state(code):
         return jsonify({'ok': False, 'error': 'Room expired or not found'}), 404
     pid = str(request.args.get('pid') or '').strip()
     return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
-
+@app.route('/api/pronounce/<code>')
+def get_pronounce(code):
+    room = ROOMS.get(code.upper())
+    if not room or room.get('phase') != 'answering':
+        return jsonify({'ok': False}), 400
+    ans = str(room.get('answer') or '').strip()
+    q = str(room.get('question') or '').strip()
+    sentence = ''
+    if '—' in q:
+        sentence = q.split('—', 1)[1].strip()
+    elif ' - ' in q:
+        sentence = q.split(' - ', 1)[1].strip()
+    prompt = f"Spell the word: {ans}. {sentence}. Once again, spell: {ans}" if sentence else f"Spell the word: {ans}. Once again: {ans}"
+    return jsonify({'ok': True, 'speech': prompt})
 
 @app.route('/api/kick', methods=['POST'])
 def kick():
@@ -3687,7 +3705,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=107" defer></script>
+<script src="/game.js?v=108" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
