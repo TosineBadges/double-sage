@@ -1,3 +1,20 @@
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // --- REACTIVE CYBER-SAGE AVATARS (HTML5 CANVAS - 100% CRASH-PROOF) ---
 const AVATAR_PROFILES = {
   white_man: { label: 'White Man', skin: '#f5cbb0', hair: '#3b2f2f', accent: '#38bdf8', isWoman: false },
@@ -1743,10 +1760,12 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
 
   let roundsHtml = '';
   if (historyRows.length) {
+    let roundsHtml = '';
+  if (historyRows.length) {
     roundsHtml = '<div class="res-rounds-box"><div class="res-kicker" style="margin-bottom:6px;">ROUND BY ROUND</div>' +
       historyRows.map(function(row) {
         return '<div class="res-round-row">' +
-          '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;"><b style="color:var(--muted);margin-right:8px;">R' + row.r + '</b><span style="color:var(--text);">' + row.q + '</span></div>' +
+          '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;"><b style="color:var(--muted);margin-right:8px;">R' + row.r + '</b><span style="color:var(--text);">' + escapeHtml(row.q) + '</span></div>' +
           '<div style="display:flex;gap:12px;font-weight:900;flex-shrink:0;">' +
             '<span style="color:' + (row.youPts > 0 ? 'var(--gold)' : 'var(--muted)') + ';">+' + row.youPts + '</span>' +
             '<span style="color:' + (row.oppPts > 0 ? 'var(--accent)' : 'var(--muted)') + ';">+' + row.oppPts + '</span>' +
@@ -1757,15 +1776,15 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   }
 
   poster.innerHTML =
-    '<div class="res-kicker">' + kickerText + '</div>' +
-    '<h2 class="res-headline ' + headClass + '">' + mainHeading + '</h2>' +
-    '<div class="res-subline">' + summaryLine + '</div>' +
+    '<div class="res-kicker">' + escapeHtml(kickerText) + '</div>' +
+    '<h2 class="res-headline ' + headClass + '">' + escapeHtml(mainHeading) + '</h2>' +
+    '<div class="res-subline">' + escapeHtml(summaryLine) + '</div>' +
     '<div class="res-vs-grid">' +
       '<div class="res-fighter-box ' + (outcome === 'win' ? 'res-fighter-winner' : '') + '">' +
         (outcome === 'win' ? '<span class="res-winner-tag">WINNER</span>' : '') +
-        '<img class="res-av" src="' + getAvatarSrc(youAv, outcome === 'win' ? 'winning' : (outcome === 'loss' ? 'losing' : 'neutral')) + '" alt="' + youName + '">' +
+        '<img class="res-av" src="' + getAvatarSrc(youAv, outcome === 'win' ? 'winning' : (outcome === 'loss' ? 'losing' : 'neutral')) + '" alt="' + escapeHtml(youName) + '">' +
         '<div>' +
-          '<div style="font-size:13px;font-weight:800;color:var(--text);">' + youName + '</div>' +
+          '<div style="font-size:13px;font-weight:800;color:var(--text);">' + escapeHtml(youName) + '</div>' +
           '<div style="font-size:30px;font-weight:900;color:var(--gold);line-height:1.1;">' + youScore + '</div>' +
           '<div style="font-size:10px;font-weight:800;color:var(--muted);">POINTS</div>' +
         '</div>' +
@@ -1773,9 +1792,9 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
       '<div class="res-vs-badge">VS</div>' +
       '<div class="res-fighter-box ' + (outcome === 'loss' ? 'res-fighter-winner' : '') + '">' +
         (outcome === 'loss' ? '<span class="res-winner-tag">WINNER</span>' : '') +
-        '<img class="res-av" style="border-color:var(--accent);" src="' + getAvatarSrc(oppAv, outcome === 'loss' ? 'winning' : 'neutral') + '" alt="' + oppName + '">' +
+        '<img class="res-av" style="border-color:var(--accent);" src="' + getAvatarSrc(oppAv, outcome === 'loss' ? 'winning' : 'neutral') + '" alt="' + escapeHtml(oppName) + '">' +
         '<div>' +
-          '<div style="font-size:13px;font-weight:800;color:var(--text);">' + oppName + '</div>' +
+          '<div style="font-size:13px;font-weight:800;color:var(--text);">' + escapeHtml(oppName) + '</div>' +
           '<div style="font-size:30px;font-weight:900;color:var(--accent);line-height:1.1;">' + oppScore + '</div>' +
           '<div style="font-size:10px;font-weight:800;color:var(--muted);">POINTS</div>' +
         '</div>' +
@@ -1903,7 +1922,7 @@ async function checkSavedRoomBanner() {
   const banner = document.getElementById('rejoinBanner');
   if (!code || !pid || !banner) return;
   try {
-    const r = await fetch('/api/state/' + code);
+    const r = await fetch('/api/state/' + code + '?pid=' + encodeURIComponent(pid));
     const data = await r.json();
     if (data.ok && data.room && data.room.phase !== 'gameover') {
       if (data.room.players.some(function(p) { return p.id === pid; })) {
@@ -1920,7 +1939,7 @@ async function rejoinSavedRoom() {
   const pid = localStorage.getItem('ds_active_pid');
   if (!code || !pid) return;
   try {
-    const r = await fetch('/api/state/' + code);
+    const r = await fetch('/api/state/' + code + '?pid=' + encodeURIComponent(pid));
     const data = await r.json();
     if (data.ok && data.room) {
       document.getElementById('rejoinBanner').classList.add('hidden');
@@ -2014,7 +2033,7 @@ function enterRoom(room, pid) {
   if (pollTimer) clearInterval(pollTimer);
   pollTimer = setInterval(async function() {
     try {
-      const r = await fetch('/api/state/' + currentCode);
+      const r = await fetch('/api/state/' + currentCode + '?pid=' + encodeURIComponent(myPlayerId));
       const data = await r.json();
       if (data.ok) renderRoom(data.room);
     } catch (e) {}
@@ -2058,15 +2077,15 @@ async function submitGuess() {
   if (res.ok) { document.getElementById('playerGuessInput').value = ''; renderRoom(res.room); }
 }
 async function contestRuling() {
-  const res = await apiPost('/api/contest', { code: currentCode });
+  const res = await apiPost('/api/contest', { code: currentCode, player_id: myPlayerId });
   if (res.ok) renderRoom(res.room);
 }
 async function resolveContest(acceptGuesser) {
-  const res = await apiPost('/api/resolve_contest', { code: currentCode, accept_guesser: acceptGuesser });
+  const res = await apiPost('/api/resolve_contest', { code: currentCode, player_id: myPlayerId, accept_guesser: acceptGuesser });
   if (res.ok) renderRoom(res.room);
 }
 async function nextRound() {
-  const res = await apiPost('/api/next_round', { code: currentCode });
+  const res = await apiPost('/api/next_round', { code: currentCode, player_id: myPlayerId });
   if (res.ok) renderRoom(res.room);
 }
 async function triggerMultiplayerRematch() {
@@ -2237,7 +2256,7 @@ function renderRoom(room) {
       lastMpSfxKey = tickKey;
       playSfx('tick');
     }
-    if (rem <= 0 && isHost) apiPost('/api/timeout', { code: currentCode });
+    if (rem <= 0 && isHost) apiPost('/api/timeout', { code: currentCode, player_id: myPlayerId });
   } else if (room.phase === 'review') {
     document.getElementById('reviewPhase').classList.remove('hidden');
     document.getElementById('revealAnswerText').textContent = room.answer;
@@ -2786,6 +2805,7 @@ function nextBotRound() {
         const pName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || 'Sage Player').trim() || 'Sage Player';
         const matchSec = (botState.times || []).reduce(function(sum, t) { return sum + Number(t || 0); }, 0);
         apiPost('/api/tourney/score', {
+          match_id: botState.liveMatchId || ('tm_' + Math.random().toString(36).slice(2, 10)),
           name: pName,
           pts: botState.userScore,
           total_time: Math.round(matchSec * 10) / 10,
@@ -3241,7 +3261,7 @@ function openReviewMisses() {
   hideAllBotBoxes();
   const sub = document.getElementById('reviewMissesSub');
   if (sub) sub.textContent = misses.length + ' question' + (misses.length === 1 ? '' : 's') + ' to learn. Get them right next time and the rematch is yours.';
-  const grid = document.getElementById('reviewMissesGrid');
+   const grid = document.getElementById('reviewMissesGrid');
   if (grid) {
     grid.innerHTML = misses.map(function(m, idx) {
       return '<div class="miss-card">' +
@@ -3250,11 +3270,11 @@ function openReviewMisses() {
             '<span class="miss-round-tag">ROUND ' + m.r + (m.isBoss ? ' · BOSS' : '') + '</span>' +
             '<span class="miss-badge">MISSED</span>' +
           '</div>' +
-          '<div class="miss-q-text">' + m.q + '</div>' +
+          '<div class="miss-q-text">' + escapeHtml(m.q) + '</div>' +
         '</div>' +
         '<div>' +
-          '<div class="miss-ans-row miss-you-box"><span>YOU</span><span>' + m.userGuess + '</span></div>' +
-          '<div class="miss-ans-row miss-right-box"><span>ANSWER</span><span>' + m.a + '</span></div>' +
+          '<div class="miss-ans-row miss-you-box"><span>YOU</span><span>' + escapeHtml(m.userGuess) + '</span></div>' +
+          '<div class="miss-ans-row miss-right-box"><span>ANSWER</span><span>' + escapeHtml(m.a) + '</span></div>' +
           '<button class="miss-add-btn" type="button" onclick="addMissToPracticePack(' + idx + ', this)">+ Add to my practice list</button>' +
         '</div>' +
       '</div>';
@@ -3465,11 +3485,10 @@ async function pollLiveTournamentFeed() {
     if (!selectedWatchMatchId || !matches.some(function(m) { return m.id === selectedWatchMatchId; })) {
       selectedWatchMatchId = matches[0].id;
     }
-
     if (chipsWrap) {
       chipsWrap.innerHTML = matches.map(function(m) {
         const isSel = (m.id === selectedWatchMatchId);
-        return '<button type="button" class="pill" style="' + (isSel ? 'border-color:var(--gold);background:#1e293b;color:var(--gold);' : '') + '" onclick="selectedWatchMatchId=\'' + m.id + '\';pollLiveTournamentFeed();">👤 ' + m.player + ' (' + m.score + ' pts)</button>';
+        return '<button type="button" class="pill" style="' + (isSel ? 'border-color:var(--gold);background:#1e293b;color:var(--gold);' : '') + '" onclick="selectedWatchMatchId=\'' + escapeHtml(m.id) + '\';pollLiveTournamentFeed();">👤 ' + escapeHtml(m.player) + ' (' + m.score + ' pts)</button>';
       }).join('');
     }
 
@@ -3510,7 +3529,7 @@ function renderLeaderboardRows(listEl, leaders) {
     const rankCls = idx === 0 ? 'tourney-rank tourney-rank-1' : 'tourney-rank';
     const timeTag = row.total_time ? ' <span style="font-size:11px;font-weight:600;color:var(--muted);">(' + Number(row.total_time).toFixed(1) + 's)</span>' : '';
     return '<div class="tourney-lb-row">' +
-      '<span><span class="' + rankCls + '">' + (idx + 1) + '</span><b>' + row.name + '</b></span>' +
+      '<span><span class="' + rankCls + '">' + (idx + 1) + '</span><b>' + escapeHtml(row.name) + '</b></span>' +
       '<span><b style="color:' + (idx === 0 ? 'var(--gold)' : 'var(--accent)') + ';">' + row.pts + ' pts</b>' + timeTag + '</span>' +
     '</div>';
   }).join('');
@@ -3626,8 +3645,8 @@ async function unlockHostRoster() {
   } else {
     listEl.innerHTML = res.roster.map(function(r, idx) {
       return '<div style="display:flex;justify-content:space-between;padding:6px 8px;background:#070b14;border-radius:8px;margin-bottom:4px;">' +
-        '<span><b>#' + (idx + 1) + ' ' + r.name + '</b> · PIN: <span style="color:var(--accent);">' + r.pin + '</span></span>' +
-        '<span style="color:var(--gold);font-weight:900;">' + r.pass_code + '</span>' +
+        '<span><b>#' + (idx + 1) + ' ' + escapeHtml(r.name) + '</b> · PIN: <span style="color:var(--accent);">' + escapeHtml(r.pin) + '</span></span>' +
+        '<span style="color:var(--gold);font-weight:900;">' + escapeHtml(r.pass_code) + '</span>' +
       '</div>';
     }).join('');
   }
