@@ -3549,18 +3549,6 @@ async function refreshWeeklyLeaderboard() {
     if (res.ok && Array.isArray(res.leaders) && res.leaders.length > 0) {
       localStorage.setItem('ds_weekly_lb_cache', JSON.stringify(res.leaders));
       renderLeaderboardRows(listEl, res.leaders);
-    } else if (res.ok && cached.length > 0) {
-      // Server woke up from sleep with empty memory — re-sync cached entries back to server
-      for (let i = 0; i < cached.length; i++) {
-        await apiPost('/api/tourney/score', {
-          name: cached[i].name,
-          pts: cached[i].pts,
-          total_time: cached[i].total_time || 0,
-          won: (cached[i].wins || 0) > 0
-        });
-      }
-      const res2 = await fetch('/api/tourney/leaderboard').then(function(r) { return r.json(); });
-      if (res2.ok && res2.leaders) renderLeaderboardRows(listEl, res2.leaders);
     }
   } catch (e) {}
 }
