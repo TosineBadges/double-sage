@@ -15,6 +15,18 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024  # 8 MB max study file upload
 
 ALLOWED_ASSET_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp3', '.wav', '.ogg', '.m4a', '.js', '.css', '.ico'}
+
+def safe_int(val, default=0, lo=None, hi=None):
+    try:
+        n = int(val)
+    except (TypeError, ValueError):
+        n = default
+    if lo is not None:
+        n = max(lo, n)
+    if hi is not None:
+        n = min(hi, n)
+    return n
+
 def safe_float(val, default=0.0, lo=None, hi=None):
     try:
         n = float(val)
@@ -201,12 +213,10 @@ def sanitize_room(room, viewer_pid='', viewer_secret=''):
 def rematch_room():
     data = request.get_json(silent=True) or {}
     code = str(data.get('code') or '').strip().upper()
-    pid = str(data.get('player_id') or '').strip()
     room = ROOMS.get(code)
-    if not room:
-        return jsonify({'ok': False, 'error': 'Room not found'})
-    if room['host_id'] != pid:
-        return jsonify({'ok': False, 'error': 'Only the host can trigger a rematch'})
+    actor = authenticate_player(room, data)
+    if not room or not actor or actor['id'] != room['host_id']:
+        return jsonify({'ok': False, 'error': 'Only the authenticated host can trigger a rematch'}), 403
     for p in room['players']:
         p['score'] = 0
         p['total_time'] = 0.0
@@ -219,8 +229,7 @@ def rematch_room():
     room['contest_pending'] = False
     room['setter_idx'] = 0
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
-
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 @app.route('/')
 def index():
     return render_template_string(HTML_TEMPLATE)
@@ -396,25 +405,28 @@ def generate_from_doc():
 def create_room():
     cleanup_rooms()
     data = request.get_json(silent=True) or {}
-    name = str(data.get('name') or 'Host').strip()[:24]
+    name = str(data.get('name') or 'Host').strip()[:24] or 'Host'
     allowed_modes = ('standard', 'umpire', 'spelling_duel', 'spelling_umpire')
     mode = data.get('mode') if data.get('mode') in allowed_modes else 'standard'
-    raw_rounds = max(2, min(30, int(data.get('rounds', 6))))
+    raw_rounds = safe_int(data.get('rounds'), 6, 2, 30)
     rounds = raw_rounds if raw_rounds % 2 == 0 else raw_rounds + 1
-    timer = max(10, min(120, int(data.get('timer', 30))))
+    timer = safe_int(data.get('timer'), 30, 10, 120)
 
     code = make_code()
     pid = 'p_' + ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
+    p_secret = secrets.token_urlsafe(24)
     ROOMS[code] = {
         'code': code,
         'host_id': pid,
         'mode': mode,
+        'is_special_event': bool(data.get('is_special_event')),
         'total_rounds': rounds,
         'current_round': 1,
         'timer': timer,
         'phase': 'lobby',
         'players': [{
             'id': pid,
+            'secret': p_secret,
             'name': name,
             'avatar': str(data.get('avatar') or 'white_man'),
             'score': 0,
@@ -431,7 +443,7 @@ def create_room():
         'last_awarded_to': None,
         'updated_at': time.time()
     }
-    return jsonify({'ok': True, 'room': ROOMS[code], 'player_id': pid})
+    return jsonify({'ok': True, 'room': sanitize_room(ROOMS[code], pid, p_secret), 'player_id': pid, 'player_secret': p_secret})
 
 
 @app.route('/api/join', methods=['POST'])
@@ -445,10 +457,11 @@ def join_room():
         return jsonify({'ok': False, 'error': 'Room not found'}), 404
 
     old_pid = str(data.get('old_player_id') or '').strip()
-    if old_pid:
-        existing = next((p for p in room['players'] if p['id'] == old_pid), None)
+    old_sec = str(data.get('old_player_secret') or data.get('player_secret') or '').strip()
+    if old_pid and old_sec:
+        existing = next((p for p in room['players'] if p['id'] == old_pid and secrets.compare_digest(str(p.get('secret') or ''), old_sec)), None)
         if existing:
-            return jsonify({'ok': True, 'room': room, 'player_id': old_pid})
+            return jsonify({'ok': True, 'room': sanitize_room(room, old_pid, old_sec), 'player_id': old_pid, 'player_secret': old_sec})
 
     is_spectator = bool(data.get('spectator'))
     pass_code = str(data.get('pass_code') or '').strip().upper()
@@ -470,8 +483,10 @@ def join_room():
         return jsonify({'ok': False, 'error': f'Room full (max {max_cap} players). Join as a Live Spectator instead!'}), 400
 
     pid = 'p_' + ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
+    p_secret = secrets.token_urlsafe(24)
     room['players'].append({
         'id': pid,
+        'secret': p_secret,
         'name': name,
         'avatar': str(data.get('avatar') or 'white_woman'),
         'score': 0,
@@ -482,47 +497,62 @@ def join_room():
     if not is_spectator and not any(p['id'] == room['host_id'] for p in room['players']):
         room['host_id'] = pid
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': room, 'player_id': pid})
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid, p_secret), 'player_id': pid, 'player_secret': p_secret})
+
 @app.route('/api/leave', methods=['POST'])
 def leave_room():
     data = request.get_json(silent=True) or {}
     code = str(data.get('code') or '').strip().upper()
-    pid = str(data.get('player_id') or '').strip()
     room = ROOMS.get(code)
-    if not room:
+    actor = authenticate_player(room, data)
+    if not room or not actor:
         return jsonify({'ok': True})
+    pid = actor['id']
     room['players'] = [p for p in room['players'] if p['id'] != pid]
     if not room['players']:
         ROOMS.pop(code, None)
     else:
         if room['host_id'] == pid:
             room['host_id'] = room['players'][0]['id']
-        if room['asker_index'] >= len(room['players']):
-            room['asker_index'] = 0
+        if room.get('setter_idx', 0) >= len(room['players']):
+            room['setter_idx'] = 0
         room['updated_at'] = time.time()
     return jsonify({'ok': True})
+@app.route('/api/tourney/status', methods=['GET'])
+def tourney_status():
+    return jsonify({'ok': True, 'count': len(TOURNAMENT_ROSTER), 'max': 20})
+
 @app.route('/api/tourney/leaderboard', methods=['GET'])
 def tourney_leaderboard():
     ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], x.get('total_time', 999999.0), -x['wins'], x['name']))[:10]
     return jsonify({'ok': True, 'leaders': ranked})
-SUBMITTED_TOURNEY_MATCHES = set()
+
+TOURNEY_SESSIONS = {}  # { token: { 'name': str, 'created_at': float } }
+
+@app.route('/api/tourney/start_session', methods=['POST'])
+def tourney_start_session():
+    data = request.get_json(silent=True) or {}
+    name = str(data.get('name') or 'Sage Player').strip()[:24] or 'Sage Player'
+    token = 'tm_' + secrets.token_urlsafe(18)
+    TOURNEY_SESSIONS[token] = {'name': name, 'created_at': time.time()}
+    if len(TOURNEY_SESSIONS) > 500:
+        oldest = sorted(TOURNEY_SESSIONS.items(), key=lambda x: x[1]['created_at'])[:100]
+        for k, _ in oldest:
+            TOURNEY_SESSIONS.pop(k, None)
+    return jsonify({'ok': True, 'match_id': token})
 
 @app.route('/api/tourney/score', methods=['POST'])
 def tourney_score():
     data = request.get_json(silent=True) or {}
     mid = str(data.get('match_id') or '').strip()
-    if not mid.startswith('tm_') or len(mid) > 32:
-        return jsonify({'ok': False, 'error': 'Invalid match session.'}), 400
-    if mid in SUBMITTED_TOURNEY_MATCHES:
-        ranked = sorted(WEEKLY_LEADERBOARD.values(), key=lambda x: (-x['pts'], x.get('total_time', 999999.0), -x['wins'], x['name']))[:10]
-        return jsonify({'ok': True, 'leaders': ranked})
-    SUBMITTED_TOURNEY_MATCHES.add(mid)
-    name = str(data.get('name') or 'Sage Player').strip()[:24] or 'Sage Player'
-    pts = safe_int(data.get('pts'), 0, 0, 100)
-    try:
-        elapsed = max(0.0, min(3600.0, float(data.get('total_time') or 0.0)))
-    except (TypeError, ValueError):
-        elapsed = 0.0
+    session = TOURNEY_SESSIONS.pop(mid, None)
+    if not session:
+        return jsonify({'ok': False, 'error': 'Invalid or already redeemed match session.'}), 403
+    if (time.time() - session.get('created_at', 0)) < 4.0:
+        return jsonify({'ok': False, 'error': 'Match completed too quickly.'}), 400
+    name = str(data.get('name') or session['name'] or 'Sage Player').strip()[:24] or 'Sage Player'
+    pts = safe_int(data.get('pts'), 0, 0, 60)
+    elapsed = safe_float(data.get('total_time'), 0.0, 0.0, 600.0)
     won = bool(data.get('won'))
     key = name.lower()
     entry = WEEKLY_LEADERBOARD.setdefault(key, {'name': name, 'pts': 0, 'total_time': 0.0, 'wins': 0})
@@ -639,17 +669,15 @@ def room_react():
 def room_chat():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    pid = data.get('player_id')
+    actor = authenticate_player(room, data)
     msg = str(data.get('text') or '').strip()[:80]
-    if not room or not msg:
-        return jsonify({'ok': False}), 400
+    if not room or not actor or not msg:
+        return jsonify({'ok': False, 'error': 'Unauthorized'}), 403
     if room.get('phase') == 'answering':
         return jsonify({'ok': False, 'error': 'Chat opens between rounds! Use emoji reactions while the clock is ticking.'}), 403
-    player = next((p for p in room['players'] if p['id'] == pid), None)
-    sender = player['name'] if player else 'Spectator'
-    room.setdefault('chat_messages', []).append({'sender': sender, 'text': msg})
+    room.setdefault('chat_messages', []).append({'sender': actor['name'], 'text': msg})
     room['chat_messages'] = room['chat_messages'][-30:]
-    return jsonify({'ok': True, 'room': room})
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 
 @app.route('/api/state/<code>')
 def get_state(code):
@@ -657,12 +685,17 @@ def get_state(code):
     if not room:
         return jsonify({'ok': False, 'error': 'Room expired or not found'}), 404
     pid = str(request.args.get('pid') or '').strip()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
+    sec = str(request.args.get('sec') or '').strip()
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid, sec)})
+
 @app.route('/api/pronounce/<code>')
 def get_pronounce(code):
     room = ROOMS.get(code.upper())
     if not room or room.get('phase') != 'answering':
         return jsonify({'ok': False}), 400
+    actor = authenticate_player(room, None, request.args)
+    if not actor:
+        return jsonify({'ok': False, 'error': 'Unauthorized'}), 403
     ans = str(room.get('answer') or '').strip()
     q = str(room.get('question') or '').strip()
     sentence = ''
@@ -677,35 +710,33 @@ def get_pronounce(code):
 def kick():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    host_id = str(data.get('host_id') or '').strip()
-    if not room or host_id != room['host_id']:
+    actor = authenticate_player(room, data)
+    if not room or not actor or actor['id'] != room['host_id']:
         return jsonify({'ok': False, 'error': 'Only the host can kick players.'}), 403
     room['players'] = [p for p in room['players'] if p['id'] != data.get('target_id')]
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, host_id)})
-
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 
 @app.route('/api/start', methods=['POST'])
 def start():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    pid = str(data.get('player_id') or '').strip()
-    if not room or pid != room['host_id']:
+    actor = authenticate_player(room, data)
+    if not room or not actor or actor['id'] != room['host_id']:
         return jsonify({'ok': False, 'error': 'Only the host can start the match.'}), 403
     room['phase'] = 'asking'
     room['current_round'] = 1
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
-
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 
 @app.route('/api/ask', methods=['POST'])
 def ask():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    pid = str(data.get('player_id') or '').strip()
-    if not room:
-        return jsonify({'ok': False}), 404
-    if room.get('phase') != 'asking' or pid != get_current_asker_id(room):
+    actor = authenticate_player(room, data)
+    if not room or not actor:
+        return jsonify({'ok': False, 'error': 'Unauthorized'}), 403
+    if room.get('phase') != 'asking' or actor['id'] != get_current_asker_id(room):
         return jsonify({'ok': False, 'error': 'Not authorized to set this round question.'}), 403
     q = str(data.get('question') or '').strip()[:240]
     a = str(data.get('answer') or '').strip()[:120]
@@ -720,58 +751,56 @@ def ask():
     room['question_sent_at'] = time.time()
     room['phase'] = 'answering'
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
-
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 
 @app.route('/api/guess', methods=['POST'])
 def guess():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    pid = str(data.get('player_id') or '').strip()
-    if not room or room['phase'] != 'answering':
-        return jsonify({'ok': False}), 400
+    actor = authenticate_player(room, data)
+    if not room or not actor or room['phase'] != 'answering':
+        return jsonify({'ok': False, 'error': 'Unauthorized'}), 403
+    pid = actor['id']
     ans = str(data.get('guess') or '').strip()[:120]
     elapsed = round(max(0.1, time.time() - room['question_sent_at']), 2)
-    player = next((p for p in room['players'] if p['id'] == pid), None)
-    if not player or player.get('is_umpire') or player.get('is_spectator') or pid == get_current_asker_id(room) or pid in room['submissions']:
-        return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
+    if actor.get('is_umpire') or actor.get('is_spectator') or pid == get_current_asker_id(room) or pid in room['submissions']:
+        return jsonify({'ok': True, 'room': sanitize_room(room, pid, actor['secret'])})
 
     correct = (normalize(ans) == normalize(room['answer'])) and bool(ans)
     room['submissions'][pid] = {
-        'name': player['name'], 'guess': ans, 'correct': correct, 'time': elapsed
+        'name': actor['name'], 'guess': ans, 'correct': correct, 'time': elapsed
     }
 
     if room['mode'] in ('umpire', 'spelling_umpire'):
         if correct:
-            player['score'] += 5
-            player['total_time'] = round(player['total_time'] + elapsed, 2)
+            actor['score'] += 5
+            actor['total_time'] = round(actor['total_time'] + elapsed, 2)
         competing = [p for p in room['players'] if not p.get('is_umpire') and not p.get('is_spectator')]
         if len(room['submissions']) >= len(competing):
             room['phase'] = 'review'
     else:
         setter = room['players'][room['setter_idx'] % len(room['players'])]
         if correct:
-            player['score'] += 5
-            player['total_time'] = round(player['total_time'] + elapsed, 2)
-            room['last_awarded_to'] = player['id']
+            actor['score'] += 5
+            actor['total_time'] = round(actor['total_time'] + elapsed, 2)
+            room['last_awarded_to'] = pid
         else:
             setter['score'] += 5
             room['last_awarded_to'] = setter['id']
         room['phase'] = 'review'
 
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
-
+    return jsonify({'ok': True, 'room': sanitize_room(room, pid, actor['secret'])})
 
 @app.route('/api/timeout', methods=['POST'])
 def timeout():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    pid = str(data.get('player_id') or '').strip()
-    if not room or room['phase'] != 'answering':
-        return jsonify({'ok': True, 'room': sanitize_room(room, pid) if room else None})
-    if not any(p['id'] == pid for p in room['players']):
+    actor = authenticate_player(room, data)
+    if not room or not actor:
         return jsonify({'ok': False, 'error': 'Unauthorized'}), 403
+    if room['phase'] != 'answering':
+        return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
     if (time.time() - room.get('question_sent_at', 0)) < (room.get('timer', 30) - 1):
         return jsonify({'ok': False, 'error': 'Timer has not expired yet'}), 400
     if room['mode'] in ('standard', 'spelling_duel'):
@@ -780,32 +809,30 @@ def timeout():
         room['last_awarded_to'] = setter['id']
     room['phase'] = 'review'
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
-
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 
 @app.route('/api/contest', methods=['POST'])
 def contest():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    pid = str(data.get('player_id') or '').strip()
-    if not room or room['mode'] not in ('standard', 'spelling_duel') or room.get('phase') != 'review':
-        return jsonify({'ok': False}), 400
-    if pid not in room.get('submissions', {}):
+    actor = authenticate_player(room, data)
+    if not room or not actor or room['mode'] not in ('standard', 'spelling_duel') or room.get('phase') != 'review':
+        return jsonify({'ok': False, 'error': 'Unauthorized'}), 403
+    if actor['id'] not in room.get('submissions', {}):
         return jsonify({'ok': False, 'error': 'Only the guesser can contest.'}), 403
     room['contest_pending'] = True
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
-
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 
 @app.route('/api/resolve_contest', methods=['POST'])
 def resolve_contest():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    pid = str(data.get('player_id') or '').strip()
-    if not room or not room.get('contest_pending'):
-        return jsonify({'ok': False}), 400
+    actor = authenticate_player(room, data)
+    if not room or not actor or not room.get('contest_pending'):
+        return jsonify({'ok': False, 'error': 'Unauthorized'}), 403
     setter = room['players'][room['setter_idx'] % len(room['players'])]
-    if pid != setter['id']:
+    if actor['id'] != setter['id']:
         return jsonify({'ok': False, 'error': 'Only the question setter can resolve this contest.'}), 403
     accept = bool(data.get('accept_guesser'))
     gid = next(iter(room['submissions'].keys()), None)
@@ -820,15 +847,14 @@ def resolve_contest():
         room['last_awarded_to'] = setter['id']
     room['contest_pending'] = False
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
-
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 
 @app.route('/api/next_round', methods=['POST'])
 def next_round():
     data = request.get_json(silent=True) or {}
     room = ROOMS.get(str(data.get('code') or '').upper())
-    pid = str(data.get('player_id') or '').strip()
-    if not room or pid != room['host_id']:
+    actor = authenticate_player(room, data)
+    if not room or not actor or actor['id'] != room['host_id']:
         return jsonify({'ok': False, 'error': 'Only the host can advance rounds.'}), 403
     if room['current_round'] >= room['total_rounds']:
         room['phase'] = 'gameover'
@@ -843,7 +869,7 @@ def next_round():
         room['contest_pending'] = False
         room['phase'] = 'asking'
     room['updated_at'] = time.time()
-    return jsonify({'ok': True, 'room': sanitize_room(room, pid)})
+    return jsonify({'ok': True, 'room': sanitize_room(room, actor['id'], actor['secret'])})
 
 @app.route('/api/verify_qa', methods=['POST'])
 def verify_qa():
@@ -3727,7 +3753,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=109" defer></script>
+<script src="/game.js?v=110" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -3786,7 +3812,7 @@ padding: 18px 18px 28px;
       var timer = parseInt(document.getElementById('timerInput').value || '30', 10);
       var av = window.getSelectedAvatar ? window.getSelectedAvatar() : 'white_man';
       var res = await apiPost('/api/create', { name: name, avatar: av, mode: finalMode, rounds: rounds, timer: timer });
-      if (res.ok) enterRoom(res.room, res.player_id);
+      if (res.ok) enterRoom(res.room, res.player_id, res.player_secret);
       else alert(res.error || 'Failed to create room');
     };
 
