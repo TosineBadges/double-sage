@@ -370,7 +370,8 @@ function replayBotAudio() {
 
 async function speakMpSpellingFromServer(code) {
   try {
-    const res = await fetch('/api/pronounce/' + encodeURIComponent(code)).then(function(r) { return r.json(); });
+    const url = '/api/pronounce/' + encodeURIComponent(code) + '?pid=' + encodeURIComponent(myPlayerId) + '&sec=' + encodeURIComponent(myPlayerSecret);
+    const res = await fetch(url).then(function(r) { return r.json(); });
     if (res.ok && res.speech) speakSageQuestion(res.speech);
   } catch (e) {}
 }
@@ -2123,13 +2124,15 @@ function renderVictoryPoster(containerId, winnerName, pointsText, subtitleText, 
   shareBox.appendChild(row);
   poster.appendChild(shareBox);
 }
-function saveActiveRoomSession(code, pid) {
+function saveActiveRoomSession(code, pid, sec) {
   localStorage.setItem('ds_active_room', code);
   localStorage.setItem('ds_active_pid', pid);
+  if (sec) localStorage.setItem('ds_active_sec', sec);
 }
 function clearSavedRoom() {
   localStorage.removeItem('ds_active_room');
   localStorage.removeItem('ds_active_pid');
+  localStorage.removeItem('ds_active_sec');
   const b = document.getElementById('rejoinBanner');
   if (b) b.classList.add('hidden');
 }
@@ -2145,6 +2148,7 @@ function finishAndGoHome() {
   pollTimer = null;
   currentCode = '';
   myPlayerId = '';
+  myPlayerSecret = '';
   if (typeof clearSavedRoom === 'function') clearSavedRoom();
   const roomView = document.getElementById('roomView');
   const homeView = document.getElementById('homeView');
@@ -2154,10 +2158,11 @@ function finishAndGoHome() {
 async function checkSavedRoomBanner() {
   const code = localStorage.getItem('ds_active_room');
   const pid = localStorage.getItem('ds_active_pid');
+  const sec = localStorage.getItem('ds_active_sec') || '';
   const banner = document.getElementById('rejoinBanner');
   if (!code || !pid || !banner) return;
   try {
-    const r = await fetch('/api/state/' + code + '?pid=' + encodeURIComponent(pid));
+    const r = await fetch('/api/state/' + code + '?pid=' + encodeURIComponent(pid) + '&sec=' + encodeURIComponent(sec));
     const data = await r.json();
     if (data.ok && data.room && data.room.phase !== 'gameover') {
       if (data.room.players.some(function(p) { return p.id === pid; })) {
@@ -2172,23 +2177,24 @@ async function checkSavedRoomBanner() {
 async function rejoinSavedRoom() {
   const code = localStorage.getItem('ds_active_room');
   const pid = localStorage.getItem('ds_active_pid');
+  const sec = localStorage.getItem('ds_active_sec') || '';
   if (!code || !pid) return;
   try {
-    const r = await fetch('/api/state/' + code + '?pid=' + encodeURIComponent(pid));
+    const r = await fetch('/api/state/' + code + '?pid=' + encodeURIComponent(pid) + '&sec=' + encodeURIComponent(sec));
     const data = await r.json();
     if (data.ok && data.room) {
       document.getElementById('rejoinBanner').classList.add('hidden');
-      enterRoom(data.room, pid);
+      enterRoom(data.room, pid, sec);
     } else {
       alert('Room ended or expired.');
       clearSavedRoom();
     }
   } catch (e) { alert('Network error — tap Rejoin again.'); }
 }
-
 // --- MULTIPLAYER ROOMS ---
 let currentCode = '';
 let myPlayerId = '';
+let myPlayerSecret = '';
 let pollTimer = null;
 let lastAutoFilledRound = '';
 let lastSpokenMpKey = '';
@@ -2196,7 +2202,11 @@ let lastMpSfxKey = '';
 
 
 async function apiPost(url, body) {
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const payload = Object.assign({}, body || {});
+  if (myPlayerSecret && !payload.player_secret) {
+    payload.player_secret = myPlayerSecret;
+  }
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
   return res.json();
 }
 async function createRoom() {
@@ -2211,7 +2221,7 @@ async function createRoom() {
   const rounds = parseInt(document.getElementById('roundsInput').value || 6, 10);
   const timer = parseInt(document.getElementById('timerInput').value || 30, 10);
   const res = await apiPost('/api/create', { name: name, avatar: getSelectedAvatar(), mode: mode, rounds: rounds, timer: timer });
-  if (res.ok) enterRoom(res.room, res.player_id);
+  if (res.ok) enterRoom(res.room, res.player_id, res.player_secret);
   else alert(res.error || 'Failed to create room');
 }
 async function joinRoom(opts) {
@@ -2239,11 +2249,12 @@ async function joinRoom(opts) {
     name: name,
     avatar: getSelectedAvatar(),
     old_player_id: myPlayerId,
+    old_player_secret: myPlayerSecret || localStorage.getItem('ds_active_sec') || '',
     pass_code: (opts && opts.pass_code) || '',
     spectator: Boolean(opts && opts.spectator)
   };
   const res = await apiPost('/api/join', payload);
-  if (res.ok) enterRoom(res.room, res.player_id);
+  if (res.ok) enterRoom(res.room, res.player_id, res.player_secret);
   else alert(res.error || 'Could not join room');
 }
 
@@ -2256,11 +2267,12 @@ function confirmSpecialJoin(asSpectator) {
   document.getElementById('specialJoinModal').classList.add('hidden');
   joinRoom({ pass_code: passVal, spectator: asSpectator });
 }
-function enterRoom(room, pid) {
+function enterRoom(room, pid, sec) {
   currentCode = room.code;
   myPlayerId = pid;
+  myPlayerSecret = sec || localStorage.getItem('ds_active_sec') || '';
   lastAutoFilledRound = '';
-  saveActiveRoomSession(room.code, pid);
+  saveActiveRoomSession(room.code, pid, myPlayerSecret);
   document.getElementById('homeView').classList.add('hidden');
   document.getElementById('roomView').classList.remove('hidden');
   renderQB();
@@ -2268,7 +2280,7 @@ function enterRoom(room, pid) {
   if (pollTimer) clearInterval(pollTimer);
   pollTimer = setInterval(async function() {
     try {
-      const r = await fetch('/api/state/' + currentCode + '?pid=' + encodeURIComponent(myPlayerId));
+      const r = await fetch('/api/state/' + currentCode + '?pid=' + encodeURIComponent(myPlayerId) + '&sec=' + encodeURIComponent(myPlayerSecret));
       const data = await r.json();
       if (data.ok) renderRoom(data.room);
     } catch (e) {}
@@ -3662,6 +3674,12 @@ function startBotUmpireTourney(eventName, packKey, deadlineIso) {
     times: [],
     roundStartMs: Date.now()
   };
+  const pName = ((document.getElementById('soloNameInput') || {}).value || localStorage.getItem('ds_player_name') || 'Sage Player').trim() || 'Sage Player';
+  apiPost('/api/tourney/start_session', { name: pName }).then(function(sRes) {
+    if (sRes && sRes.ok && sRes.match_id && botState && botState.isTourney) {
+      botState.liveMatchId = sRes.match_id;
+    }
+  }).catch(function() {});
 
   const hub = document.getElementById('creatorHubCard');
   if (hub) hub.classList.add('hidden');
@@ -3890,7 +3908,7 @@ async function launchSpecialEventRoom() {
   if (res.ok) {
     document.getElementById('tourneyRegModal').classList.add('hidden');
     toggleCreatorBar();
-    enterRoom(res.room, res.player_id);
+    enterRoom(res.room, res.player_id, res.player_secret);
   }
 }
 async function refreshTourneySeatCount() {
