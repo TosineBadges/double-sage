@@ -3,6 +3,7 @@ import re
 import time
 import uuid
 import copy
+import secrets
 import random
 import string
 import json
@@ -14,10 +15,11 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024  # 8 MB max study file upload
 
 ALLOWED_ASSET_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp3', '.wav', '.ogg', '.m4a', '.js', '.css', '.ico'}
-
-def safe_int(val, default, lo=None, hi=None):
+def safe_float(val, default=0.0, lo=None, hi=None):
     try:
-        n = int(val)
+        n = float(val)
+        if n != n or n in (float('inf'), float('-inf')):
+            n = default
     except (TypeError, ValueError):
         n = default
     if lo is not None:
@@ -157,11 +159,31 @@ def get_current_asker_id(room):
         return ump['id'] if ump else room.get('host_id', '')
     setter = players[room.get('setter_idx', 0) % len(players)]
     return setter['id']
-def sanitize_room(room, viewer_pid=''):
+def authenticate_player(room, data, args=None):
+    if not room:
+        return None
+    src = data or {}
+    pid = str(src.get('player_id') or src.get('host_id') or (args.get('pid') if args else '') or '').strip()
+    sec = str(src.get('player_secret') or (args.get('sec') if args else '') or '').strip()
+    if not pid or not sec:
+        return None
+    player = next((p for p in room.get('players', []) if p.get('id') == pid), None)
+    if not player or not secrets.compare_digest(str(player.get('secret') or ''), sec):
+        return None
+    return player
+
+def sanitize_room(room, viewer_pid='', viewer_secret=''):
     safe = copy.deepcopy(room)
+    authed_viewer = None
+    for p in safe.get('players', []):
+        if p.get('id') == viewer_pid and viewer_secret and secrets.compare_digest(str(p.get('secret') or ''), viewer_secret):
+            authed_viewer = p
+        p.pop('secret', None)
+    safe.pop('used_passes', None)
+
     phase = safe.get('phase', 'lobby')
     asker_id = get_current_asker_id(safe)
-    can_see_secret = (phase in ('review', 'gameover')) or (viewer_pid and viewer_pid == asker_id)
+    can_see_secret = (phase in ('review', 'gameover')) or (authed_viewer and authed_viewer.get('id') == asker_id)
     raw_ans = str(room.get('answer') or '').strip()
     safe['answer_len'] = len(raw_ans)
     if not can_see_secret:
