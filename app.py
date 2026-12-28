@@ -973,7 +973,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Double Sage">
-<link rel="apple-touch-icon" href="/double_sage_battle_2.jpg">
+<link rel="apple-touch-icon" href="/double_sage_icon.png">
 <!-- Open Graph / WhatsApp / X Social Preview -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Double Sage">
@@ -4317,15 +4317,15 @@ def pwa_manifest():
         "orientation": "portrait-primary",
         "icons": [
             {
-                "src": "/double_sage_battle_2.jpg",
+                "src": "/double_sage_icon.png",
                 "sizes": "512x512",
-                "type": "image/jpeg",
+                "type": "image/png",
                 "purpose": "any"
             },
             {
-                "src": "/double_sage_battle_2.jpg",
+                "src": "/double_sage_icon.png",
                 "sizes": "192x192",
-                "type": "image/jpeg",
+                "type": "image/png",
                 "purpose": "any"
             }
         ]
