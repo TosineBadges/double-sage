@@ -3592,26 +3592,6 @@ function switchTourneyTab(tab) {
   });
 }
 
-function updateTourneyCountdown() {
-  const targetMs = Date.parse('2026-12-19T19:00:00+01:00');
-  const diff = Math.max(0, targetMs - Date.now());
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const mins = Math.floor((diff / (1000 * 60)) % 60);
-  const secs = Math.floor((diff / 1000) % 60);
-
-  const dEl = document.getElementById('tCdDays');
-  const hEl = document.getElementById('tCdHrs');
-  const mEl = document.getElementById('tCdMins');
-  const sEl = document.getElementById('tCdSecs');
-  if (dEl) dEl.textContent = String(days).padStart(2, '0');
-  if (hEl) hEl.textContent = String(hrs).padStart(2, '0');
-  if (mEl) mEl.textContent = String(mins).padStart(2, '0');
-  if (sEl) sEl.textContent = String(secs).padStart(2, '0');
-}
-setInterval(updateTourneyCountdown, 1000);
-updateTourneyCountdown();
-
 function openTourneyRules(kind) {
   const titleEl = document.getElementById('tRulesTitle');
   const bodyEl = document.getElementById('tRulesBody');
@@ -3619,17 +3599,17 @@ function openTourneyRules(kind) {
   if (!modal || !titleEl || !bodyEl) return;
 
   if (kind === 'daily') {
-    titleEl.textContent = '📜 Sage Bot Umpire Daily Event Rules';
+    titleEl.textContent = '📜 Sage Bot Umpire 24/7 Event Rules';
     bodyEl.innerHTML =
-      '<p><b>1. 100% Free &amp; Open Anytime:</b> No Pass Code is required. Jump into any active daily event anytime before <b>11:59 PM WAT</b> on the scheduled date.</p>' +
-      '<p><b>2. Sage Bot Is the Umpire:</b> Sage Bot asks all 6 rapid-fire questions automatically (<b>+5 pts</b> per right answer). You can also tap <b>👀 Watch</b> to spectate a live simulated match.</p>' +
-      '<p><b>3. Weekly Leaderboard Points:</b> Every point you score in a Sage Bot Umpire event is automatically added to the <b>Weekly Leaderboard</b> for all players!</p>';
+      '<p><b>1. 100% Free &amp; Open 24/7:</b> No Pass Code and no closing timer. Jump into any Sage Bot Umpire event anytime day or night.</p>' +
+      '<p><b>2. Sage Bot Is the Umpire:</b> Sage Bot asks all 6 rapid-fire questions automatically (<b>+5 pts</b> per right answer). You can also tap <b>👀 Watch</b> to spectate live matches.</p>' +
+      '<p><b>3. Weekly Leaderboard Points:</b> Every point you score is automatically added to the <b>Weekly Leaderboard</b> for all players!</p>';
   } else {
-    titleEl.textContent = '📜 Saturday Night Showdown Rules';
+    titleEl.textContent = '📜 Live Umpire Showdown Rules';
     bodyEl.innerHTML =
-      '<p><b>1. Kickoff &amp; Format:</b> Starts <b>Saturday, 19 Dec 2026 at 7:00 PM WAT</b>. Live Umpire format — <b>10 rounds · 30 seconds</b> per question.</p>' +
-      '<p><b>2. Free Entry (20 Competitor Pass Codes):</b> Claim 1 of the 20 free competitor spots using your Player Name &amp; WhatsApp number. Your personal Pass Code (<b>SAGE-XXXX</b>) locks your seat to 1 device.</p>' +
-      '<p><b>3. Unlimited Live Spectators:</b> Anyone without a pass code can join using the 4-letter Room Code to watch live, send hype emojis during questions, and chat between rounds.</p>' +
+      '<p><b>1. Open 24/7 Format:</b> Live Umpire format — <b>10 rounds · 30 seconds</b> per question whenever the host opens the arena.</p>' +
+      '<p><b>2. Free Entry (20 Competitor Pass Codes):</b> Claim 1 of the 20 free competitor spots using your Player Name &amp; 4-digit PIN to get your personal Pass Code (<b>SAGE-XXXX</b>).</p>' +
+      '<p><b>3. Unlimited Live Spectators:</b> Anyone without a pass code can join using the 4-letter Room Code to watch live and cheer.</p>' +
       '<p><b>4. Reward:</b> The top scorer claims the <b>Weekly Crown</b> (and sponsored cash prizes once tournament sponsors come on board!).</p>';
   }
   modal.classList.remove('hidden');
@@ -3638,11 +3618,7 @@ let liveWatchTimer = null;
 let selectedWatchMatchId = '';
 let selectedWatchEvent = '';
 
-function startBotUmpireTourney(eventName, packKey, deadlineIso) {
-  if (deadlineIso && Date.now() > Date.parse(deadlineIso)) {
-    alert('⏰ ' + eventName + ' closed at 11:59 PM WAT! Try another active event or check back next week.');
-    return;
-  }
+function startBotUmpireTourney(eventName, packKey) {
   unlockSpeechEngine();
   const isSpell = (packKey === 'spelling');
   const items = getBotPackItems('pro:' + packKey);
