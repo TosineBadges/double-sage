@@ -968,7 +968,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="keywords" content="Double Sage, Double Sage game, online trivia game, multiplayer spelling bee, Nigerian trivia game, free quiz game">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://double-sage.onrender.com">
-
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#070b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Double Sage">
+<link rel="apple-touch-icon" href="/double_sage_battle_2.jpg">
 <!-- Open Graph / WhatsApp / X Social Preview -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Double Sage">
@@ -2935,7 +2940,8 @@ padding: 18px 18px 28px;
     <button class="nav-pill" type="button" style="color:var(--gold);" onclick="openOnboardingWizard(true)">🧭 Guide</button>
   </nav>
   <div style="display:flex;align-items:center;gap:8px;">
-      <button class="sound-icon-btn" id="themeToggleBtn" type="button" title="Switch Light / Dark Mode" onclick="var isL=document.body.classList.toggle('light-theme'); localStorage.setItem('ds_theme_mode', isL?'light':'dark'); this.textContent=isL?'🌙':'☀️';">☀️</button>
+    <button class="pill" id="pwaInstallBtn" type="button" style="border-color:rgba(56,189,248,0.45);color:var(--accent);" onclick="triggerPwaInstall()">📲 Install</button>
+    <button class="sound-icon-btn" id="themeToggleBtn" type="button" title="Switch Light / Dark Mode" onclick="var isL=document.body.classList.toggle('light-theme'); localStorage.setItem('ds_theme_mode', isL?'light':'dark'); this.textContent=isL?'🌙':'☀️';">☀️</button>
     <button class="sound-icon-btn" id="musicQuickIcon" type="button" title="Sound Settings" onclick="toggleAudioBar()">🔊</button>
   </div>
 </header>
@@ -3749,7 +3755,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=112" defer></script>
+<script src="/game.js?v=113" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -4298,6 +4304,46 @@ padding: 18px 18px 28px;
 </body>
 </html>
 """
+@app.route('/manifest.json')
+def pwa_manifest():
+    manifest = {
+        "name": "Double Sage — Trivia & Spelling Bee",
+        "short_name": "Double Sage",
+        "description": "Free real-time multiplayer trivia and spelling bee battles. Two minds. One crown.",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#070b14",
+        "theme_color": "#070b14",
+        "orientation": "portrait-primary",
+        "icons": [
+            {
+                "src": "/double_sage_battle_2.jpg",
+                "sizes": "512x512",
+                "type": "image/jpeg",
+                "purpose": "any"
+            },
+            {
+                "src": "/double_sage_battle_2.jpg",
+                "sizes": "192x192",
+                "type": "image/jpeg",
+                "purpose": "any"
+            }
+        ]
+    }
+    return Response(json.dumps(manifest), mimetype='application/manifest+json')
+
+@app.route('/sw.js')
+def pwa_service_worker():
+    sw_code = """
+self.addEventListener('install', function(e) { self.skipWaiting(); });
+self.addEventListener('activate', function(e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener('fetch', function(e) {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).catch(function() { return caches.match(e.request); }));
+});
+"""
+    return Response(sw_code, mimetype='application/javascript')
+
 @app.route('/robots.txt')
 def robots_txt():
     body = "User-agent: *\nAllow: /\nSitemap: https://double-sage.onrender.com"
