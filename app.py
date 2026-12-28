@@ -3211,7 +3211,7 @@ padding: 18px 18px 28px;
 
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                   <button class="btn btn-dark btn-sm" type="button" onclick="openTourneyRules('showdown')">View rules</button>
-                  <button id="btnEnterFeatTourney" class="btn btn-gold btn-sm" type="button" style="padding:10px 18px;font-size:13px;" onclick="enterFreeTournament('Saturday Night Showdown', 'Open 24/7', true)">Enter for Free</button>
+                  <button id="btnEnterFeatTourney" class="btn btn-gold btn-sm" type="button" style="padding:10px 18px;font-size:13px;" onclick="enterFreeTournament('Daily Showdown', 'Open 24/7', true)">Enter for Free</button>
                 </div>
               </div>
             </div>
@@ -4199,7 +4199,7 @@ padding: 18px 18px 28px;
           <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">3</span>Come back at start time and play</div>
         </div>
 
-        <button type="button" class="primary-start-cta" style="margin-top:0;" onclick="finishOnboarding(); enterFreeTournament('Saturday Night Showdown', 'Open 24/7', true);">Claim free pass</button>
+        <button type="button" class="primary-start-cta" style="margin-top:0;" onclick="finishOnboarding(); enterFreeTournament('Daily Showdown', 'Open 24/7', true);">Claim free pass</button>
       </div>
 
       <div style="font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 8px;">Daily events with the Sage Bot Umpire</div>
