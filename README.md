@@ -1,45 +1,27 @@
-# Double Sage — 1v1 & Multiplayer Word & Clue Duel
+Double Sage — Two Minds. One Crown.
 
-**Outsmart. Outguess. Outscore.**
+Double Sage is a free, zero-signup online game for real-time trivia and spelling bee battles. Challenge Sage Bot solo, take on a 25-second boss blitz, host live rooms for up to 10 friends, or compete in 24/7 open tournaments.
+Play Free Now: https://double-sage.onrender.com
 
-Double Sage is a fast-paced social trivia and word-guessing game where players write custom questions for each other while a neutral **Manager** calculates exact structural hints (words, letters, and conditional digits), enforces uniform countdown timers, and settles tie-breakers by total answering speed.
+Game Modes
 
----
+• Solo vs. Sage Bot: 1-tap instant duels across 3 difficulty levels (Rookie, Pro, Grandmaster) and 2 to 20 rounds, featuring spoken audio prompts, voice-to-text answers, smart word/letter/digit hints, post-match miss reviews, and a zero-timer Practice Mode.
+• Boss Pilitus (25s Blitz): A 6-round high-speed survival challenge triggered from the solo card or the idle Mystery Box.
+• Multiplayer Rooms (2–10 Players):
+	• Head-to-Head (Standard): Players alternate setting secret questions and guessing against the clock, complete with a live ruling-contest option.
+	• Umpire Mode: One organizer sets the rounds and asks up to 10 players the exact same question at once, scoring both accuracy and response speed.
+	• Spelling Bee Rooms: Dedicated 1v1 and Umpire spelling modes with spoken word pronunciation and letter-count hints.
+• 24/7 Tournaments & Live Spectator Hub:
+	• Daily Showdown: Open 24/7 live umpire arena with 20 free competitor pass codes (Name + 4-digit PIN) and unlimited live spectators.
+	• Always-Open Bot Umpire Events: Instant 6-round runs in Spelling Bee Sprint, Naija Culture Night, and Football Frenzy that feed a live Weekly Leaderboard.
 
-## Core Game Rules
+Question Packs & AI Study Studio
 
-1. **The Trap (Asker / Umpire):** One player (or a dedicated Umpire) enters a question and a secret answer—or picks and edits one from the built-in quick prompts.
-2. **The Manager's Hint:** The Manager hides the secret answer and reveals only the question along with exact counts:
-   - **Word count** (e.g., `2 words`)
-   - **Letter count** (e.g., `11 letters`)
-   - **Conditional Digit count:** Shown **only** if numbers appear in the answer (e.g., `57` -> `2 digits`, `0` -> `1 digit`). Omitted completely when there are no numbers.
-3. **5-Point Swing & Speed Tie-Breaker:**
-   - Correct guess within the time limit (10s–60s): **+5 points to the Guesser**.
-   - Wrong guess or time-out: **+5 points to the Asker** (in Standard Mode).
-   - If players tie on points at the end of the match, the player with the **shortest cumulative answering time** wins.
-4. **Two-Step Contest & Approval:**
-   - **Standard Mode:** If a Guesser is marked wrong due to a typo or unfair answer, they can tap **Contest Answer**, allowing the Asker to either **Accept Guess (+5 Pts to Guesser)** or **Send New Question (0 Pts & Re-Ask)**.
-   - **Umpire Mode:** When an Umpire organizes and sets questions for the players, the **Umpire's ruling is always final**.
-
----
-
-## Repository Files
-
-- **`index.html`** — Standalone **Same-Phone Pass & Play** web app (ready for **Vercel**). Supports 2–10 players, Umpire Mode, editable quick prompts, Web Audio SFX & vibration alerts, and Contest & Approval.
-- **`app.py`** — Real-time **Online Multiplayer** Flask server (ready for **Render**). Generates 4-letter room codes, one-tap invite links (`/?room=XXXX`), host kick controls, Umpire Mode, and remote Contest & Approval across separate phones.
-- **`requirements.txt`** — Python dependencies (`flask` and `gunicorn`) for cloud deployment.
-
----
-
-## Quick Deployment
-
-### 1. Deploy Pass-and-Play on Vercel (Free)
-1. Upload `index.html` (and any game images) to a GitHub repository.
-2. Go to [vercel.com](https://vercel.com), import your GitHub repository, and click **Deploy**.
-
-### 2. Deploy Online Multiplayer on Render (Free)
-1. Upload `app.py` and `requirements.txt` to your GitHub repository.
-2. Go to [render.com](https://render.com), create a **New Web Service** connected to your repository, and set:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn app:app`
-3. Click **Create Web Service** and share your live `.onrender.com` link with friends.
+• 450+ Built-In Questions & Words:
+	• Trivia: Naija Culture & Entertainment, Football & Sports Pro, and Party & General Knowledge VIP (100 questions each).
+	• Spelling Bee: 100-word Pro Pack, 7 letter-length packs (4 to 10 letters), and 4 themed packs (Fruits, Body Parts, Animals, Countries).
+• Custom Pack Studio:
+	• Create, rename, search, edit, and export custom packs as .csv or shareable DSPACK: codes.
+	• Bulk import .csv or .xlsx spreadsheets.
+	• Sage AI Study Studio: Upload .docx or .pdf study notes to automatically generate 15 quiz questions.
+• Shareable Result Cards: Download or share custom 900×640 PNG match scorecards after every duel.
