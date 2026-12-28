@@ -4080,3 +4080,45 @@ function toggleSiteTheme() {
 }
 
 applySavedTheme();
+// --- PWA ONE-TAP INSTALL (ANDROID, IPHONE, WINDOWS & MAC) ---
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js').catch(function() {});
+  });
+}
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('pwaInstallBtn');
+  if (btn) btn.classList.remove('hidden');
+});
+
+window.addEventListener('appinstalled', function() {
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('pwaInstallBtn');
+  if (btn) btn.classList.add('hidden');
+});
+
+function triggerPwaInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function() {
+      deferredInstallPrompt = null;
+    });
+    return;
+  }
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  if (isIos) {
+    alert('📲 Install Double Sage on iPhone / iPad:\n\n1. Tap the Share button (box with upward arrow) at the bottom of Safari.\n2. Scroll down and tap "Add to Home Screen".\n3. Tap "Add" — Double Sage will appear right on your home screen!');
+  } else {
+    alert('📲 Install Double Sage on your screen:\n\n• Chrome / Edge (Phone or Laptop): Tap the browser menu (⋮ or ⋯) in the top corner and select "Install Double Sage" or "Add to Home Screen".');
+  }
+}
+
+if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+  const btn = document.getElementById('pwaInstallBtn');
+  if (btn) btn.classList.add('hidden');
+}
