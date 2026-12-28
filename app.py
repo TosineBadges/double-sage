@@ -969,6 +969,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://double-sage.onrender.com">
 <link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <meta name="theme-color" content="#070b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4341,6 +4343,16 @@ def pwa_dynamic_icon(size):
         except Exception:
             pass
     return Response(_build_valid_png(size), mimetype='image/png')
+@app.route('/favicon.svg')
+@app.route('/favicon.ico')
+def pwa_favicon():
+    svg = """<svg xmlns="http://w3.org" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#070b14"/>
+  <circle cx="32" cy="32" r="26" fill="#0f172a" stroke="#facc15" stroke-width="3.5"/>
+  <path d="M20 23l5 6 7-9 7 9 5-6-2 15H22z" fill="#facc15"/>
+  <text x="32" y="51" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#38bdf8" text-anchor="middle">DS</text>
+</svg>"""
+    return Response(svg, mimetype='image/svg+xml')
 
 @app.route('/manifest.json')
 def pwa_manifest():
