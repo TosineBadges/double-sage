@@ -3181,7 +3181,7 @@ padding: 18px 18px 28px;
             <!-- FEATURED WEEKEND SHOWDOWN -->
             <div class="tourney-featured-card">
               <div class="tourney-kicker">FEATURED · LIVE UMPIRE SHOWDOWN</div>
-              <h3 class="tourney-feat-title">Saturday Night Showdown</h3>
+              <h3 class="tourney-feat-title">Daily Showdown</h3>
               <div class="tourney-chips">
                 <span class="tourney-chip">💡 Trivia</span>
                 <span class="tourney-chip">👥 Live Umpire + 20 Pass Codes</span>
@@ -3284,7 +3284,7 @@ padding: 18px 18px 28px;
             <div class="qb-side-panel">
               <div class="qb-side-label">YOUR ENTRIES</div>
               <div id="myTourneyEntriesList" class="tourney-entries-empty">
-                No entries yet. Claim a free pass for Saturday Night Showdown or jump into a daily Sage Bot Umpire event.
+                No entries yet. Claim a free pass for Daily Showdown or jump into a daily Sage Bot Umpire event.
               </div>
             </div>
           </div>
@@ -3749,7 +3749,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=111" defer></script>
+<script src="/game.js?v=112" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -3838,8 +3838,8 @@ padding: 18px 18px 28px;
     <div id="tStepClaim">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
         <div>
-          <div style="font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--gold);">FEATURED · WEEKEND SHOWDOWN</div>
-          <h2 style="color:var(--gold);font-size:24px;line-height:1.15;margin:4px 0 0;">Saturday Night<br>Showdown</h2>
+          <div style="font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--gold);">FEATURED · 24/7 SHOWDOWN</div>
+          <h2 style="color:var(--gold);font-size:24px;line-height:1.15;margin:4px 0 0;">Daily<br>Showdown</h2>
         </div>
         <button class="pill" type="button" onclick="document.getElementById('tourneyRegModal').classList.add('hidden')">✕</button>
       </div>
@@ -3894,7 +3894,7 @@ padding: 18px 18px 28px;
     <div id="tStepFind" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
         <div>
-          <div style="font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--gold);">SATURDAY NIGHT SHOWDOWN</div>
+          <div style="font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--gold);">DAILY SHOWDOWN</div>
           <h2 style="color:var(--gold);font-size:24px;margin:2px 0 0;">Find my pass</h2>
         </div>
         <button class="pill" type="button" onclick="document.getElementById('tourneyRegModal').classList.add('hidden')">✕</button>
@@ -4185,23 +4185,22 @@ padding: 18px 18px 28px;
       </div>
 
       <h1 class="ob-h1" style="margin-top:8px;">Enter a tournament</h1>
-      <div style="background:#111625;border:1.5px solid var(--gold);border-radius:18px;padding:16px;margin-top:10px;">
-        <div style="font-size:18px;font-weight:900;color:var(--text);">👑 Saturday Night Showdown</div>
+          <div style="background:#111625;border:1.5px solid var(--gold);border-radius:18px;padding:16px;margin-top:10px;">
+        <div style="font-size:18px;font-weight:900;color:var(--text);">👑 Daily Showdown</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px;">
           <span class="tourney-chip">Free to enter</span>
           <span class="tourney-chip">20 seats</span>
-                    <span class="tourney-chip">Open 24/7</span>
+          <span class="tourney-chip">Open 24/7</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2e8f0;margin-bottom:14px;">
           <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">1</span>Claim your free pass</div>
           <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">2</span>Save your pass code. You enter with it.</div>
-          <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">3</span>Come back at start time and play</div>
+          <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">3</span>Enter anytime the arena is live</div>
         </div>
 
         <button type="button" class="primary-start-cta" style="margin-top:0;" onclick="finishOnboarding(); enterFreeTournament('Daily Showdown', 'Open 24/7', true);">Claim free pass</button>
       </div>
-
       <div style="font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 8px;">Daily events with the Sage Bot Umpire</div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div style="background:#111625;border:1px solid #1e293b;border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;">
