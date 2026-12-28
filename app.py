@@ -973,7 +973,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Double Sage">
-<link rel="apple-touch-icon" href="/double_sage_icon.png">
+<link rel="apple-touch-icon" href="/double_sage_icon-192.png">
 <!-- Open Graph / WhatsApp / X Social Preview -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Double Sage">
@@ -3755,7 +3755,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=113" defer></script>
+<script src="/game.js?v=114" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -4304,29 +4304,68 @@ padding: 18px 18px 28px;
 </body>
 </html>
 """
+def _build_valid_png(size=192):
+    import struct, zlib
+    w = h = size
+    raw = bytearray()
+    cx = cy = size / 2.0
+    r_outer = size * 0.44
+    r_inner = size * 0.34
+    for y in range(h):
+        raw.append(0)
+        for x in range(w):
+            dx, dy = x - cx, y - cy
+            d2 = dx * dx + dy * dy
+            if r_inner * r_inner <= d2 <= r_outer * r_outer:
+                raw.extend((250, 204, 21, 255))   # Gold ring
+            elif d2 < r_inner * r_inner:
+                raw.extend((15, 23, 42, 255))     # Dark navy core
+            else:
+                raw.extend((7, 11, 20, 255))      # Background
+    def chunk(tag, data):
+        return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+    ihdr = struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', ihdr) + chunk(b'IDAT', zlib.compress(bytes(raw), 6)) + chunk(b'IEND', b'')
+
+@app.route('/icon-<int:size>.png')
+def pwa_dynamic_icon(size):
+    size = 512 if size >= 512 else 192
+    folder, actual = find_asset_file('double_sage_icon.png')
+    if folder and actual:
+        try:
+            from PIL import Image
+            img = Image.open(os.path.join(folder, actual)).convert('RGBA').resize((size, size))
+            buf = io.BytesIO()
+            img.save(buf, format='PNG')
+            return Response(buf.getvalue(), mimetype='image/png')
+        except Exception:
+            pass
+    return Response(_build_valid_png(size), mimetype='image/png')
+
 @app.route('/manifest.json')
 def pwa_manifest():
     manifest = {
+        "id": "/",
         "name": "Double Sage — Trivia & Spelling Bee",
         "short_name": "Double Sage",
         "description": "Free real-time multiplayer trivia and spelling bee battles. Two minds. One crown.",
         "start_url": "/",
+        "scope": "/",
         "display": "standalone",
         "background_color": "#070b14",
         "theme_color": "#070b14",
-        "orientation": "portrait-primary",
         "icons": [
             {
-                "src": "/double_sage_icon.png",
-                "sizes": "512x512",
-                "type": "image/png",
-                "purpose": "any"
-            },
-            {
-                "src": "/double_sage_icon.png",
+                "src": "/icon-192.png",
                 "sizes": "192x192",
                 "type": "image/png",
-                "purpose": "any"
+                "purpose": "any maskable"
+            },
+            {
+                "src": "/icon-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable"
             }
         ]
     }
