@@ -3186,7 +3186,7 @@ padding: 18px 18px 28px;
                 <span class="tourney-chip">💡 Trivia</span>
                 <span class="tourney-chip">👥 Live Umpire + 20 Pass Codes</span>
                 <span class="tourney-chip">🕒 10 rounds · 30s each</span>
-                <span class="tourney-chip">📅 Sat 19 Dec 2026 · 7:00 PM WAT</span>
+                <span class="tourney-chip" style="color:var(--green);border-color:rgba(34,197,94,0.4);">🟢 Open 24/7</span>
               </div>
               <div class="tourney-metrics-3">
                 <div class="tourney-metric-box">
@@ -3206,37 +3206,33 @@ padding: 18px 18px 28px;
               </div>
               <div class="tourney-feat-footer">
                 <div class="tourney-countdown">
-                  <span style="font-size:11px;color:var(--muted);font-weight:700;">Starts in</span>
-                  <div class="tourney-cd-box"><span id="tCdDays" class="tourney-cd-num">07</span><span class="tourney-cd-unit">DAYS</span></div>
-                  <div class="tourney-cd-box"><span id="tCdHrs" class="tourney-cd-num">03</span><span class="tourney-cd-unit">HRS</span></div>
-                  <div class="tourney-cd-box"><span id="tCdMins" class="tourney-cd-num">00</span><span class="tourney-cd-unit">MIN</span></div>
-                  <div class="tourney-cd-box"><span id="tCdSecs" class="tourney-cd-num" style="color:var(--gold);">00</span><span class="tourney-cd-unit">SEC</span></div>
+                  <span style="background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.45);color:var(--green);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:0.6px;">● AVAILABLE 24/7 · NO COUNTDOWN</span>
                 </div>
 
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                   <button class="btn btn-dark btn-sm" type="button" onclick="openTourneyRules('showdown')">View rules</button>
-                  <button id="btnEnterFeatTourney" class="btn btn-gold btn-sm" type="button" style="padding:10px 18px;font-size:13px;" onclick="enterFreeTournament('Saturday Night Showdown', 'Sat 19 Dec 2026 · 7:00 PM WAT', true)">Enter for Free</button>
+                  <button id="btnEnterFeatTourney" class="btn btn-gold btn-sm" type="button" style="padding:10px 18px;font-size:13px;" onclick="enterFreeTournament('Saturday Night Showdown', 'Open 24/7', true)">Enter for Free</button>
                 </div>
               </div>
             </div>
 
-            <!-- MORE THIS WEEK: SAGE BOT UMPIRE DAILY EVENTS -->
+                       <!-- ALWAYS-OPEN 24/7 SAGE BOT UMPIRE EVENTS -->
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-              <span style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;">SAGE BOT UMPIRE EVENTS · FREE &amp; OPEN UNTIL 11:59 PM WAT</span>
-              <button class="pill" type="button" style="font-size:11px;padding:3px 9px;" onclick="openTourneyRules('daily')">📖 Daily Rules</button>
+              <span style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;">SAGE BOT UMPIRE EVENTS · FREE &amp; OPEN 24/7</span>
+              <button class="pill" type="button" style="font-size:11px;padding:3px 9px;" onclick="openTourneyRules('daily')">📖 Event Rules</button>
             </div>
-                    <div class="tourney-more-grid">
+            <div class="tourney-more-grid">
               <div class="tourney-mini-card">
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <span style="font-size:16px;">🐝</span>
-                    <span class="tourney-free-badge">BOT UMPIRE</span>
+                    <span class="tourney-free-badge">OPEN 24/7</span>
                   </div>
                   <div style="font-size:15px;font-weight:800;color:var(--text);">Spelling Bee Sprint</div>
-                  <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Sun 20 Dec · Closes 11:59 PM WAT</div>
+                  <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Bot Umpire · Always Open</div>
                 </div>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Spelling Bee Sprint', 'spelling', '2026-12-20T23:59:59+01:00')">⚔️ Play</button>
+                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Spelling Bee Sprint', 'spelling')">⚔️ Play</button>
                   <button class="btn btn-dark btn-sm" type="button" onclick="openLiveSpectatorPicker('Spelling Bee Sprint')">👀 Watch</button>
                 </div>
               </div>
@@ -3245,13 +3241,13 @@ padding: 18px 18px 28px;
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <span style="font-size:16px;">💡</span>
-                    <span class="tourney-free-badge">BOT UMPIRE</span>
+                    <span class="tourney-free-badge">OPEN 24/7</span>
                   </div>
                   <div style="font-size:15px;font-weight:800;color:var(--text);">Naija Culture Night</div>
-                  <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Fri 25 Dec · Closes 11:59 PM WAT</div>
+                  <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Bot Umpire · Always Open</div>
                 </div>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Naija Culture Night', 'naija', '2026-12-25T23:59:59+01:00')">⚔️ Play</button>
+                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Naija Culture Night', 'naija')">⚔️ Play</button>
                   <button class="btn btn-dark btn-sm" type="button" onclick="openLiveSpectatorPicker('Naija Culture Night')">👀 Watch</button>
                 </div>
               </div>
@@ -3260,13 +3256,13 @@ padding: 18px 18px 28px;
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <span style="font-size:16px;">⚽</span>
-                    <span class="tourney-free-badge">BOT UMPIRE</span>
+                    <span class="tourney-free-badge">OPEN 24/7</span>
                   </div>
                   <div style="font-size:15px;font-weight:800;color:var(--text);">Football Frenzy</div>
-                  <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Sat 26 Dec · Closes 11:59 PM WAT</div>
+                  <div style="font-size:11px;color:var(--muted);margin:3px 0 8px;">Bot Umpire · Always Open</div>
                 </div>
                 <div style="display:flex;gap:6px;">
-                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Football Frenzy', 'football', '2026-12-26T23:59:59+01:00')">⚔️ Play</button>
+                  <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="startBotUmpireTourney('Football Frenzy', 'football')">⚔️ Play</button>
                   <button class="btn btn-dark btn-sm" type="button" onclick="openLiveSpectatorPicker('Football Frenzy')">👀 Watch</button>
                 </div>
               </div>
@@ -3753,7 +3749,7 @@ padding: 18px 18px 28px;
     </div>
   </div>
 </div>
-<script src="/game.js?v=110" defer></script>
+<script src="/game.js?v=111" defer></script>
 <script>
   (function() {
     window.wizardState = { soloCat: 'trivia', mpCat: 'trivia', mpFmt: 'standard' };
@@ -3850,7 +3846,7 @@ padding: 18px 18px 28px;
 
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px;">
         <span class="tourney-chip">Trivia</span>
-        <span class="tourney-chip">Sat 19 Dec · 7:00 PM WAT</span>
+        <span class="tourney-chip">Open 24/7</span>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
@@ -3887,7 +3883,7 @@ padding: 18px 18px 28px;
         <div id="tIssuedPassCode" style="font-size:32px;font-weight:900;color:var(--gold);letter-spacing:4px;">SAGE-0000</div>
       </div>
       <button class="btn btn-dark" type="button" style="margin-top:10px;" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('tIssuedPassCode').textContent); alert('Pass code copied!');">Copy pass code</button>
-      <div style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;">Copy it or screenshot it. You'll enter it on event day (Sat 19 Dec · 7:00 PM WAT).</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;">Copy it or screenshot it. You'll enter it on event day (Open 24/7).</div>
       <div style="display:flex;gap:8px;margin-top:14px;">
         <button class="btn btn-gold btn-sm" type="button" style="flex:1;" onclick="document.getElementById('tourneyRegModal').classList.add('hidden')">Done</button>
         <button class="btn btn-dark btn-sm" type="button" onclick="switchTourneyModalStep('claim')">Back</button>
@@ -4194,7 +4190,7 @@ padding: 18px 18px 28px;
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px;">
           <span class="tourney-chip">Free to enter</span>
           <span class="tourney-chip">20 seats</span>
-                    <span class="tourney-chip">Sat 19 Dec · 7:00 PM WAT</span>
+                    <span class="tourney-chip">Open 24/7</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2e8f0;margin-bottom:14px;">
@@ -4203,7 +4199,7 @@ padding: 18px 18px 28px;
           <div><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:#4f46e5;color:#fff;font-size:11px;font-weight:900;align-items:center;justify-content:center;margin-right:8px;">3</span>Come back at start time and play</div>
         </div>
 
-        <button type="button" class="primary-start-cta" style="margin-top:0;" onclick="finishOnboarding(); enterFreeTournament('Saturday Night Showdown', 'Sat 19 Dec 2026 · 7:00 PM WAT', true);">Claim free pass</button>
+        <button type="button" class="primary-start-cta" style="margin-top:0;" onclick="finishOnboarding(); enterFreeTournament('Saturday Night Showdown', 'Open 24/7', true);">Claim free pass</button>
       </div>
 
       <div style="font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 8px;">Daily events with the Sage Bot Umpire</div>
