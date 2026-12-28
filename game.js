@@ -3605,7 +3605,7 @@ function openTourneyRules(kind) {
       '<p><b>2. Sage Bot Is the Umpire:</b> Sage Bot asks all 6 rapid-fire questions automatically (<b>+5 pts</b> per right answer). You can also tap <b>👀 Watch</b> to spectate live matches.</p>' +
       '<p><b>3. Weekly Leaderboard Points:</b> Every point you score is automatically added to the <b>Weekly Leaderboard</b> for all players!</p>';
   } else {
-    titleEl.textContent = '📜 Live Umpire Showdown Rules';
+    titleEl.textContent = '📜 Daily Showdown Rules';
     bodyEl.innerHTML =
       '<p><b>1. Open 24/7 Format:</b> Live Umpire format — <b>10 rounds · 30 seconds</b> per question whenever the host opens the arena.</p>' +
       '<p><b>2. Free Entry (20 Competitor Pass Codes):</b> Claim 1 of the 20 free competitor spots using your Player Name &amp; 4-digit PIN to get your personal Pass Code (<b>SAGE-XXXX</b>).</p>' +
